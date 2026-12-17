@@ -329,10 +329,14 @@ def create_app(settings: Settings | None = None):
     from lol_agent.app.matchup_api import build_router as build_matchup_router
     from lol_agent.app.compare_api import build_router as build_compare_router
     from lol_agent.app.reports_api import build_router as build_reports_router
+    from lol_agent.app.highlights_api import build_router as build_highlights_router
+    from lol_agent.app.live_api import build_router as build_live_router
     api.include_router(build_share_router())
     api.include_router(build_matchup_router())
     api.include_router(build_compare_router())
     api.include_router(build_reports_router())
+    api.include_router(build_highlights_router())
+    api.include_router(build_live_router())
     api.include_router(replay_client_router)
     if web_dir.is_dir():
         api.mount("/", StaticFiles(directory=web_dir, html=True), name="web")

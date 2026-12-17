@@ -91,7 +91,7 @@ class LeagueClient:
     def __init__(self, http: httpx.Client):
         self.http = http
 
-    def get(self, path, **params):
+    def get_json(self, path, **params):
         try:
             response = self.http.get(path, params=params)
         except httpx.RequestError:
@@ -103,12 +103,50 @@ class LeagueClient:
         if not response.is_success:
             raise ClientError(f"客户端战绩接口返回 HTTP {response.status_code}。")
         try:
-            data = response.json()
+            return response.json()
         except (ValueError, UnicodeError):
-            data = None
+            raise ClientError("无法识别客户端响应格式。") from None
+
+    def get(self, path, **params):
+        data = self.get_json(path, **params)
         if not isinstance(data, dict):
             raise ClientError("无法识别客户端响应格式。")
         return data
+
+    def live_game(self):
+        """Read gameflow phase and, while in a game, sanitized-source live data."""
+        phase = self.get_json("/lol-gameflow/v1/gameflow-phase")
+        if not isinstance(phase, str) or not phase:
+            raise ClientError("客户端未返回有效的游戏阶段。")
+        result = {"phase": phase, "session": None, "allgamedata": None}
+        if phase != "InProgress":
+            return result
+        try:
+            result["session"] = self.get("/lol-gameflow/v1/session")
+        except ClientError:
+            result["session"] = None
+        try:
+            result["allgamedata"] = self.get("/liveclientdata/allgamedata")
+        except ClientError:
+            result["allgamedata"] = None
+        if result["allgamedata"] is None:
+            result["allgamedata"] = self._live_client_data()
+        if result["allgamedata"] is None:
+            raise ClientError("对局进行中，但未读取到实时对局数据。")
+        return result
+
+    def _live_client_data(self):
+        # The in-game Live Client Data API listens on the game process port.
+        try:
+            with httpx.Client(base_url="https://127.0.0.1:2999", timeout=2,
+                              verify=riot_loopback_tls(), trust_env=False) as http:
+                response = http.get("/liveclientdata/allgamedata")
+            if not response.is_success:
+                return None
+            data = response.json()
+            return data if isinstance(data, dict) else None
+        except (httpx.HTTPError, ValueError, UnicodeError, OSError):
+            return None
 
     def account(self):
         puuid = self.get("/lol-summoner/v1/current-summoner").get("puuid")

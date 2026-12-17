@@ -30,6 +30,7 @@ CONNECT_TARGETS = (
     "lol_agent.data_sources.cn.timeline.connect",
     "lol_agent.features.training.service.connect",
     "lol_agent.features.trends.service.connect",
+    "lol_agent.features.live.service.connect",
     "lol_agent.app.api.connect",
 )
 

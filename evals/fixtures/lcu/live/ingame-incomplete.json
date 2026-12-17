@@ -1,0 +1,18 @@
+{
+  "phase": "InProgress",
+  "session": {
+    "gameData": {
+      "queue": {
+        "id": 420,
+        "name": "RANKED_SOLO_5x5"
+      }
+    }
+  },
+  "allgamedata": {
+    "activePlayer": {
+      "summonerName": "ReflowFixture",
+      "championName": "Ahri",
+      "level": 3
+    }
+  }
+}

@@ -151,11 +151,96 @@ def build_timeline(spec):
     return {"frames": frames}
 
 
+def build_live_files():
+    """Deterministic live-client fixtures: in game, champ select, idle, incomplete."""
+    ingame = {
+        "phase": "InProgress",
+        "session": {
+            "gameData": {
+                "gameId": 910001,
+                "queue": {"id": 420, "name": "RANKED_SOLO_5x5", "type": "RANKED_SOLO_5x5"},
+                "map": {"id": 11, "name": "Summoner's Rift"},
+            },
+            "gameClient": {"gameVersion": "16.22.1"},
+        },
+        "allgamedata": {
+            "activePlayer": {
+                "summonerName": "ReflowFixture", "level": 11,
+                "currentGold": 850.0, "championName": "Ahri",
+            },
+            "allPlayers": [
+                {"summonerName": "ReflowFixture", "championName": "Ahri", "team": "ORDER",
+                 "position": "MIDDLE", "level": 11,
+                 "scores": {"kills": 3, "deaths": 1, "assists": 4, "creepScore": 132, "wardScore": 14.5}},
+                {"summonerName": "TopMain", "championName": "Sett", "team": "ORDER",
+                 "position": "TOP", "level": 10,
+                 "scores": {"kills": 1, "deaths": 2, "assists": 1, "creepScore": 118, "wardScore": 9.0}},
+                {"summonerName": "JungleMain", "championName": "LeeSin", "team": "ORDER",
+                 "position": "JUNGLE", "level": 10,
+                 "scores": {"kills": 2, "deaths": 1, "assists": 5, "creepScore": 96, "wardScore": 18.0}},
+                {"summonerName": "BotMain", "championName": "Jinx", "team": "ORDER",
+                 "position": "BOTTOM", "level": 10,
+                 "scores": {"kills": 5, "deaths": 1, "assists": 2, "creepScore": 141, "wardScore": 8.0}},
+                {"summonerName": "SupportMain", "championName": "Seraphine", "team": "ORDER",
+                 "position": "UTILITY", "level": 8,
+                 "scores": {"kills": 0, "deaths": 1, "assists": 9, "creepScore": 18, "wardScore": 34.0}},
+                {"summonerName": "EnemyMid", "championName": "Yasuo", "team": "CHAOS",
+                 "position": "MIDDLE", "level": 10,
+                 "scores": {"kills": 1, "deaths": 3, "assists": 2, "creepScore": 121, "wardScore": 10.0}},
+                {"summonerName": "EnemyTop", "championName": "Renekton", "team": "CHAOS",
+                 "position": "TOP", "level": 10,
+                 "scores": {"kills": 1, "deaths": 2, "assists": 1, "creepScore": 112, "wardScore": 7.0}},
+                {"summonerName": "EnemyJungle", "championName": "KhaZix", "team": "CHAOS",
+                 "position": "JUNGLE", "level": 9,
+                 "scores": {"kills": 2, "deaths": 3, "assists": 2, "creepScore": 88, "wardScore": 15.0}},
+                {"summonerName": "EnemyBot", "championName": "Jhin", "team": "CHAOS",
+                 "position": "BOTTOM", "level": 9,
+                 "scores": {"kills": 2, "deaths": 2, "assists": 1, "creepScore": 126, "wardScore": 6.0}},
+                {"summonerName": "EnemySupport", "championName": "Neeko", "team": "CHAOS",
+                 "position": "UTILITY", "level": 8,
+                 "scores": {"kills": 0, "deaths": 3, "assists": 5, "creepScore": 22, "wardScore": 28.0}},
+            ],
+            "events": {"Events": [
+                {"EventID": 0, "EventName": "GameStart", "EventTime": 0.0},
+                {"EventID": 1, "EventName": "HeraldKill", "EventTime": 300.0, "KillerName": "JungleMain"},
+                {"EventID": 2, "EventName": "DragonKill", "EventTime": 372.0, "DragonType": "Fire",
+                 "KillerName": "JungleMain", "Stolen": "False"},
+                {"EventID": 3, "EventName": "ChampionKill", "EventTime": 420.0,
+                 "KillerName": "EnemyJungle", "VictimName": "ReflowFixture", "Assisters": ["EnemyMid"]},
+                {"EventID": 4, "EventName": "TurretKilled", "EventTime": 488.0,
+                 "KillerName": "BotMain", "TurretKilled": "Turret_T1_C_05_A"},
+                {"EventID": 5, "EventName": "DragonKill", "EventTime": 612.0, "DragonType": "Cloud",
+                 "KillerName": "EnemyJungle", "Stolen": "False"},
+                {"EventID": 6, "EventName": "TurretKilled", "EventTime": 730.0,
+                 "KillerName": "EnemyTop", "TurretKilled": "Turret_T2_L_01_A"},
+                {"EventID": 7, "EventName": "Ace", "EventTime": 745.0, "AcingTeam": "ORDER"},
+            ]},
+            "gameData": {"gameTime": 754.0, "mapName": "Map11", "mapNumber": 11, "mapTerrain": "summer"},
+        },
+    }
+    return {
+        "ingame": ingame,
+        "champselect": {
+            "phase": "ChampSelect",
+            "session": {"gameData": {"queue": {"id": 420, "name": "RANKED_SOLO_5x5"}}},
+            "allgamedata": None,
+        },
+        "idle": {"phase": "None", "session": None, "allgamedata": None},
+        "ingame-incomplete": {
+            "phase": "InProgress",
+            "session": {"gameData": {"queue": {"id": 420, "name": "RANKED_SOLO_5x5"}}},
+            "allgamedata": {"activePlayer": {
+                "summonerName": "ReflowFixture", "championName": "Ahri", "level": 3}},
+        },
+    }
+
+
 def main():
     games = [build_game(spec) for spec in GAMES]
     timelines = {spec["game_id"]: build_timeline(spec) for spec in GAMES}
     (ROOT / "games").mkdir(exist_ok=True)
     (ROOT / "timelines").mkdir(exist_ok=True)
+    (ROOT / "live").mkdir(exist_ok=True)
     account = {"puuid": PUUID, "gameName": "ReflowFixture", "tagLine": "CN1",
                "summonerLevel": 88}
     (ROOT / "account.json").write_text(json.dumps(account, ensure_ascii=False, indent=2) + "\n", "utf-8")
@@ -169,6 +254,10 @@ def main():
             json.dumps(game, ensure_ascii=False, indent=2) + "\n", "utf-8")
         (ROOT / "timelines" / f"{game_id}.json").write_text(
             json.dumps(timelines[game["gameId"]], ensure_ascii=False) + "\n", "utf-8")
+    live = build_live_files()
+    for name, document in live.items():
+        (ROOT / "live" / f"{name}.json").write_text(
+            json.dumps(document, ensure_ascii=False, indent=2) + "\n", "utf-8")
     manifest = {
         "version": 1,
         "description": "Synthetic deterministic LCU responses for offline fixture replay.",
@@ -176,6 +265,13 @@ def main():
         "history_file": "history.json",
         "game_files": {str(game["gameId"]): f"games/{game['gameId']}.json" for game in games},
         "timeline_files": {str(game["gameId"]): f"timelines/{game['gameId']}.json" for game in games},
+        "live_file": "live/ingame.json",
+        "live_files": {
+            "ingame": "live/ingame.json",
+            "champselect": "live/champselect.json",
+            "idle": "live/idle.json",
+            "ingame_incomplete": "live/ingame-incomplete.json",
+        },
         "game_ids": [game["gameId"] for game in newest_first],
     }
     (ROOT / "manifest.json").write_text(

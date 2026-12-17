@@ -1306,6 +1306,7 @@
     if (citations.length) bubble.append(panel.details);
     appendTracePanel(bubble, sessionId, traceId);
     scrollChat();
+    if (typeof R.speakAnswer === 'function') R.speakAnswer(String(answer || ''));
   }
 
   function appendError(messageText) {
@@ -1646,6 +1647,7 @@
     renderDemoChat();
     renderDemoHistory();
     renderCurrentMatch();
+    document.dispatchEvent(new Event('reflow-chat-state'));
   }
 
   /* ------------------------------------------------------------------ *
@@ -1868,6 +1870,7 @@
       sendButton.disabled = true;
       chatInput.placeholder = '只读分享对局，提问需要自己的访问令牌';
       setText('chatMode', '只读分享');
+      document.dispatchEvent(new Event('reflow-chat-state'));
       $('shareButton').disabled = true;
       $('clientSyncButton').disabled = true;
       showToast('已载入只读分享对局');
@@ -2102,7 +2105,7 @@
   Object.assign(R, {
     state, demoMatch, demoSummary, championById, setChampionImage, clock, signed, number,
     queueName, matchResultText, getToken, openConnectionDialog, showToast, selectMinute,
-    bindReplayToChat, replayMatchKey, stopReview, renderChampions, updateSourceLabels, el, icon
+    sendMessage, stopReview, bindReplayToChat, replayMatchKey, renderChampions, updateSourceLabels, el, icon
   });
 
   /* ------------------------------------------------------------------ *

@@ -15,9 +15,10 @@ from lol_agent.data_sources.cn.lcu import ClientError, LeagueClient
 
 
 class FixtureLeagueClient(LeagueClient):
-    def __init__(self, root):
+    def __init__(self, root, live_file=None):
         self.root = Path(root)
         self._documents = {}
+        self.live_file = live_file
         self.manifest = self._document("manifest.json")
 
     def _document(self, relative):
@@ -36,6 +37,23 @@ class FixtureLeagueClient(LeagueClient):
         if not (self.root / relative).is_file():
             raise ClientError(f"客户端未提供该数据：录制夹具缺少对局 {game_id}。")
         return relative
+
+    def get_json(self, path, **params):
+        return self.get(path, **params)
+
+    def live_game(self):
+        relative = self.live_file or self.manifest.get("live_file") or "live/ingame.json"
+        document = self._document(relative)
+        if not isinstance(document, dict):
+            raise ClientError("录制夹具的实时对局数据格式无效。")
+        phase = document.get("phase")
+        if not isinstance(phase, str) or not phase:
+            raise ClientError("录制夹具缺少实时对局阶段。")
+        return {
+            "phase": phase,
+            "session": copy.deepcopy(document.get("session")),
+            "allgamedata": copy.deepcopy(document.get("allgamedata")),
+        }
 
     def get(self, path, **params):
         if path == "/lol-summoner/v1/current-summoner":

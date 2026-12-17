@@ -35,11 +35,16 @@ features/
   trends/       多局趋势：读取缓存战绩和时间线，输出 10 分钟指标序列
   compare/      2–3 局缓存对比：关键分钟差值、相对差值和确定性重复差异
   reports/      周报：缓存趋势、训练目标进度、重复弱点和 Markdown 导出
+  highlights/   精彩时间窗：缓存时间线/事件/经济波动的确定性窗口与战报卡片 PNG
+  live/         实时对局：LCU 对局阶段与实时数据脱敏摘要、离线快照缓存
   evaluation/   网页评测任务的启动、轮询和报告查询
 app/web/
   app.js        核心状态、图表、AI 教练会话与视图切换
   timeline.js   时间线连续帧与经济区间纯函数（可在 Node 中校验）
   insights.js   转折、散金、死亡地图和对位知识面板
+  highlights.js 精彩时间窗面板与战报卡片下载（缓存接口 + 本地确定性兜底）
+  live.js       实时对局横幅，仅在对局中显示并按间隔轮询
+  voice.js      可选浏览器语音提问与回答朗读（无后端依赖）
   replay.js     短片与客户端回放分析
   harness.js    Harness 评测任务启动、轮询与报告渲染
   training.js   训练目标读取、写入与进度展示
@@ -199,6 +204,25 @@ POST /compare           {"game_ids": ["900001", "900003"]}
 GET  /reports/weekly?limit=10
 ```
 
+## 精彩时间窗、战报卡片与实时对局
+
+「精彩时间窗」面板调用 `GET /matches/{game_id}/highlights?limit=5`，从缓存时间线、经济差与关键事件中确定性地提取时间范围：经济反超/最大波动取自相邻快照，事件窗口按 45 秒聚合（跨事件不超过 90 秒），给出事件前后约 5 秒的定位范围。每个时间窗包含原因说明（只复述已记录的数据与事件，不推断原因）和证据编号（如 `900003@15m`、`900003@gold-timeline`、`900003@event-1`）。窗口仅包含元数据，`media.video_available` 固定为 `false`，不会附带或伪造回放视频；演示数据或接口不可用时前端按当前时间线在本地做同一套确定性推导。
+
+「战报卡片」调用 `GET /matches/{game_id}/recap-card?format=png`（默认，1200 宽浅色 PNG）或 `?format=json`，汇总胜负、英雄/对位、KDA、补刀、关键分钟经济差/补刀差、死亡、赛后统计、前 3 个精彩时间窗和证据来源编号。卡片和 JSON 同样明确标注仅时间窗元数据。带缓存归属的只读分享链接提供 `GET /shares/{token}/highlights` 与 `GET /shares/{token}/recap-card`，无需登录或连接客户端即可从缓存读取。
+
+```powershell
+# API 入口（matches 路由需要 Bearer；shares 路由不需要）
+GET /matches/{game_id}/highlights?limit=5
+GET /matches/{game_id}/recap-card?format=png
+GET /matches/{game_id}/recap-card?format=json
+GET /shares/{token}/highlights
+GET /shares/{token}/recap-card?format=png
+```
+
+`GET /client/live` 读取本机 League Client 的游戏阶段与对局中实时数据（LCU `gameflow-phase` / `session` 与 Live Client Data；无客户端时仍返回 HTTP 200 的 `available: false` 状态）。响应只包含脱敏后的最小字段：队列、英雄、游戏时间、KDA/补刀/可用金币/等级、队伍汇总、双方资源和目标事件；不返回召唤师名称、PUUID 或原始客户端文档。最近一次对局快照按用户缓存在 `LOL_DATA_DIR` 下的 `live-status-*.json`（仅脱敏字段），客户端离线或不在对局时返回 `state`、`stale`、`age_seconds`、`cache_used` 和 `last_game` 等可用性元数据。网页顶部「实时对局」横幅只在 `available && in_game` 时显示并每 10 秒轮询，离线或未开局时静默隐藏。夹具位于 `evals/fixtures/lcu/live/`，覆盖对局中、英雄选择、空闲和数据不完整场景。
+
+AI 教练输入框下方提供可选的浏览器语音提问与朗读回答按钮（Web Speech API）。语音识别结果会填入输入框并交给现有 `sendMessage` → `/sessions/{session}/review/stream` 流程；朗读只播放助手回答。浏览器不支持时按钮禁用并显示中英文状态说明，不依赖任何后端接口。
+
 ## 离线夹具回放
 
 `evals/fixtures/lcu/` 保存一套确定性的录制 LCU 响应（账号、战绩列表、对局详情和逐分钟时间线），由 `evals/fixtures/lcu/generate.py` 生成。`lol_agent.data_sources.cn.fixture_client.FixtureLeagueClient` 复用正式 `LeagueClient` 的解析代码，只替换 HTTP 传输层，因此无需修改生产 LCU 逻辑即可离线跑通同步 → 缓存 → 复盘 → 趋势 → 训练目标 → 周报 → 对比。`evals/fixture_replay.py` 通过替换各模块的 `connect` 入口演示整条链路并输出 JSON 摘要：
@@ -336,7 +360,7 @@ node --test tests/*.test.cjs
 .\.venv\Scripts\python.exe -m evals.run --report var/eval-report.json
 ```
 
-前端脚本可用 `node --check src/lol_agent/app/web/<文件名>.js` 检查语法；`tests/timeline.test.cjs` 和 `tests/frontend.test.cjs` 是不需要额外 npm 依赖的轻量脚本与契约检查。
+前端脚本可用 `node --check src/lol_agent/app/web/<文件名>.js` 检查语法；`tests/timeline.test.cjs`、`tests/frontend.test.cjs` 和 `tests/wave2.test.cjs` 是不需要额外 npm 依赖的轻量脚本与契约检查。
 
 评测覆盖正常、缺失快照、缺失对局及知识库无答案。报告给出预期答案片段命中率、任务完成率、预期引用命中率、Recall@3、MRR、平均步数和工具成功率。正常返回“缺少快照”属于调用成功。修改模型或 Prompt 后可加 `--configured` 评测配置的模型，加 `--judge-model 供应商:模型名` 对忠实度与引用支撑情况评分；逐题报告保留原始证据供人工抽检。默认 CI 检查离线基线；联网评分会产生模型调用费用。
 

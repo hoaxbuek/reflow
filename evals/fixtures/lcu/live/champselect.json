@@ -1,0 +1,12 @@
+{
+  "phase": "ChampSelect",
+  "session": {
+    "gameData": {
+      "queue": {
+        "id": 420,
+        "name": "RANKED_SOLO_5x5"
+      }
+    }
+  },
+  "allgamedata": null
+}

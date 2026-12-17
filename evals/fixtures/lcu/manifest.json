@@ -13,6 +13,13 @@
     "900002": "timelines/900002.json",
     "900003": "timelines/900003.json"
   },
+  "live_file": "live/ingame.json",
+  "live_files": {
+    "ingame": "live/ingame.json",
+    "champselect": "live/champselect.json",
+    "idle": "live/idle.json",
+    "ingame_incomplete": "live/ingame-incomplete.json"
+  },
   "game_ids": [
     900003,
     900002,

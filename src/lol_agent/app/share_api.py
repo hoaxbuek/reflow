@@ -2,12 +2,15 @@
 
 路由单独成模块，由 app/api.py 的 create_app 通过 include_router 挂载。
 """
-from fastapi import APIRouter, Depends, HTTPException, Request
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import Field
 
 from lol_agent.data_sources.cn.lcu import ClientError, connect
 from lol_agent.data_sources.cn.timeline import load_cached_review_match, load_review_match
 from lol_agent.domain.review import Input
+from lol_agent.features.highlights import service as highlights_service
 from lol_agent.security.access import identity
 from lol_agent.security.identity import user_key
 from lol_agent.security.share import ShareError, issue_share, read_share
@@ -38,16 +41,19 @@ def build_router() -> APIRouter:
             raise HTTPException(exc.status, exc.message) from exc
         return {**issued, "path": f"/shares/{issued['token']}"}
 
-    @router.get("/shares/{token}")
-    def read_shared(token: str, request: Request):
-        settings = request.app.state.service.settings
+    def share_context(settings, token, request):
         limiter = request.app.state.rate_limiter
         host = request.client.host if request.client else "unknown"
         limiter.admit(("share", "host", host), 60)
         try:
-            payload = read_share(settings, token)
+            return read_share(settings, token)
         except ShareError as exc:
             raise HTTPException(exc.status, exc.message) from exc
+
+    @router.get("/shares/{token}")
+    def read_shared(token: str, request: Request):
+        settings = request.app.state.service.settings
+        payload = share_context(settings, token, request)
         try:
             if payload.get("owner"):
                 match = load_cached_review_match(settings, payload["owner"], payload["game_id"])
@@ -59,5 +65,45 @@ def build_router() -> APIRouter:
             raise HTTPException(status, str(exc)) from exc
         return {**match.model_dump(), "shared_by": payload["sub"], "read_only": True,
                 "shared_expires_at": payload["exp"]}
+
+    @router.get("/shares/{token}/highlights")
+    def shared_highlights(token: str, request: Request, response: Response,
+                          limit: int = Query(default=highlights_service.DEFAULT_HIGHLIGHT_LIMIT, ge=1, le=10)):
+        settings = request.app.state.service.settings
+        response.headers["Cache-Control"] = "no-store"
+        payload = share_context(settings, token, request)
+        try:
+            return highlights_service.highlights_for_share(settings, payload, limit=limit)
+        except ClientError as exc:
+            status = 404 if "缓存不存在" in str(exc) else 503
+            raise HTTPException(status, str(exc)) from exc
+
+    @router.get("/shares/{token}/recap-card")
+    def shared_recap_card(token: str, request: Request, response: Response,
+                          format: Literal["png", "json"] = Query(default="png"),
+                          limit: int = Query(default=highlights_service.DEFAULT_RECAP_LIMIT, ge=1, le=10)):
+        settings = request.app.state.service.settings
+        response.headers["Cache-Control"] = "no-store"
+        payload = share_context(settings, token, request)
+        try:
+            card = highlights_service.recap_for_share(settings, payload, limit=limit)
+        except ClientError as exc:
+            status = 404 if "缓存不存在" in str(exc) else 503
+            raise HTTPException(status, str(exc)) from exc
+        if format == "json":
+            return card
+        try:
+            image = highlights_service.render_card_png(card)
+        except highlights_service.RecapCardUnavailable as exc:
+            raise HTTPException(503, str(exc)) from exc
+        filename = f"reflow-recap-{payload['game_id']}.png"
+        return Response(
+            content=image,
+            media_type="image/png",
+            headers={
+                "Cache-Control": "no-store",
+                "Content-Disposition": f'attachment; filename="{filename}"',
+            },
+        )
 
     return router

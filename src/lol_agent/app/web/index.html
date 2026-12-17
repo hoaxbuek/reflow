@@ -17,6 +17,9 @@
   <script src="/trends.js" defer></script>
   <script src="/compare.js" defer></script>
   <script src="/weekly.js" defer></script>
+  <script src="/highlights.js" defer></script>
+  <script src="/live.js" defer></script>
+  <script src="/voice.js" defer></script>
 </head>
 <body data-view="overview">
   <a class="skip-link" href="#mainContent">跳到主要内容</a>
@@ -45,6 +48,8 @@
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="m8.4 10.8 7.2-3.6M8.4 13.2l7.2 3.6"/></symbol>
     <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="15" rx="1.5"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.5"/><path d="M6 9h2M6 13h2M6 17h2M16 9h2M16 13h2M16 17h2"/></symbol>
     <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></symbol>
   </svg>
 
   <header class="commandbar">
@@ -91,6 +96,30 @@
 
   <main id="mainContent" tabindex="-1">
     <div class="view view-overview" id="overview">
+      <section class="live-companion" id="liveCompanion" aria-labelledby="liveCompanionTitle" hidden>
+        <div class="live-companion-head">
+          <span class="live-dot" aria-hidden="true"></span>
+          <strong id="liveCompanionTitle">实时对局 / Live game</strong>
+          <span class="live-phase" id="livePhase">进行中</span>
+          <span class="live-source" id="liveSource">LCU</span>
+        </div>
+        <div class="live-companion-body">
+          <div class="live-primary">
+            <span class="live-champion" id="liveChampion">—</span>
+            <span class="live-meta" id="liveMeta">—</span>
+          </div>
+          <dl class="live-stats">
+            <div><dt>时间</dt><dd id="liveTime">00:00</dd></div>
+            <div><dt>K / D / A</dt><dd id="liveKda">—</dd></div>
+            <div><dt>补刀</dt><dd id="liveCs">—</dd></div>
+            <div><dt>金币</dt><dd id="liveGold">—</dd></div>
+            <div><dt>等级</dt><dd id="liveLevel">—</dd></div>
+            <div><dt>队伍</dt><dd id="liveTeam">—</dd></div>
+          </dl>
+          <div class="live-objectives" id="liveObjectives" aria-label="双方资源"></div>
+        </div>
+        <p class="live-note" id="liveNote">数据来自本机客户端，仅显示当前对局摘要；离线或未开局时自动隐藏。</p>
+      </section>
       <div class="workspace">
 
         <aside class="rail rail-matches" aria-labelledby="historyTitle">
@@ -228,6 +257,28 @@
               <span class="section-count" id="momentsCount"></span>
             </header>
             <div class="moments-list" id="momentsList"></div>
+          </section>
+
+          <section class="panel highlights-panel" id="highlights-panel" aria-labelledby="highlightsTitle">
+            <header class="panel-head">
+              <div class="panel-head-main">
+                <p class="kicker">HIGHLIGHT WINDOWS</p>
+                <h2 id="highlightsTitle">精彩时间窗</h2>
+                <p class="panel-sub" id="highlightsSubtitle">基于缓存时间线、关键事件与经济波动的确定性窗口；仅时间窗元数据，不含视频片段。</p>
+              </div>
+              <div class="highlights-actions">
+                <span class="chip" id="highlightsBadge">0 条</span>
+                <button class="button button-ghost" id="recapCardDownload" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>战报卡片 PNG</span>
+                </button>
+                <button class="button button-ghost" id="recapCardJson" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>JSON</span>
+                </button>
+              </div>
+            </header>
+            <p class="insights-status" id="highlightsStatus" role="status">正在整理精彩时间窗…</p>
+            <ol class="highlights-list" id="highlightsList"></ol>
+            <p class="highlights-media-note" id="highlightsMediaNote">仅时间窗元数据，未附带或生成回放视频。</p>
           </section>
         </div>
 
@@ -466,6 +517,15 @@
               <div class="chat-input-wrap">
                 <textarea id="chatInput" rows="2" maxlength="2000" placeholder="问问这局的经济、转折点或训练建议…" aria-label="向复盘教练提问"></textarea>
                 <button class="send-button" id="sendButton" type="submit" aria-label="发送问题"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+              </div>
+              <div class="voice-bar" id="voiceBar" aria-label="语音提问与朗读选项">
+                <button class="voice-button" id="voiceAskButton" type="button" aria-pressed="false" aria-label="语音提问 / Voice question" aria-describedby="voiceStatus">
+                  <svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg><span id="voiceAskLabel">语音提问 / Voice</span>
+                </button>
+                <button class="voice-button" id="ttsToggle" type="button" aria-pressed="false" aria-label="朗读回答 / Read aloud" aria-describedby="voiceStatus">
+                  <svg class="icon" aria-hidden="true"><use href="#i-speaker"/></svg><span id="ttsToggleLabel">朗读回答 / Read aloud</span>
+                </button>
+                <span class="voice-status" id="voiceStatus" role="status" aria-live="polite">语音为可选项 / Voice is optional</span>
               </div>
               <div class="chat-foot">
                 <span><kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
