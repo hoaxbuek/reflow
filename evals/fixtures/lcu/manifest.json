@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "description": "Synthetic deterministic LCU responses for offline fixture replay.",
+  "account_file": "account.json",
+  "history_file": "history.json",
+  "game_files": {
+    "900001": "games/900001.json",
+    "900002": "games/900002.json",
+    "900003": "games/900003.json"
+  },
+  "timeline_files": {
+    "900001": "timelines/900001.json",
+    "900002": "timelines/900002.json",
+    "900003": "timelines/900003.json"
+  },
+  "game_ids": [
+    900003,
+    900002,
+    900001
+  ]
+}

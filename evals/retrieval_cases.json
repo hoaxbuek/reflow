@@ -1,0 +1,112 @@
+[
+  {
+    "id": "gold-definition",
+    "kind": "knowledge",
+    "question": "对位经济差如何计算？",
+    "relevant": ["review/gold"],
+    "expected": ["累计经济"]
+  },
+  {
+    "id": "video-evidence",
+    "kind": "knowledge",
+    "question": "兵线位置需要回看录像吗？",
+    "relevant": ["review/evidence"],
+    "expected": ["录像"]
+  },
+  {
+    "id": "top-teleport",
+    "kind": "knowledge",
+    "question": "上单传送和边线节奏怎么判断",
+    "position": "TOP",
+    "relevant": ["role/top/teleport-tempo"]
+  },
+  {
+    "id": "jungle-invade",
+    "kind": "knowledge",
+    "question": "打野入侵怎么评估线权和撤退",
+    "position": "JUNGLE",
+    "relevant": ["role/jungle/invade"]
+  },
+  {
+    "id": "mid-roam",
+    "kind": "knowledge",
+    "question": "中单游走前为什么先处理兵线",
+    "position": "MIDDLE",
+    "relevant": ["role/mid/roam"]
+  },
+  {
+    "id": "bottom-damage",
+    "kind": "knowledge",
+    "question": "射手总伤害和分均伤害怎么看",
+    "position": "BOTTOM",
+    "relevant": ["role/bottom/damage"]
+  },
+  {
+    "id": "utility-control",
+    "kind": "knowledge",
+    "question": "辅助控制时长怎么分析",
+    "position": "UTILITY",
+    "relevant": ["role/utility/control"]
+  },
+  {
+    "id": "bottom-tower-prehit",
+    "kind": "knowledge",
+    "question": "塔下远程兵要先摸一下吗",
+    "position": "BOTTOM",
+    "relevant": ["role/bottom/scene-tower-prehit"]
+  },
+  {
+    "id": "no-answer-skin",
+    "kind": "no_answer",
+    "question": "峡谷皮肤售价",
+    "expected": ["没有匹配"]
+  },
+  {
+    "id": "no-answer-pie",
+    "kind": "no_answer",
+    "question": "苹果派用多少度烤？",
+    "expected": ["没有匹配"]
+  },
+  {
+    "id": "no-answer-phone",
+    "kind": "no_answer",
+    "question": "英雄联盟可以在苹果手机上玩吗？",
+    "expected": ["没有匹配"]
+  },
+  {
+    "id": "no-answer-matchup",
+    "kind": "no_answer",
+    "question": "鳄鱼打剑姬一级怎么换血？",
+    "expected": ["没有匹配"]
+  },
+  {
+    "id": "match-cn-15",
+    "kind": "match",
+    "question": "15 分钟我落后多少？",
+    "match": "cn-review-001",
+    "minute": 15,
+    "plan": ["lane_gold"],
+    "expected": ["-1287"],
+    "source": "CN-REVIEW-001@15m"
+  },
+  {
+    "id": "match-cn-10",
+    "kind": "match",
+    "question": "10 分钟双方经济是多少？",
+    "match": "cn-review-001",
+    "minute": 10,
+    "plan": ["lane_gold"],
+    "expected": ["-2106"],
+    "source": "CN-REVIEW-001@10m"
+  },
+  {
+    "id": "match-demo-15",
+    "kind": "match",
+    "question": "15 分钟我落后多少？",
+    "match": "demo",
+    "minute": 15,
+    "plan": ["lane_gold"],
+    "expected": ["-410"],
+    "source": "DEMO-CN-001@15m"
+  }
+]

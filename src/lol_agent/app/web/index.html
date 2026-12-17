@@ -15,6 +15,8 @@
   <script src="/harness.js" defer></script>
   <script src="/training.js" defer></script>
   <script src="/trends.js" defer></script>
+  <script src="/compare.js" defer></script>
+  <script src="/weekly.js" defer></script>
 </head>
 <body data-view="overview">
   <a class="skip-link" href="#mainContent">跳到主要内容</a>
@@ -41,6 +43,8 @@
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
     <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17.5 9 11l4 4 8-8.5"/><path d="M21 3v6h-6"/></symbol>
     <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="m8.4 10.8 7.2-3.6M8.4 13.2l7.2 3.6"/></symbol>
+    <symbol id="i-compare" viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="7" height="15" rx="1.5"/><rect x="13.5" y="4.5" width="7" height="15" rx="1.5"/><path d="M6 9h2M6 13h2M6 17h2M16 9h2M16 13h2M16 17h2"/></symbol>
+    <symbol id="i-report" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></symbol>
   </svg>
 
   <header class="commandbar">
@@ -55,6 +59,12 @@
       </a>
       <a class="view-tab" href="#trends" data-view-target="trends">
         <svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg><span>趋势</span>
+      </a>
+      <a class="view-tab" href="#compare" data-view-target="compare">
+        <svg class="icon" aria-hidden="true"><use href="#i-compare"/></svg><span>对比</span>
+      </a>
+      <a class="view-tab" href="#weekly" data-view-target="weekly">
+        <svg class="icon" aria-hidden="true"><use href="#i-report"/></svg><span>周报</span>
       </a>
       <a class="view-tab" href="#harness" data-view-target="harness">
         <svg class="icon" aria-hidden="true"><use href="#i-harness"/></svg><span>Harness 评测</span>
@@ -626,6 +636,70 @@
           </header>
           <ul class="trends-list" id="trendsList"></ul>
         </section>
+      </div>
+    </div>
+
+
+    <div class="view view-compare" id="compare" aria-labelledby="compareTitle">
+      <div class="compare-shell">
+        <header class="trends-hero">
+          <div>
+            <p class="kicker">MATCH COMPARISON</p>
+            <h1 id="compareTitle" tabindex="-1">多局对比</h1>
+            <p class="trends-lead">从已缓存的近期对局里选择 2–3 局，对比 10/15/20 分钟对位经济、补刀、等级与死亡数，找出重复出现的差异。</p>
+          </div>
+          <button class="bar-button" id="compareRefresh" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>刷新缓存对局</span>
+          </button>
+        </header>
+
+        <form class="panel compare-form" id="compareForm">
+          <label class="field" for="compareGameA">
+            <span>对局 A</span>
+            <select id="compareGameA" class="token-input" disabled><option value="">连接后读取缓存对局</option></select>
+          </label>
+          <label class="field" for="compareGameB">
+            <span>对局 B</span>
+            <select id="compareGameB" class="token-input" disabled><option value="">连接后读取缓存对局</option></select>
+          </label>
+          <label class="field" for="compareGameC">
+            <span>对局 C（可选）</span>
+            <select id="compareGameC" class="token-input" disabled><option value="">不选第三局</option></select>
+          </label>
+          <div class="compare-actions">
+            <button class="button button-primary" id="compareSubmit" type="submit" disabled>开始对比</button>
+          </div>
+        </form>
+
+        <p class="trends-status" id="compareStatus" role="status">连接 Agent 后可从缓存的近期对局里选择 2–3 局对比。</p>
+        <div class="compare-result" id="compareResult" hidden></div>
+      </div>
+    </div>
+
+    <div class="view view-weekly" id="weekly" aria-labelledby="weeklyTitle">
+      <div class="weekly-shell">
+        <header class="trends-hero">
+          <div>
+            <p class="kicker">WEEKLY REPORT</p>
+            <h1 id="weeklyTitle" tabindex="-1">周报</h1>
+            <p class="trends-lead">基于缓存战绩和时间线总结近期趋势、训练目标进度与重复出现的问题；数据缺失时会明确说明，不补充猜测。</p>
+          </div>
+          <button class="bar-button" id="weeklyRefresh" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>刷新周报</span>
+          </button>
+        </header>
+
+        <div class="weekly-actions" id="weeklyActions" hidden>
+          <button class="button button-primary" id="weeklyExport" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>导出 Markdown</span>
+          </button>
+          <button class="button button-ghost" id="weeklyPrint" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-report"/></svg><span>打印 / 存为 PDF</span>
+          </button>
+        </div>
+
+        <p class="trends-status" id="weeklyStatus" role="status">连接 Agent 后可生成基于缓存对局的周报。</p>
+        <div class="weekly-report" id="weeklyReport" hidden></div>
       </div>
     </div>
 

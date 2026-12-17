@@ -18,7 +18,9 @@
 
 读取已登录国服客户端时，使用 `GET /client/status` 检查连接、`GET /client/matches?limit=10` 获取近期战绩、`GET /client/matches/{game_id}` 获取用于复盘的逐分钟时间线；对位不明确时给最后一个接口追加 `?opponent_id=敌方参赛编号`。三个接口都需要 Bearer 令牌，近期战绩实时读取，单局时间线优先读缓存、缺失时补拉。服务必须与客户端运行在同一台 Windows 电脑上并直接在本机启动，不能使用 Docker 容器内的环回地址代替宿主机客户端。客户端未启动、未进入大厅或接口不可用时会返回 503 及安全错误说明，PUUID 不会出现在响应中。自动检测不到连接参数时，可在 `.env` 将 `LOL_LOCKFILE` 设置为本机 `LeagueClient\lockfile` 的完整路径后重启服务。
 
-其余能力同样通过 Bearer 令牌访问：`GET /trends?limit=20` 读取缓存的近期战绩摘要和时间线，客户端关闭时仍可用，仅在缓存里没有该用户的战绩时才连接客户端补拉一次；`/training/goal` 读取、设置和清除训练目标（旧的 `/training/cs-goal` 路径等价保留）；`/memory/profile` 读写玩家记忆；`/harness/suites`、`POST /harness/runs`、`GET /harness/runs/{run_id}` 运行评测任务，状态轮询使用独立的 120 次/分钟额度；`/shares` 与 `/shares/{token}` 生成和读取只读分享；`/knowledge/matchup` 查询对位知识；`/replay/*` 处理回放文件、客户端回放与本机录屏。前端脚本为 `app/web/` 下的 `app.js`、`timeline.js`、`insights.js`、`replay.js`、`harness.js`、`training.js` 和 `trends.js`。
+其余能力同样通过 Bearer 令牌访问：`GET /trends?limit=20` 读取缓存的近期战绩摘要和时间线，客户端关闭时仍可用，仅在缓存里没有该用户的战绩时才连接客户端补拉一次；`GET /compare?game_ids=a,b`（或 `POST /compare`）对比 2–3 场已缓存对局，缺少缓存时才尝试补拉；`GET /reports/weekly?limit=10` 基于缓存生成趋势、训练目标进度、重复弱点与 Markdown，数据缺失时返回说明而非报错；`/training/goal` 读取、设置和清除训练目标（旧的 `/training/cs-goal` 路径等价保留）；`/memory/profile` 读写玩家记忆；`/harness/suites`、`POST /harness/runs`、`GET /harness/runs/{run_id}` 运行评测任务，状态轮询使用独立的 120 次/分钟额度；`/shares` 与 `/shares/{token}` 生成和读取只读分享；`/knowledge/matchup` 查询对位知识；`/replay/*` 处理回放文件、客户端回放与本机录屏。前端脚本为 `app/web/` 下的 `app.js`、`timeline.js`、`insights.js`、`replay.js`、`harness.js`、`training.js`、`trends.js`、`compare.js` 和 `weekly.js`。
+
+离线验收可运行 `python -m evals.fixture_replay` 用 `evals/fixtures/lcu/` 的录制响应回放同步、复盘、趋势、训练目标、周报与对比；`python -m evals.retrieval_eval --fail-on-baseline` 校验检索与引用基线与 `evals/retrieval_report.md`。
 
 ```powershell
 docker build -t lol-cn-agent:0.1.0 .

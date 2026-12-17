@@ -33,6 +33,8 @@ features/
   replay/       回放导入、画面分析、证据结构和提示词
   training/     补刀、对位经济与死亡数目标、进度校验和指标模型
   trends/       多局趋势：读取缓存战绩和时间线，输出 10 分钟指标序列
+  compare/      2–3 局缓存对比：关键分钟差值、相对差值和确定性重复差异
+  reports/      周报：缓存趋势、训练目标进度、重复弱点和 Markdown 导出
   evaluation/   网页评测任务的启动、轮询和报告查询
 app/web/
   app.js        核心状态、图表、AI 教练会话与视图切换
@@ -42,13 +44,15 @@ app/web/
   harness.js    Harness 评测任务启动、轮询与报告渲染
   training.js   训练目标读取、写入与进度展示
   trends.js     最近对局趋势图与明细
+  compare.js    多局对比选择器、对比表格与重复差异
+  weekly.js     周报面板、Markdown 导出与打印视图
 ```
 
 | 目录 | 负责什么 |
 | --- | --- |
 | `app/` | CLI、FastAPI、MCP 与静态网页入口，将请求交给对应功能 |
 | `domain/` | 多处共用的对局、请求数据模型和经济转折计算 |
-| `data_sources/` | 国服客户端连接、本地对局导入、时间线同步与缓存、联网搜索接入 |
+| `data_sources/` | 国服客户端连接、本地对局导入、时间线同步与缓存、离线夹具客户端（`cn/fixture_client.py`）、联网搜索接入 |
 | `tools/`、`rag/` | 将业务能力包装成模型工具。知识库负责切分、召回、重排和返回出处 |
 | `llm/` | 公用的模型适配与凭据解析 |
 | `core/`、`config/`、`protocols/mcp/` | Agent、消息、工具注册和配置定义。配置实现在 `core/config.py`，`config/settings.py` 保留导入入口。MCP 协议适配位于 `protocols/mcp/` |
@@ -182,6 +186,27 @@ docker compose -f compose.memory.yaml up -d --wait
 
 散金也能直接问：「我这局散金多少？」会调用 `unspent_gold` 工具返回逐分钟可用金币、购买分钟和挂金时段，引用形如 `对局编号@15m-unspent`。
 
+## 多局对比与周报
+
+网页「对比」视图从缓存近期对局里选择 2–3 局，调用 `GET /compare?game_ids=a,b`（或 `POST /compare`，JSON 为 `{"game_ids":["a","b"]}`）。接口只读 `match-history.sqlite3` 中已缓存的战绩和时间线，不要求 League Client 在线；只有所选对局缺少缓存时才尝试连接客户端补拉。结果包含每局英雄/对位、胜负、整局死亡数，10/15/20 分钟（缺少时使用可用分钟）的对位经济差、补刀差、等级差和双方数值，相对第一局的逐分钟差值，以及不依赖模型的确定性重复差异列表；每条结论都带原始分钟快照编号，如 `900003@15m`；可核对对局不足 2 局时不会生成重复差异推断。
+
+网页「周报」视图调用 `GET /reports/weekly?limit=10`，优先读取缓存战绩和时间线，汇总平均与最近三场相对之前三场的趋势变化、结构化训练目标进度（离线按缓存归属查找目标并核对后续同位置对局）、以及重复出现的死亡偏高、10 分钟补刀落后、对位经济大幅波动和散金时段。每项弱点列出对局编号和证据编号；缺少逐分钟可用金币、时间线未同步或数据少于 2 局时会在 `notices` 和 Markdown 中明确说明，不会补造数据。响应同时提供 `markdown` 字段，网页可一键导出 Markdown 或打印/存为 PDF。
+
+```powershell
+# API 入口（都需要 Bearer）
+GET  /compare?game_ids=900001,900003
+POST /compare           {"game_ids": ["900001", "900003"]}
+GET  /reports/weekly?limit=10
+```
+
+## 离线夹具回放
+
+`evals/fixtures/lcu/` 保存一套确定性的录制 LCU 响应（账号、战绩列表、对局详情和逐分钟时间线），由 `evals/fixtures/lcu/generate.py` 生成。`lol_agent.data_sources.cn.fixture_client.FixtureLeagueClient` 复用正式 `LeagueClient` 的解析代码，只替换 HTTP 传输层，因此无需修改生产 LCU 逻辑即可离线跑通同步 → 缓存 → 复盘 → 趋势 → 训练目标 → 周报 → 对比。`evals/fixture_replay.py` 通过替换各模块的 `connect` 入口演示整条链路并输出 JSON 摘要：
+
+```powershell
+.\.venv\Scripts\python.exe -m evals.fixture_replay
+```
+
 ## 只读分享链接
 
 网页顶部「分享这局」会把当前对局生成一个只读链接，形如 `/?share=<令牌>`。令牌是用 `LOL_JWT_SECRET` 派生的 HMAC 签名负载，包含分享用户、对局编号和过期时间，默认 7 天有效，不写入任何服务器状态。分享页只读取那一局的时间线和赛后统计，不能提问、不能设置训练目标，也不触发客户端战绩轮询。签名不对返回 403、过期返回 410、未配置密钥返回 503。
@@ -314,6 +339,12 @@ node --test tests/*.test.cjs
 前端脚本可用 `node --check src/lol_agent/app/web/<文件名>.js` 检查语法；`tests/timeline.test.cjs` 和 `tests/frontend.test.cjs` 是不需要额外 npm 依赖的轻量脚本与契约检查。
 
 评测覆盖正常、缺失快照、缺失对局及知识库无答案。报告给出预期答案片段命中率、任务完成率、预期引用命中率、Recall@3、MRR、平均步数和工具成功率。正常返回“缺少快照”属于调用成功。修改模型或 Prompt 后可加 `--configured` 评测配置的模型，加 `--judge-model 供应商:模型名` 对忠实度与引用支撑情况评分；逐题报告保留原始证据供人工抽检。默认 CI 检查离线基线；联网评分会产生模型调用费用。
+
+RAG 检索与引用专项评测使用固定问题集 `evals/retrieval_cases.json`，在无模型、无网络的确定性模式下计算 Recall@1/Recall@K、直接检索与端到端 MRR、引用 ID 有效性、回答引用一致性、引用支撑、数值接地率、无答案拒答率、误拒答率和预期答案片段命中率，并校验 `evals/retrieval_baseline.json` 中的离线基线。实际结果已写入 `evals/retrieval_report.md`：
+
+```powershell
+.\.venv\Scripts\python.exe -m evals.retrieval_eval --markdown evals/retrieval_report.md --fail-on-baseline
+```
 
 在项目目录运行 `python -m evals.load_test --requests 20 --workers 4` 可压测离线复盘。加 `--configured-storage` 后会连接项目已配置的记忆后端，测试完成后清理临时会话。输出成功数、P50、P95 和吞吐量。
 

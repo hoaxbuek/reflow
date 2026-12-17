@@ -1941,7 +1941,7 @@
     }
     if (view === 'overview') requestAnimationFrame(() => drawChart());
     if (focus) {
-      const headingId = { harness: 'harnessTitle', trends: 'trendsTitle', overview: 'matchHeadline' }[view];
+      const headingId = { harness: 'harnessTitle', trends: 'trendsTitle', compare: 'compareTitle', weekly: 'weeklyTitle', overview: 'matchHeadline' }[view];
       const heading = headingId ? document.getElementById(headingId) : null;
       if (heading) {
         heading.setAttribute('tabindex', '-1');

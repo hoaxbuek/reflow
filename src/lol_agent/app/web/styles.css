@@ -251,14 +251,13 @@ textarea.token-input { min-height: 62px; resize: vertical; line-height: 1.5; }
 
 #mainContent { display: block; max-width: 1720px; margin: 0 auto; padding: var(--gap) 20px 44px; }
 
-/* 三个视图互斥：当前视图之外的视图一律隐藏。 */
-.view { display: block; }
-body[data-view="overview"] .view-harness,
-body[data-view="overview"] .view-trends,
-body[data-view="harness"] .view-overview,
-body[data-view="harness"] .view-trends,
-body[data-view="trends"] .view-overview,
-body[data-view="trends"] .view-harness { display: none; }
+/* 视图互斥：body[data-view] 决定当前显示的视图。 */
+.view { display: none; }
+body[data-view="overview"] .view-overview,
+body[data-view="trends"] .view-trends,
+body[data-view="compare"] .view-compare,
+body[data-view="weekly"] .view-weekly,
+body[data-view="harness"] .view-harness { display: block; }
 
 .workspace {
   display: grid;
@@ -718,8 +717,82 @@ button.history-row:hover { border-color: var(--line-strong); background: var(--b
 
 @media (max-width: 1080px) {
   .trends-cards, .trends-charts { grid-template-columns: minmax(0, 1fr); }
+  .weekly-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compare-form { grid-template-columns: minmax(0, 1fr); }
   .trends-row { grid-template-columns: auto auto minmax(0, 1fr) auto auto; }
   .trends-row .trends-metric:nth-of-type(n + 2) { display: none; }
+}
+
+/* -------------------------------------------------------------- compare */
+
+.compare-shell, .weekly-shell { display: grid; gap: var(--gap); max-width: 1180px; margin: 0 auto; }
+
+.compare-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  gap: 10px 12px;
+  align-items: end;
+}
+.compare-form .field { display: grid; gap: 4px; font-size: 12px; color: var(--text-dim); }
+.compare-form select {
+  width: 100%; min-height: 36px; padding: 6px 10px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  background: var(--bg-panel); color: var(--text-strong);
+}
+.compare-actions { display: flex; align-items: end; }
+.compare-actions .button { min-height: 36px; }
+
+.compare-result { display: grid; gap: var(--gap); }
+.compare-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.compare-card {
+  display: grid; gap: 4px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-panel);
+}
+.compare-card-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.compare-card-index {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 999px;
+  background: var(--teal-soft); color: var(--teal-strong); font-size: 12px; font-weight: 700;
+}
+.compare-card-game { font-family: var(--font-mono); font-size: 12px; }
+.compare-card-champion { font-size: 14px; font-weight: 600; color: var(--text-strong); }
+.compare-card-meta { font-size: 12px; color: var(--text-dim); }
+.compare-section { display: grid; gap: 8px; }
+.compare-findings { display: grid; gap: 8px; }
+.compare-finding {
+  display: grid; gap: 6px; padding: 10px 12px;
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-raised);
+}
+.compare-finding-text { font-size: 13px; color: var(--text); }
+.compare-sources, .weekly-sources { display: flex; flex-wrap: wrap; gap: 6px; }
+.compare-source {
+  display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px;
+  border: 1px solid var(--line-strong); background: var(--bg-panel);
+  font-family: var(--font-mono); font-size: 11px; color: var(--text-dim);
+}
+.compare-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.compare-table { width: 100%; border-collapse: collapse; min-width: 560px; font-size: 13px; }
+.compare-table th, .compare-table td {
+  padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap;
+}
+.compare-table th { color: var(--text-strong); font-weight: 600; background: var(--bg-raised); }
+.compare-table tbody tr:last-child th, .compare-table tbody tr:last-child td { border-bottom: 0; }
+.compare-table td.positive { color: var(--teal); font-weight: 600; }
+.compare-table td.negative { color: var(--red); font-weight: 600; }
+.compare-evidence { display: grid; gap: 6px; }
+.compare-evidence summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-strong); }
+.compare-evidence-list { display: grid; gap: 4px; margin-top: 8px; font-size: 12px; color: var(--text-dim); }
+.compare-evidence-list code { color: var(--teal-strong); }
+
+/* --------------------------------------------------------------- weekly */
+
+.weekly-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.weekly-report { display: grid; gap: var(--gap); }
+.weekly-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.weekly-notices { display: grid; gap: 4px; padding-left: 18px; list-style: disc; font-size: 13px; color: var(--text-dim); }
+.weekly-markdown {
+  margin: 8px 0 0; padding: 12px; overflow: auto; max-height: 420px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-inset);
+  font-family: var(--font-mono); font-size: 12px; line-height: 1.55; color: var(--text); white-space: pre-wrap;
 }
 
 /* ------------------------------------------------------------- inspector */
@@ -1059,6 +1132,7 @@ dialog.connection-dialog::backdrop { background: rgba(21, 32, 43, 0.42); backdro
   .delta-hero strong { font-size: 28px; }
   .chart-source { margin-left: 0; width: 100%; }
   .dialog-actions { flex-direction: column-reverse; align-items: stretch; }
+  .weekly-cards { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1074,4 +1148,14 @@ dialog.connection-dialog::backdrop { background: rgba(21, 32, 43, 0.42); backdro
 @media (forced-colors: active) {
   .panel, .match-hero, .rail-matches { border-color: CanvasText; }
   .chart-line-player, .chart-line-opponent { stroke: CanvasText; }
+}
+
+@media print {
+  body { background: #fff; }
+  .commandbar, .page-footer, .mobile-ask, .toast, .skip-link,
+  .view:not(.view-weekly), .weekly-actions, #weeklyRefresh { display: none !important; }
+  .view-weekly { display: block !important; }
+  #mainContent { padding: 0; max-width: none; }
+  .weekly-report .panel, .weekly-report .trends-card { break-inside: avoid; border-color: #bbb; }
+  .weekly-report .compare-evidence { display: none; }
 }

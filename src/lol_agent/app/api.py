@@ -327,8 +327,12 @@ def create_app(settings: Settings | None = None):
     # 只读分享链接单独成路由模块，避免把令牌校验混进复盘主流程。
     from lol_agent.app.share_api import build_router as build_share_router
     from lol_agent.app.matchup_api import build_router as build_matchup_router
+    from lol_agent.app.compare_api import build_router as build_compare_router
+    from lol_agent.app.reports_api import build_router as build_reports_router
     api.include_router(build_share_router())
     api.include_router(build_matchup_router())
+    api.include_router(build_compare_router())
+    api.include_router(build_reports_router())
     api.include_router(replay_client_router)
     if web_dir.is_dir():
         api.mount("/", StaticFiles(directory=web_dir, html=True), name="web")

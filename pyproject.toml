@@ -32,7 +32,7 @@ include = ["lol_agent", "lol_agent.*", "evals", "evals.fixtures", "examples"]
 [tool.setuptools.package-data]
 lol_agent = ["features/review/prompts/*.md", "features/replay/prompts/*.md", "rag/*.json", "memory/migrations/*.sql", "data_sources/cn/*.pem", "app/web/*", "app/web/assets/*"]
 evals = ["*.json", "*.md"]
-"evals.fixtures" = ["*.json"]
+"evals.fixtures" = ["*.json", "lcu/*.json", "lcu/games/*.json", "lcu/timelines/*.json"]
 examples = ["cn-match.json"]
 
 [tool.pytest.ini_options]

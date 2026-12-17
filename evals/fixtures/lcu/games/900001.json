@@ -1,0 +1,249 @@
+{
+  "gameId": 900001,
+  "platformId": "HN1",
+  "gameVersion": "16.22.836.1077",
+  "gameCreationDate": "2026-11-10T12:00:00.000Z",
+  "queueId": 420,
+  "participants": [
+    {
+      "participantId": 1,
+      "teamId": 100,
+      "championId": 875,
+      "teamPosition": "TOP",
+      "individualPosition": "TOP",
+      "stats": {
+        "win": true,
+        "kills": 4,
+        "deaths": 3,
+        "assists": 6,
+        "goldEarned": 7137,
+        "totalDamageDealtToChampions": 9000,
+        "totalDamageTaken": 11000,
+        "visionScore": 18,
+        "wardsPlaced": 9,
+        "wardsKilled": 3,
+        "timeCCingOthers": 12,
+        "totalHeal": 300,
+        "totalMinionsKilled": 100,
+        "neutralMinionsKilled": 0
+      }
+    },
+    {
+      "participantId": 2,
+      "teamId": 100,
+      "championId": 64,
+      "teamPosition": "JUNGLE",
+      "individualPosition": "JUNGLE",
+      "stats": {
+        "win": true,
+        "kills": 4,
+        "deaths": 4,
+        "assists": 6,
+        "goldEarned": 7174,
+        "totalDamageDealtToChampions": 10200,
+        "totalDamageTaken": 11900,
+        "visionScore": 22,
+        "wardsPlaced": 10,
+        "wardsKilled": 3,
+        "timeCCingOthers": 13,
+        "totalHeal": 300,
+        "totalMinionsKilled": 115,
+        "neutralMinionsKilled": 0
+      }
+    },
+    {
+      "participantId": 3,
+      "teamId": 100,
+      "championId": 103,
+      "teamPosition": "MIDDLE",
+      "individualPosition": "MIDDLE",
+      "stats": {
+        "win": true,
+        "kills": 4,
+        "deaths": 2,
+        "assists": 6,
+        "goldEarned": 6400,
+        "totalDamageDealtToChampions": 11400,
+        "totalDamageTaken": 12800,
+        "visionScore": 26,
+        "wardsPlaced": 11,
+        "wardsKilled": 3,
+        "timeCCingOthers": 14,
+        "totalHeal": 300,
+        "totalMinionsKilled": 140,
+        "neutralMinionsKilled": 0
+      },
+      "puuid": "reflow-fixture-puuid-0001"
+    },
+    {
+      "participantId": 4,
+      "teamId": 100,
+      "championId": 222,
+      "teamPosition": "BOTTOM",
+      "individualPosition": "BOTTOM",
+      "stats": {
+        "win": true,
+        "kills": 4,
+        "deaths": 6,
+        "assists": 6,
+        "goldEarned": 7248,
+        "totalDamageDealtToChampions": 12600,
+        "totalDamageTaken": 13700,
+        "visionScore": 30,
+        "wardsPlaced": 12,
+        "wardsKilled": 3,
+        "timeCCingOthers": 15,
+        "totalHeal": 300,
+        "totalMinionsKilled": 145,
+        "neutralMinionsKilled": 0
+      }
+    },
+    {
+      "participantId": 5,
+      "teamId": 100,
+      "championId": 147,
+      "teamPosition": "UTILITY",
+      "individualPosition": "UTILITY",
+      "stats": {
+        "win": true,
+        "kills": 4,
+        "deaths": 7,
+        "assists": 6,
+        "goldEarned": 7285,
+        "totalDamageDealtToChampions": 13800,
+        "totalDamageTaken": 14600,
+        "visionScore": 34,
+        "wardsPlaced": 13,
+        "wardsKilled": 3,
+        "timeCCingOthers": 16,
+        "totalHeal": 300,
+        "totalMinionsKilled": 160,
+        "neutralMinionsKilled": 0
+      }
+    },
+    {
+      "participantId": 6,
+      "teamId": 200,
+      "championId": 58,
+      "teamPosition": "TOP",
+      "individualPosition": "TOP",
+      "stats": {
+        "win": false,
+        "kills": 5,
+        "deaths": 3,
+        "assists": 6,
+        "goldEarned": 7122,
+        "totalDamageDealtToChampions": 9000,
+        "totalDamageTaken": 11000,
+        "visionScore": 18,
+        "wardsPlaced": 9,
+        "wardsKilled": 3,
+        "timeCCingOthers": 12,
+        "totalHeal": 300,
+        "totalMinionsKilled": 100,
+        "neutralMinionsKilled": 0
+      }
+    },
+    {
+      "participantId": 7,
+      "teamId": 200,
+      "championId": 121,
+      "teamPosition": "JUNGLE",
+      "individualPosition": "JUNGLE",
+      "stats": {
+        "win": false,
+        "kills": 5,
+        "deaths": 4,
+        "assists": 6,
+        "goldEarned": 7159,
+        "totalDamageDealtToChampions": 10200,
+        "totalDamageTaken": 11900,
+        "visionScore": 22,
+        "wardsPlaced": 10,
+        "wardsKilled": 3,
+        "timeCCingOthers": 13,
+        "totalHeal": 300,
+        "totalMinionsKilled": 115,
+        "neutralMinionsKilled": 0
+      }
+    },
+    {
+      "participantId": 8,
+      "teamId": 200,
+      "championId": 157,
+      "teamPosition": "MIDDLE",
+      "individualPosition": "MIDDLE",
+      "stats": {
+        "win": false,
+        "kills": 5,
+        "deaths": 5,
+        "assists": 6,
+        "goldEarned": 6600,
+        "totalDamageDealtToChampions": 11400,
+        "totalDamageTaken": 12800,
+        "visionScore": 26,
+        "wardsPlaced": 11,
+        "wardsKilled": 3,
+        "timeCCingOthers": 14,
+        "totalHeal": 300,
+        "totalMinionsKilled": 155,
+        "neutralMinionsKilled": 0
+      }
+    },
+    {
+      "participantId": 9,
+      "teamId": 200,
+      "championId": 202,
+      "teamPosition": "BOTTOM",
+      "individualPosition": "BOTTOM",
+      "stats": {
+        "win": false,
+        "kills": 5,
+        "deaths": 6,
+        "assists": 6,
+        "goldEarned": 7233,
+        "totalDamageDealtToChampions": 12600,
+        "totalDamageTaken": 13700,
+        "visionScore": 30,
+        "wardsPlaced": 12,
+        "wardsKilled": 3,
+        "timeCCingOthers": 15,
+        "totalHeal": 300,
+        "totalMinionsKilled": 145,
+        "neutralMinionsKilled": 0
+      }
+    },
+    {
+      "participantId": 10,
+      "teamId": 200,
+      "championId": 518,
+      "teamPosition": "UTILITY",
+      "individualPosition": "UTILITY",
+      "stats": {
+        "win": false,
+        "kills": 5,
+        "deaths": 7,
+        "assists": 6,
+        "goldEarned": 7270,
+        "totalDamageDealtToChampions": 13800,
+        "totalDamageTaken": 14600,
+        "visionScore": 34,
+        "wardsPlaced": 13,
+        "wardsKilled": 3,
+        "timeCCingOthers": 16,
+        "totalHeal": 300,
+        "totalMinionsKilled": 160,
+        "neutralMinionsKilled": 0
+      }
+    }
+  ],
+  "participantIdentities": [
+    {
+      "participantId": 3,
+      "player": {
+        "puuid": "reflow-fixture-puuid-0001",
+        "gameName": "ReflowFixture"
+      }
+    }
+  ]
+}
