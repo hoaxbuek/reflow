@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Reflow · 系统架构</title>
+<style>
+  :root {
+    --bg: #f3f5f7;
+    --card: #ffffff;
+    --ink: #15202b;
+    --text: #3b4855;
+    --muted: #6f7c89;
+    --line: #d9e0e6;
+    --teal: #0b8f7f;
+    --teal-soft: #e2f2ef;
+    --teal-line: #a9d6ce;
+    --gold: #a96d18;
+    --gold-soft: #fbf0dd;
+    --red: #c73e4a;
+    --red-soft: #fbe7e9;
+    --blue: #2f5ea8;
+    --blue-soft: #e7eefb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    width: 1600px;
+    min-height: 1180px;
+    background:
+      radial-gradient(circle at 10% 4%, rgba(11, 143, 127, .10), transparent 28%),
+      radial-gradient(circle at 92% 10%, rgba(183, 121, 31, .08), transparent 24%),
+      var(--bg);
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+  .page { padding: 46px 66px 34px; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; }
+  .eyebrow { margin: 0 0 8px; color: var(--teal); font-size: 12px; letter-spacing: .18em; font-weight: 800; }
+  h1 { margin: 0; font-size: 36px; letter-spacing: -.02em; }
+  header p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  .badge { padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.7); color: var(--muted); font-size: 12px; }
+  .lane { margin-top: 16px; }
+  .lane-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; }
+  .lane-index { color: var(--teal); font-size: 12px; font-weight: 800; letter-spacing: .1em; }
+  .lane-title { font-size: 14px; font-weight: 800; }
+  .lane-note { color: var(--muted); font-size: 12px; }
+  .flow { display: flex; align-items: stretch; gap: 9px; }
+  .arrow { display: flex; align-items: center; justify-content: center; flex: 0 0 24px; color: #91a0ad; font-size: 22px; }
+  .card {
+    flex: 1; min-width: 0; padding: 14px 15px; min-height: 104px;
+    border: 1px solid var(--line); border-radius: 15px; background: var(--card);
+    box-shadow: 0 8px 24px rgba(31, 46, 60, .06);
+  }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .card p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+  .card.teal { border-color: var(--teal-line); background: linear-gradient(180deg, #fbfffe, var(--teal-soft)); }
+  .card.gold { border-color: #e6cda1; background: linear-gradient(180deg, #fffdf8, var(--gold-soft)); }
+  .card.blue { border-color: #b8caeb; background: linear-gradient(180deg, #fbfdff, var(--blue-soft)); }
+  .card.red { border-color: #e8bcc1; background: linear-gradient(180deg, #fffbfb, var(--red-soft)); }
+  .tag { display: inline-block; margin-top: 8px; padding: 3px 7px; border-radius: 7px; border: 1px solid var(--line); background: rgba(255,255,255,.72); font-size: 10.5px; font-weight: 700; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .chip { padding: 4px 7px; border-radius: 7px; background: var(--teal-soft); color: #075f55; font-size: 10.5px; font-weight: 700; }
+  .down { text-align: center; margin: 7px 0 1px; color: var(--muted); font-size: 11.5px; }
+  .down b { color: var(--teal); margin-right: 4px; }
+  .split { display: grid; grid-template-columns: .92fr 1.08fr; gap: 16px; margin-top: 16px; }
+  .strip { margin-top: 18px; padding: 13px 17px; border: 1px dashed #bdc8d2; border-radius: 13px; background: rgba(255,255,255,.55); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .strip strong { font-size: 13px; }
+  .strip span { padding-left: 12px; border-left: 1px solid var(--line); color: var(--muted); font-size: 11.5px; }
+  .footer { display: flex; justify-content: space-between; margin-top: 12px; color: var(--muted); font-size: 11px; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div>
+      <p class="eyebrow">REFLOW / SYSTEM ARCHITECTURE</p>
+      <h1>从对局数据到可追溯的比赛复盘</h1>
+      <p>LCU 时间线 → 缓存证据 → LangGraph 编排 → 指标/检索工具 → 带引用回答 → 训练/趋势/回放/Harness</p>
+    </div>
+    <div class="badge">浅色工作台 · 本地优先 · 可信证据</div>
+  </header>
+
+  <section class="lane">
+    <div class="lane-head"><span class="lane-index">01</span><span class="lane-title">数据入口与缓存</span><span class="lane-note">客户端不在线时也能读缓存</span></div>
+    <div class="flow">
+      <div class="card teal"><h3>League Client (LCU)</h3><p>只读连接本机客户端：当前账号、近期 20 场、逐分钟时间线、赛后统计与对局事件。</p><span class="tag">Windows 有限权限</span></div>
+      <div class="arrow">→</div>
+      <div class="card blue"><h3>时间线同步与缓存</h3><p>按用户 + 账号 + 对局编号写入 match-history.sqlite3；WAL + busy_timeout 支持并发读写。</p><div class="chips"><span class="chip">timeline_frames</span><span class="chip">timeline_games</span><span class="chip">history_owners</span></div></div>
+      <div class="arrow">→</div>
+      <div class="card gold"><h3>回放与视频</h3><p>本地 or 短片/视频：抽帧得到画面观察，与时间线事件按游戏时间对齐。</p><span class="tag">.rofl / MP4 / WebM</span></div>
+    </div>
+  </section>
+
+  <div class="down"><b>↓</b> 统一为可核验的对局证据</div>
+
+  <section class="lane">
+    <div class="lane-head"><span class="lane-index">02</span><span class="lane-title">复盘主链路</span><span class="lane-note">同一 Service 服务 CLI 与网页</span></div>
+    <div class="flow">
+      <div class="card"><h3>FastAPI Web + CLI</h3><p>Bearer / JWT 身份、限流、SSE 流式回答、会话恢复、训练/趋势/回放入口。</p><span class="tag">app/api.py · app/cli.py</span></div>
+      <div class="arrow">→</div>
+      <div class="card teal"><h3>Review Service</h3><p>恢复会话检查点，记录 trace / task note，处理会话锁、审批幂等和重试；训练目标按“用户 + 账号”作用域。</p><span class="tag">features/review</span></div>
+      <div class="arrow">→</div>
+      <div class="card"><h3>LangGraph</h3><p>计划 → 可按需审批 → 选工具 → 执行 → 复核 → 生成回答；回答只引用实际执行过的证据。</p><div class="chips"><span class="chip">plan</span><span class="chip">tools</span><span class="chip">answer</span><span class="chip">citation</span></div></div>
+      <div class="arrow">→</div>
+      <div class="card blue"><h3>工具与知识</h3><p>domain 指标计算、位置化 RAG、对位知识、联网搜索和 MCP 工具；数字与引用在服务端校验。</p><span class="tag">tools/ · rag/ · domain/</span></div>
+    </div>
+  </section>
+
+  <div class="down"><b>↓</b> 专题能力复用同一份证据</div>
+
+  <section class="lane">
+    <div class="lane-head"><span class="lane-index">03</span><span class="lane-title">专题功能</span><span class="lane-note">目标、趋势、回放、评测各有入口</span></div>
+    <div class="flow">
+      <div class="card gold"><h3>训练目标</h3><p>补刀 / 对位经济 / 死亡数目标；核对随后三场同位置对局；AI 备注与结构化目标分槽保存。</p><span class="tag">/training/goal</span></div>
+      <div class="arrow">→</div>
+      <div class="card"><h3>趋势</h3><p>优先读取缓存战绩摘要，客户端关闭时仍可返回 10 分钟指标、均值与 3 场对比。</p><span class="tag">/trends · cache-first</span></div>
+      <div class="arrow">→</div>
+      <div class="card blue"><h3>回放分析</h3><p>画面观察、同期事件、经济快照和证据 ID 合并；可读取本机 Replay API。</p><span class="tag">features/replay</span></div>
+      <div class="arrow">→</div>
+      <div class="card red"><h3>Agent Harness</h3><p>确定性 vs 多模型矩阵：通过率、耗时、工具成功率、引用率、失败用例与 JSON 报告。</p><span class="tag">features/evaluation</span></div>
+    </div>
+  </section>
+
+  <section class="split">
+    <div class="lane">
+      <div class="lane-head"><span class="lane-index">04</span><span class="lane-title">记忆与安全</span><span class="lane-note">本地优先，可切换数据库</span></div>
+      <div class="flow">
+        <div class="card">
+          <h3>SQLite 或 MySQL + Redis</h3>
+          <p>SQLite 保存检查点、目标、审批、trace；MySQL + Redis 用于多实例部署。国服战绩缓存始终用 SQLite。</p>
+          <div class="chips"><span class="chip">WAL</span><span class="chip">migrations</span><span class="chip">retention</span></div>
+        </div>
+        <div class="arrow">→</div>
+        <div class="card teal">
+          <h3>安全与分享</h3>
+          <p>Bearer/JWT、每主机和用户限流、HMAC 只读分享令牌；分享携带缓存归属，读取不依赖客户端在线。</p>
+          <span class="tag">security/</span>
+        </div>
+      </div>
+    </div>
+    <div class="lane">
+      <div class="lane-head"><span class="lane-index">05</span><span class="lane-title">前端工作台</span><span class="lane-note">浅灰白 + 青绿强调</span></div>
+      <div class="flow">
+        <div class="card">
+          <h3>对局复盘 + 证据面板</h3>
+          <p>对局主画布、分钟检查器、经济图与事件标记、AI 教练流式引用、关键时刻、散金/死亡地图、近期趋势与训练目标。</p>
+          <div class="chips"><span class="chip">app.js</span><span class="chip">insights.js</span><span class="chip">replay.js</span><span class="chip">trends.js</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <strong>评测与可观测</strong>
+    <span>215 项 Python 测试 + 6 项前端契约测试</span>
+    <span>Harness 多模型矩阵</span>
+    <span>引用 grounding</span>
+    <span>trace / usage / task note</span>
+    <span>训练目标与趋势离线回归</span>
+  </div>
+
+  <div class="footer">
+    <span>数据文件：match-history.sqlite3 · players.sqlite3 · sessions.sqlite3（或 MySQL + Redis）</span>
+    <span>原则：不编造因果 · 每条结论可回查证据 · 客户端离线仍可复盘缓存</span>
+  </div>
+</div>
+</body>
+</html>

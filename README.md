@@ -59,6 +59,12 @@ app/web/
 
 **改哪里可以从需求倒推。** 改训练目标看 `features/training/`，改趋势页看 `features/trends/` 和 `app/web/trends.js`，改回放分析看 `features/replay/`，改 Agent 的执行顺序看 `features/review/graph.py` 和同目录的 `nodes.py`，改网页交互和样式看 `app/web/`。新增通用对局指标放在 `domain/`，要给模型调用再注册到 `tools/`。启动与部署命令见[运行手册](docs/operations.md)。
 
+## 架构图
+
+![Reflow 架构](docs/images/architecture.png)
+
+架构源文件见 [`docs/architecture.md`](docs/architecture.md)，可渲染视觉版见 [`docs/architecture.html`](docs/architecture.html)。核心链路是：LCU / 回放输入 → 时间线缓存证据 → Review Service 与 LangGraph → 领域工具/RAG → 带引用的回答；训练目标、趋势、回放和 Harness 复用同一份证据。
+
 ## 连接国服战绩
 
 在运行英雄联盟的 Windows 电脑上，用普通 PowerShell 打开项目目录并启动助手：
