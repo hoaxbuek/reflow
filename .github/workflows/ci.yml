@@ -1,0 +1,32 @@
+name: test
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -e ".[dev,mcp]"
+      - run: python -m pytest -q
+      - name: Check frontend scripts
+        run: |
+          for file in src/lol_agent/app/web/*.js; do node --check "$file"; done
+          node --test tests/*.test.cjs
+      - run: python -m evals.run
+      - run: docker build -t lol-cn-agent:test .
+      - name: Verify packaged Harness
+        run: >-
+          docker run --rm --entrypoint python lol-cn-agent:test
+          -I -m evals.harness run --suite all --profiles deterministic --fail-on-error
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: docker save lol-cn-agent:test | gzip > lol-cn-agent.tar.gz
+      - if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/upload-artifact@v4
+        with:
+          name: lol-cn-agent-image
+          path: lol-cn-agent.tar.gz

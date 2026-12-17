@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#17252d"/>
+      <stop offset="1" stop-color="#0b1117"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#68dfc5"/>
+      <stop offset="1" stop-color="#2b8072"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#bg)"/>
+  <circle cx="400" cy="225" r="115" fill="none" stroke="#29434a" stroke-width="2"/>
+  <path d="M400 105 485 155 465 285 400 335 335 285 315 155Z" fill="none" stroke="url(#mark)" stroke-width="9"/>
+  <path d="M365 230h70M400 175v110" stroke="#68dfc5" stroke-width="8" stroke-linecap="round" opacity=".55"/>
+  <text x="400" y="405" fill="#71858c" font-family="sans-serif" font-size="20" text-anchor="middle" letter-spacing="5">CHAMPION</text>
+</svg>

@@ -1,0 +1,10 @@
+[
+  {"id":"lane-behind","question":"15 分钟我落后多少？","plan":["lane_gold"],"minute":15,"expected":"-410","source":"DEMO-CN-001@15m"},
+  {"id":"lane-ahead","question":"10 分钟我领先多少？","plan":["lane_gold"],"minute":10,"expected":"+50","source":"DEMO-CN-001@10m"},
+  {"id":"missing-frame","question":"1 分钟经济差多少？","plan":["lane_gold"],"minute":1,"expected":"缺少 1 分钟","negative":true},
+  {"id":"missing-match","question":"没有时间线，15 分钟差多少？","plan":["lane_gold"],"no_match":true,"expected":"缺少 15 分钟","negative":true},
+  {"id":"gold-definition","question":"对位经济差如何计算？","plan":["search_notes"],"expected":"累计经济减去","source":"review/gold","relevant":"review/gold"},
+  {"id":"video","question":"兵线位置需要回看录像吗？","plan":["search_notes"],"expected":"结合该时段的录像","source":"review/evidence","relevant":"review/evidence"},
+  {"id":"no-doc","question":"峡谷皮肤售价","plan":["search_notes"],"expected":"没有匹配","negative":true},
+  {"id":"both","question":"15 分钟的对位经济差怎么计算？","plan":["lane_gold","search_notes"],"expected":"-410","source":"DEMO-CN-001@15m","relevant":"review/gold"}
+]

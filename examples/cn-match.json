@@ -1,0 +1,9 @@
+{
+  "match_id": "DEMO-CN-001",
+  "server": "艾欧尼亚",
+  "patch": "demo",
+  "frames": [
+    {"minute": 10, "player_gold": 3200, "opponent_gold": 3150},
+    {"minute": 15, "player_gold": 4750, "opponent_gold": 5160}
+  ]
+}

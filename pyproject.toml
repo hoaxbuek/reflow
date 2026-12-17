@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lol-cn-agent"
+version = "0.1.0"
+description = "英雄联盟国服赛后复盘助手"
+requires-python = ">=3.11"
+dependencies = [
+  "httpx>=0.27,<1",
+  "langchain>=1.5,<2", "langchain-core>=1.8,<2", "langgraph>=1.2.12,<1.3",
+  "langgraph-checkpoint-sqlite>=3.1,<4", "pydantic>=2.7,<3",
+  "fastapi>=0.115,<1", "anyio>=4,<5", "uvicorn>=0.34,<1", "python-dotenv>=1,<2", "PyJWT>=2.10.1,<3"
+]
+
+[project.optional-dependencies]
+models = ["langchain-openai>=1,<2"]
+local-rag = ["fastembed>=0.9.1,<1"]
+storage = ["langgraph-checkpoint-redis>=0.6,<0.7", "PyMySQL[rsa]>=1.1,<2", "SQLAlchemy>=2.0,<3"]
+mcp = ["mcp>=1.12,<2"]
+dev = ["pytest>=8,<10", "httpx>=0.27,<1"]
+
+[project.scripts]
+lol-agent = "lol_agent.app.cli:main"
+lol-agent-mcp = "lol_agent.app.mcp:main"
+
+[tool.setuptools.packages.find]
+where = ["src", "."]
+include = ["lol_agent", "lol_agent.*", "evals", "evals.fixtures", "examples"]
+
+[tool.setuptools.package-data]
+lol_agent = ["features/review/prompts/*.md", "features/replay/prompts/*.md", "rag/*.json", "memory/migrations/*.sql", "data_sources/cn/*.pem", "app/web/*", "app/web/assets/*"]
+evals = ["*.json", "*.md"]
+"evals.fixtures" = ["*.json"]
+examples = ["cn-match.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src", "."]
+testpaths = ["tests"]

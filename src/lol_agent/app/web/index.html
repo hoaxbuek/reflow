@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5f7">
+  <meta name="description" content="Reflow 赛后复盘工作台：读取国服客户端对局，逐分钟核对经济差、关键转折和回放证据。">
+  <title>Reflow · 赛后复盘工作台</title>
+  <link rel="icon" href="/assets/champion-placeholder.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/timeline.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/insights.js" defer></script>
+  <script src="/replay.js" defer></script>
+  <script src="/harness.js" defer></script>
+  <script src="/training.js" defer></script>
+  <script src="/trends.js" defer></script>
+</head>
+<body data-view="overview">
+  <a class="skip-link" href="#mainContent">跳到主要内容</a>
+
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.6 5.9"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 18v2h16v-2"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10.5 13.5a4.5 4.5 0 0 0 6.4.4l2.4-2.4a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M13.5 10.5a4.5 4.5 0 0 0-6.4-.4l-2.4 2.4a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5"/><path d="M21 3 14.5 21l-4-7.5L3 9.5 21 3Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12"/><path d="M18 6 6 18"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9L12 3Z"/><path d="m18.5 15.5.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4.5 12h15"/><path d="m13.5 6 6 6-6 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 21.5s7.5-3.3 7.5-9.5V5.6L12 2.5 4.5 5.6V12c0 6.2 7.5 9.5 7.5 9.5Z"/><path d="m8.8 12 2.3 2.3 4.1-4.8"/></symbol>
+    <symbol id="i-harness" viewBox="0 0 24 24"><path d="M9.5 3h5"/><path d="M10.5 3v6.2L5.6 18a2 2 0 0 0 1.7 3h9.4a2 2 0 0 0 1.7-3l-4.9-8.8V3"/><path d="M7.6 14.5h8.8"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2.5 12.5h4l2.3-6.5 4.4 12 2.6-6.5h5.7"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9h18M3 15h18M8 4.5v15M16 4.5v15"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4.5"/><path d="m7.5 9 4.5-4.5L16.5 9"/><path d="M4 15.5V19a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3.5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17.5 9 11l4 4 8-8.5"/><path d="M21 3v6h-6"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="6" r="2.6"/><circle cx="18" cy="18" r="2.6"/><path d="m8.4 10.8 7.2-3.6M8.4 13.2l7.2 3.6"/></symbol>
+  </svg>
+
+  <header class="commandbar">
+    <a class="brand" href="#overview" aria-label="Reflow 赛后复盘工作台">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-text">Reflow<small>赛后复盘工作台</small></span>
+    </a>
+
+    <nav class="view-nav" aria-label="主导航">
+      <a class="view-tab" href="#overview" data-view-target="overview" aria-current="page">
+        <svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg><span>对局复盘</span>
+      </a>
+      <a class="view-tab" href="#trends" data-view-target="trends">
+        <svg class="icon" aria-hidden="true"><use href="#i-trend"/></svg><span>趋势</span>
+      </a>
+      <a class="view-tab" href="#harness" data-view-target="harness">
+        <svg class="icon" aria-hidden="true"><use href="#i-harness"/></svg><span>Harness 评测</span>
+      </a>
+    </nav>
+
+    <div class="bar-actions">
+      <span class="source-badge" id="dataSourceBadge"><i aria-hidden="true"></i><span id="dataSourceText">演示数据</span></span>
+      <button class="bar-button" id="clientSyncButton" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span id="clientSyncLabel">读取战绩</span>
+      </button>
+      <button class="bar-button" id="exportButton" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>导出复盘</span>
+      </button>
+      <button class="bar-button" id="shareButton" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-share"/></svg><span>分享这局</span>
+      </button>
+      <button class="bar-button bar-connection" id="connectionButton" type="button">
+        <i class="conn-dot" aria-hidden="true"></i><span id="connectionLabel">连接 Agent</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="mainContent" tabindex="-1">
+    <div class="view view-overview" id="overview">
+      <div class="workspace">
+
+        <aside class="rail rail-matches" aria-labelledby="historyTitle">
+          <header class="rail-head">
+            <p class="kicker">RECENT GAMES</p>
+            <h2 id="historyTitle">近期对局</h2>
+            <p class="rail-status" id="historyCount" role="status">连接 Agent 后读取真实战绩</p>
+          </header>
+          <div class="history-list" id="historyList"></div>
+          <footer class="rail-foot">
+            <p class="source-note" id="sourceNote">当前展示合成演示数据，不会读取你的客户端。</p>
+            <button class="ghost-button" id="playerProfileButton" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg><span>跨会话记忆</span>
+            </button>
+          </footer>
+        </aside>
+
+        <div class="canvas canvas-primary">
+          <section class="match-hero" aria-labelledby="matchHeadline">
+            <div class="hero-art" id="championVisual">
+              <div class="hero-flags">
+                <span id="matchQueue">单双排</span>
+                <span id="matchServer">艾欧尼亚</span>
+              </div>
+              <div class="hero-caption">
+                <span class="result-pill" id="matchResult"><i aria-hidden="true"></i><span id="matchResultText">胜利</span></span>
+                <h1 id="matchHeadline">
+                  <span id="playerChampionName">阿狸</span>
+                  <small id="playerChampionTitle">九尾妖狐</small>
+                </h1>
+                <p id="playerContext">中路 · Midnight</p>
+              </div>
+            </div>
+
+            <div class="hero-body">
+              <div class="hero-meta">
+                <span class="match-id" id="matchId">DEMO-CN-001</span>
+                <span class="patch" id="matchPatch">版本 16.22</span>
+                <span class="match-time" id="matchTime">合成对局</span>
+              </div>
+
+              <div class="hero-stats">
+                <div class="hero-stat">
+                  <span>K / D / A</span>
+                  <strong id="matchKda">8 / 2 / 11</strong>
+                  <small id="matchKdaNote">KDA 9.50</small>
+                </div>
+                <div class="hero-stat">
+                  <span id="matchDurationLabel">时间线时长</span>
+                  <strong id="matchDuration">24:18</strong>
+                  <small id="matchDurationNote">演示时间线</small>
+                </div>
+                <div class="hero-stat">
+                  <span id="matchCsLabel">末帧补刀</span>
+                  <strong id="matchCs">204</strong>
+                  <small id="matchCsNote">线上 204 · 野区 0</small>
+                </div>
+              </div>
+
+              <div class="opponent-row" id="opponentRow">
+                <div class="opponent-avatar"><img id="opponentChampionImage" src="/assets/yasuo.jpg" alt="亚索" width="48" height="48"></div>
+                <div class="opponent-name">
+                  <span>本局对位</span>
+                  <strong><span id="opponentChampionName">亚索</span><small id="opponentRole">中路</small></strong>
+                </div>
+                <div class="opponent-result">
+                  <span id="opponentDeltaLabel">15 分钟对位差</span>
+                  <strong id="opponentDeltaValue">−410</strong>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel chart-panel" id="gold-analysis" aria-labelledby="chartTitle">
+            <header class="panel-head">
+              <div class="panel-head-main">
+                <p class="kicker">LANE ECONOMY</p>
+                <h2 id="chartTitle">对位经济走势</h2>
+                <p class="panel-sub" id="matchupSubtitle">阿狸 vs 亚索 · 每分钟累计金币快照</p>
+              </div>
+              <div class="chart-controls">
+                <div class="segmented" role="group" aria-label="数据范围">
+                  <button type="button" class="is-active" data-chart-scope="personal" aria-pressed="true">个人</button>
+                  <button type="button" data-chart-scope="team" aria-pressed="false">全队</button>
+                </div>
+                <div class="segmented" role="group" aria-label="图表模式">
+                  <button type="button" class="is-active" data-chart-mode="gold" aria-pressed="true">累计金币</button>
+                  <button type="button" data-chart-mode="delta" aria-pressed="false">经济差</button>
+                  <button type="button" data-chart-mode="level" aria-pressed="false">等级差</button>
+                  <button type="button" data-chart-mode="cs" aria-pressed="false">补刀差</button>
+                  <button type="button" data-chart-mode="unspent" aria-pressed="false">散金</button>
+                </div>
+              </div>
+            </header>
+
+            <div class="chart-readout" id="chartTooltip">
+              <span class="readout-minute tooltip-minute">15:00</span>
+              <span class="readout-item"><i class="dot dot-player" aria-hidden="true"></i><span id="tooltipPlayerName">阿狸</span><strong id="tooltipPlayer">4,750</strong></span>
+              <span class="readout-item" id="tooltipOpponentRow"><i class="dot dot-opponent" aria-hidden="true"></i><span id="tooltipOpponentName">亚索</span><strong id="tooltipOpponent">5,160</strong></span>
+              <span class="readout-item readout-delta"><span id="tooltipDeltaLabel">对位差</span><strong id="tooltipDelta">−410</strong></span>
+            </div>
+
+            <div class="chart-legend">
+              <span class="legend-entry"><i class="dot dot-player" aria-hidden="true"></i><span id="legendPlayerName">阿狸</span></span>
+              <span class="legend-entry" id="legendOpponent"><i class="dot dot-opponent" aria-hidden="true"></i><span id="legendOpponentName">亚索</span></span>
+              <span class="legend-entry legend-events"><i class="marker-chip" aria-hidden="true"></i>事件标记：击杀 · 防御塔 · 资源</span>
+              <span class="chart-hint">点击或拖动图表选择分钟，方向键可微调</span>
+            </div>
+
+            <div class="chart-frame" id="chartWrap">
+              <svg id="goldChart" role="slider" tabindex="0" aria-label="选择分钟" aria-valuemin="1" aria-valuemax="24" aria-valuenow="15" aria-valuetext="15:00"></svg>
+              <p class="chart-empty" id="chartEmpty" hidden>当前对局没有可绘制的分钟快照。</p>
+            </div>
+
+            <div class="chart-foot">
+              <div class="minute-shortcuts" role="group" aria-label="快速定位分钟">
+                <span class="shortcut-label">快速定位</span>
+                <button type="button" data-minute="10">10 分钟</button>
+                <button type="button" data-minute="15">15 分钟</button>
+                <button type="button" data-minute="20">20 分钟</button>
+              </div>
+              <a class="link-button" href="#replay-analysis" id="analyzeReplayLink">
+                <svg class="icon" aria-hidden="true"><use href="#i-film"/></svg><span>分析这段回放</span>
+              </a>
+              <span class="chart-source" id="chartSource">来源：DEMO-CN-001@gold-timeline</span>
+            </div>
+          </section>
+
+          <section class="moments-section" id="key-moments" aria-labelledby="momentsTitle">
+            <header class="section-head">
+              <div>
+                <p class="kicker">TURNING POINTS</p>
+                <h2 id="momentsTitle">关键时刻</h2>
+              </div>
+              <span class="section-count" id="momentsCount"></span>
+            </header>
+            <div class="moments-list" id="momentsList"></div>
+          </section>
+        </div>
+
+        <div class="canvas canvas-secondary">
+          <section class="panel role-panel" id="rolePanel" aria-labelledby="roleTitle" hidden>
+            <header class="panel-head">
+              <div class="panel-head-main">
+                <p class="kicker">ROLE PERFORMANCE</p>
+                <h2 id="roleTitle">中单 · 经济与输出</h2>
+                <p class="panel-sub" id="roleSubtitle">与亚索对比 · 赛后统计</p>
+              </div>
+              <span class="chip" id="roleBadge">中单</span>
+            </header>
+            <div class="role-metrics" id="roleMetrics"></div>
+          </section>
+
+          <section class="panel insight-panel" id="matchup-panel" aria-labelledby="matchupTitle" hidden>
+            <header class="panel-head">
+              <div class="panel-head-main">
+                <p class="kicker">MATCHUP NOTES</p>
+                <h2 id="matchupTitle">对位知识</h2>
+                <p class="panel-sub" id="matchupNoteSubtitle">按本局双方英雄匹配知识库里的对位资料</p>
+              </div>
+              <span class="chip" id="matchupBadge">0 条</span>
+            </header>
+            <p class="insight-status" id="matchupStatus" role="status"></p>
+            <ul class="insight-list" id="matchupList"></ul>
+          </section>
+
+          <section class="panel insight-panel" id="unspent-panel" aria-labelledby="unspentTitle" hidden>
+            <header class="panel-head">
+              <div class="panel-head-main">
+                <p class="kicker">UNSPENT GOLD</p>
+                <h2 id="unspentTitle">散金与回城</h2>
+                <p class="panel-sub" id="unspentSubtitle">逐分钟可用金币，判断金币是否长期挂在身上</p>
+              </div>
+              <label class="field field-inline" for="unspentThreshold">阈值
+                <input id="unspentThreshold" type="number" min="500" max="5000" step="100" value="1300">
+                <span>金币</span>
+              </label>
+            </header>
+            <p class="insight-status" id="unspentStatus" role="status"></p>
+            <ul class="insight-list" id="unspentList"></ul>
+          </section>
+
+          <section class="panel insight-panel" id="roster-panel" aria-labelledby="rosterTitle" hidden>
+            <header class="panel-head">
+              <div class="panel-head-main">
+                <p class="kicker">FULL ROSTER</p>
+                <h2 id="rosterTitle">全队赛后数据</h2>
+                <p class="panel-sub" id="rosterSubtitle">双方十名参赛者的赛后统计与位置</p>
+              </div>
+              <span class="chip" id="rosterBadge">10 人</span>
+            </header>
+            <div class="roster-grid" id="rosterGrid"></div>
+          </section>
+
+          <section class="panel insight-panel" id="deathmap-panel" aria-labelledby="deathmapTitle" hidden>
+            <header class="panel-head">
+              <div class="panel-head-main">
+                <p class="kicker">DEATH MAP</p>
+                <h2 id="deathmapTitle">死亡地图</h2>
+                <p class="panel-sub" id="deathmapSubtitle">本局阵亡位置与当时的队友、对手距离</p>
+              </div>
+              <span class="chip" id="deathmapBadge">0 次</span>
+            </header>
+            <div class="deathmap-wrap">
+              <svg id="deathMap" viewBox="0 0 100 100" role="img" aria-label="本局阵亡位置示意图"></svg>
+            </div>
+            <ul class="death-list" id="deathList"></ul>
+          </section>
+
+          <section class="panel replay-panel" id="replay-analysis" aria-labelledby="replayTitle">
+            <header class="panel-head">
+              <div class="panel-head-main">
+                <p class="kicker">REPLAY REVIEW</p>
+                <h2 id="replayTitle">回放复盘</h2>
+                <p class="panel-sub" id="replayMatch">未选择真实对局，分析只使用短片画面。</p>
+              </div>
+            </header>
+
+            <fieldset class="replay-clip" id="replayClientFields">
+                <legend>客户端回放</legend>
+                <div class="replay-clip-grid">
+                  <label class="field">
+                    <span>开始时间</span>
+                    <input class="token-input" id="replayClientStart" type="text" value="05:00" inputmode="numeric" pattern="[0-9]{1,3}:[0-5][0-9]">
+                  </label>
+                  <label class="field">
+                    <span>录制秒数</span>
+                    <input class="token-input" id="replayClientDuration" type="number" min="5" max="30" value="15">
+                  </label>
+                </div>
+                <div class="replay-actions">
+                  <button class="button" id="replayClientCheck" type="button">检测回放</button>
+                  <button class="button" id="replayClientSeek" type="button">跳到此处</button>
+                  <button class="button button-primary" id="replayClientRecord" type="button">录制短片</button>
+                </div>
+                <small>在同一台电脑打开游戏回放，并在 game.cfg 中开启 EnableReplayApi=1。</small>
+            </fieldset>
+            <form class="replay-form" id="replayForm">
+              <label class="replay-drop" id="replayDrop">
+                <input id="replayFile" type="file" accept=".rofl,video/webm,video/mp4,.webm,.mp4">
+                <span class="drop-icon" aria-hidden="true"><svg class="icon"><use href="#i-upload"/></svg></span>
+                <span class="drop-title">拖入 .rofl、MP4 或 WebM，或点击选择</span>
+                <small>ROFL 直接分析对局时间线；视频用于画面复盘。</small>
+              </label>
+
+              <fieldset class="replay-clip" id="replayClipFields" hidden disabled>
+                <legend class="sr-only">短片分析参数</legend>
+                <div class="replay-clip-grid">
+                  <label class="field">
+                    <span>片段开头的游戏时间</span>
+                    <input class="token-input" id="replayStart" type="text" placeholder="05:00" inputmode="numeric" pattern="[0-9]{1,3}:[0-5][0-9]" required>
+                  </label>
+                  <label class="field field-grow">
+                    <span>你想复盘什么？</span>
+                    <textarea class="token-input" id="replayQuestion" rows="2" maxlength="1000" required>这波是谁先开？我进场时队友能跟上吗？</textarea>
+                  </label>
+                </div>
+                <label id="replayClientMatchField" hidden>
+                  <input id="replayClientMatch" type="checkbox"> 回放与页面选中的对局一致，合并该局时间线
+                </label>
+                <video id="replayVideo" aria-label="本地回放短片" controls muted playsinline preload="auto" hidden></video>
+                <div class="replay-actions">
+                  <button class="button button-primary" id="replaySubmit" type="submit">分析短片</button>
+                  <small>选择 1 倍速、最长 90 秒的短片。点击后会将截图和相关对局数据提交给配置的视觉模型。</small>
+                </div>
+              </fieldset>
+            </form>
+
+            <p class="replay-status" id="replayStatus" role="status"></p>
+            <div class="replay-results" id="replayResults" hidden></div>
+          </section>
+
+          <section class="panel training-panel" id="cs-training" aria-labelledby="trainingTitle">
+            <header class="panel-head">
+              <div class="panel-head-main">
+                <p class="kicker">TRAINING GOAL</p>
+                <h2 id="trainingTitle">训练目标</h2>
+                <p class="panel-sub">选一局作为基准，核对随后三场同位置对局的补刀差、对位经济差或死亡数。</p>
+              </div>
+            </header>
+            <form id="csGoalForm" class="training-actions">
+              <label class="field field-inline" for="csGoalMetric">训练指标
+                <select id="csGoalMetric" class="metric-select">
+                  <option value="cs">补刀差</option>
+                  <option value="gold">对位经济差</option>
+                  <option value="deaths">死亡数</option>
+                </select>
+              </label>
+              <label class="field field-inline" for="csGoalDeficit"><span id="csGoalThresholdLabel">最多落后</span>
+                <input id="csGoalDeficit" name="threshold" type="number" min="0" max="200" value="10" required>
+                <span id="csGoalThresholdUnit">刀</span>
+              </label>
+              <button id="csGoalSave" class="button button-primary" type="submit" disabled>确认以当前局为基准</button>
+              <button id="csGoalDelete" class="button button-ghost" type="button" hidden>结束这个训练目标</button>
+            </form>
+            <p class="training-status" id="csGoalStatus" role="status">连接国服客户端并选中真实对局后可设置。</p>
+            <div class="training-result" id="csGoalResult" hidden></div>
+          </section>
+        </div>
+
+        <aside class="inspector" aria-label="对局检视与 AI 教练">
+          <section class="panel minute-panel" aria-labelledby="minutePanelTitle">
+            <header class="panel-head panel-head-compact">
+              <div class="panel-head-main">
+                <p class="kicker">MINUTE INSPECTOR</p>
+                <h2 id="minutePanelTitle">第 <span id="inspectorMinute">15</span> 分钟</h2>
+              </div>
+              <div class="stepper" role="group" aria-label="切换分钟">
+                <button type="button" id="minutePrev" aria-label="上一分钟"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg></button>
+                <span class="stepper-clock" id="inspectorClock">15:00</span>
+                <button type="button" id="minuteNext" aria-label="下一分钟"><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg></button>
+              </div>
+            </header>
+
+            <div class="delta-hero">
+              <span class="delta-label" id="deltaMinuteLabel">15 分钟对位差</span>
+              <strong id="selectedDelta">−410</strong>
+              <p id="selectedDeltaCompare">对手领先 410 金币</p>
+              <span class="trend" id="deltaTrend">落后</span>
+            </div>
+
+            <dl class="minute-grid">
+              <div class="minute-cell">
+                <dt>我的累计金币</dt>
+                <dd id="selectedGold">4,750</dd>
+                <small id="selectedOpponentGold">对手 5,160 金币</small>
+              </div>
+              <div class="minute-cell">
+                <dt id="csMetricLabel">对位补刀差</dt>
+                <dd id="selectedCsDelta">−12</dd>
+                <small id="selectedCsCompare">我 128 · 对手 140</small>
+              </div>
+              <div class="minute-cell">
+                <dt>最大经济波动</dt>
+                <dd id="maxSwingValue">+360</dd>
+                <small id="maxSwingTime">18–19 分钟</small>
+              </div>
+              <div class="minute-cell">
+                <dt>帧快照</dt>
+                <dd id="frameLevel">11 级</dd>
+                <small id="frameDetail">经验 12,360 · 现有 750</small>
+              </div>
+            </dl>
+          </section>
+
+          <section class="panel coach-panel" aria-labelledby="coachTitle">
+            <header class="panel-head panel-head-compact">
+              <div class="coach-id">
+                <span class="coach-mark" aria-hidden="true"><svg class="icon"><use href="#i-spark"/></svg></span>
+                <div>
+                  <h2 id="coachTitle">AI 复盘教练</h2>
+                  <p class="coach-status"><i aria-hidden="true"></i><span id="coachEvidenceSource">演示时间线</span></p>
+                </div>
+              </div>
+              <span class="chip chip-ai">AI</span>
+            </header>
+
+            <div class="coach-context">
+              <span>上下文</span>
+              <strong id="coachMatchId">DEMO-CN-001</strong>
+              <span class="ctx-minute" id="contextMinute">15:00</span>
+            </div>
+
+            <div class="chat-messages" id="chatMessages" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+            <div class="suggestions" id="suggestions">
+              <button type="button">15 分钟为什么落后？</button>
+              <button type="button">这局有哪些经济反超？</button>
+              <button type="button">10 分钟双方经济是多少？</button>
+            </div>
+
+            <form class="chat-form" id="chatForm">
+              <div class="chat-input-wrap">
+                <textarea id="chatInput" rows="2" maxlength="2000" placeholder="问问这局的经济、转折点或训练建议…" aria-label="向复盘教练提问"></textarea>
+                <button class="send-button" id="sendButton" type="submit" aria-label="发送问题"><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg></button>
+              </div>
+              <div class="chat-foot">
+                <span><kbd>Enter</kbd> 发送 · <kbd>Shift</kbd> + <kbd>Enter</kbd> 换行</span>
+                <span id="chatMode">连接 Agent 后开始</span>
+              </div>
+            </form>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <div class="view view-harness" id="harness" aria-labelledby="harnessTitle">
+      <div class="harness-shell">
+        <header class="harness-hero">
+          <div>
+            <p class="kicker"><span class="live-dot" aria-hidden="true"></span>RELIABILITY LAB</p>
+            <h1 id="harnessTitle" tabindex="-1">Agent Harness</h1>
+            <p class="harness-lead">同一套领域任务，对比确定性执行与多个模型，观察质量、延迟和故障恢复。</p>
+          </div>
+          <div class="harness-badge"><svg class="icon" aria-hidden="true"><use href="#i-harness"/></svg><span>LOCAL EVALUATION</span></div>
+        </header>
+
+        <form class="panel harness-runner" id="harnessForm">
+          <div class="harness-controls">
+            <label class="harness-field">
+              <span>评测套件</span>
+              <select id="harnessSuite">
+                <option value="smoke">smoke · 快速检查</option>
+                <option value="core">core · 基础回归</option>
+                <option value="roles">roles · 五位置知识</option>
+                <option value="resilience">resilience · 故障韧性</option>
+                <option value="all">all · 完整矩阵</option>
+              </select>
+            </label>
+
+            <fieldset class="harness-profile-set">
+              <legend>Profile</legend>
+              <label class="harness-check"><input type="checkbox" value="deterministic" checked><span><strong>确定性</strong><small>零模型费用</small></span></label>
+              <label class="harness-check"><input type="checkbox" value="configured"><span><strong>当前模型</strong><small>使用 .env</small></span></label>
+            </fieldset>
+
+            <label class="harness-field harness-model-field">
+              <span>额外模型 <small>最多 2 个，逗号分隔</small></span>
+              <input id="harnessModels" type="text" autocomplete="off" placeholder="qwen3.8-flash-next, another-model">
+            </label>
+
+            <button class="button button-primary harness-run-button" id="harnessRunButton" type="submit">
+              <svg class="icon" aria-hidden="true"><use href="#i-pulse"/></svg><span>运行 Harness</span>
+            </button>
+          </div>
+          <p class="harness-footnote"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>每个用例使用独立临时数据；真实模型会产生费用，同时只能运行一个任务。</span></p>
+        </form>
+
+        <div class="harness-empty-state" id="harnessEmpty">
+          <div class="harness-empty-icon" aria-hidden="true"><svg class="icon"><use href="#i-harness"/></svg></div>
+          <div>
+            <h2>还没有评测报告</h2>
+            <p>先跑 smoke 确认链路，再扩大到 core、roles 和 resilience。报告会并排比较通过率、P95、工具成功率和引用率。</p>
+            <ol class="harness-empty-steps"><li>选择套件</li><li>选择 Profile</li><li>运行并比较</li></ol>
+          </div>
+        </div>
+
+        <div class="harness-progress" id="harnessProgress" hidden role="status">
+          <div class="harness-progress-head">
+            <strong id="harnessStatus">准备运行…</strong>
+            <span id="harnessProgressText">0 / 0</span>
+          </div>
+          <progress id="harnessProgressBar" value="0" max="1">0%</progress>
+        </div>
+
+        <div class="harness-report" id="harnessReport" hidden>
+          <div class="harness-report-head">
+            <div>
+              <p class="kicker">HARNESS REPORT</p>
+              <h2 id="harnessReportTitle">评测报告</h2>
+              <p class="panel-sub" id="harnessReportMeta"></p>
+            </div>
+            <button class="button button-ghost" id="harnessDownload" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span>下载 JSON</span>
+            </button>
+          </div>
+
+          <div class="harness-summary" id="harnessSummary"></div>
+
+          <div class="harness-table-wrap">
+            <table class="harness-matrix">
+              <caption class="sr-only">各 Profile 的评测指标</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Profile</th><th scope="col">模型</th><th scope="col">通过</th><th scope="col">跳过</th>
+                  <th scope="col">通过率</th><th scope="col">平均耗时</th><th scope="col">P95</th>
+                  <th scope="col">工具成功率</th><th scope="col">引用率</th>
+                </tr>
+              </thead>
+              <tbody id="harnessMatrix"></tbody>
+            </table>
+          </div>
+
+          <div class="harness-comparison" id="harnessComparison" hidden>
+            <h3>相对基线</h3>
+            <div class="harness-comparison-body" id="harnessComparisonBody"></div>
+          </div>
+
+          <details class="harness-failures" id="harnessFailuresPanel">
+            <summary><span>失败用例</span><strong id="harnessFailureCount">0</strong></summary>
+            <div class="harness-failure-list" id="harnessFailures"></div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <div class="view view-trends" id="trends" aria-labelledby="trendsTitle">
+      <div class="trends-shell">
+        <header class="trends-hero">
+          <div>
+            <p class="kicker">MATCH TRENDS</p>
+            <h1 id="trendsTitle" tabindex="-1">最近对局趋势</h1>
+            <p class="trends-lead">把每局的 10 分钟对位差、补刀差和死亡数排成时间序列，看最近的练习有没有真的变好。</p>
+          </div>
+          <button class="bar-button" id="trendsRefresh" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>刷新趋势</span>
+          </button>
+        </header>
+
+        <p class="trends-status" id="trendsStatus" role="status">连接 Agent 并读取战绩后可查看真实趋势。</p>
+
+        <div class="trends-cards" id="trendsCards"></div>
+
+        <div class="trends-charts">
+          <section class="panel trends-chart-panel">
+            <header class="panel-head panel-head-compact">
+              <div class="panel-head-main">
+                <p class="kicker">LANE GOLD</p>
+                <h2>10 分钟对位差</h2>
+              </div>
+            </header>
+            <svg id="trendsGoldChart" class="trends-chart" role="img" aria-label="每局 10 分钟对位经济差"></svg>
+          </section>
+
+          <section class="panel trends-chart-panel">
+            <header class="panel-head panel-head-compact">
+              <div class="panel-head-main">
+                <p class="kicker">CS DIFFERENCE</p>
+                <h2>10 分钟补刀差</h2>
+              </div>
+            </header>
+            <svg id="trendsCsChart" class="trends-chart" role="img" aria-label="每局 10 分钟补刀差"></svg>
+          </section>
+
+          <section class="panel trends-chart-panel">
+            <header class="panel-head panel-head-compact">
+              <div class="panel-head-main">
+                <p class="kicker">DEATHS</p>
+                <h2>每局死亡数</h2>
+              </div>
+            </header>
+            <svg id="trendsDeathChart" class="trends-chart" role="img" aria-label="每局死亡数"></svg>
+          </section>
+        </div>
+
+        <section class="panel trends-list-panel">
+          <header class="panel-head panel-head-compact">
+            <div class="panel-head-main">
+              <p class="kicker">RECENT MATCHES</p>
+              <h2>逐局明细</h2>
+            </div>
+            <span class="chip" id="trendsCount">0 局</span>
+          </header>
+          <ul class="trends-list" id="trendsList"></ul>
+        </section>
+      </div>
+    </div>
+
+    <footer class="page-footer" id="pageFooter">英雄原画 © Riot Games · 非官方粉丝项目 · 当前展示合成演示数据</footer>
+  </main>
+
+  <button class="mobile-ask" id="askPrimary" type="button" aria-label="问问 AI 教练">
+    <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span>问问 AI</span>
+  </button>
+
+  <dialog class="connection-dialog" id="connectionDialog" aria-labelledby="connectionDialogTitle">
+    <form id="connectionForm">
+      <button class="dialog-close icon-button" id="closeDialog" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <span class="dialog-icon" aria-hidden="true"><svg class="icon"><use href="#i-link"/></svg></span>
+      <p class="kicker">CONNECT YOUR AGENT</p>
+      <h2 id="connectionDialogTitle">连接复盘 Agent</h2>
+      <p class="dialog-lead">输入本机 Reflow 的访问令牌。连接后可以读取国服客户端战绩和发起复盘。</p>
+      <label class="field-label" for="tokenInput">API 访问令牌</label>
+      <input class="token-input" id="tokenInput" type="password" autocomplete="off" placeholder="输入 Bearer Token" maxlength="8192">
+      <p class="security-note"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><span>令牌仅保存在当前标签页的会话存储中，关闭标签页后自动清除。</span></p>
+      <div class="dialog-actions">
+        <button class="button button-ghost" id="clearToken" type="button">清除配置</button>
+        <button class="button button-primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span>保存并连接</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="connection-dialog player-profile-dialog" id="playerProfileDialog" aria-labelledby="playerProfileTitle">
+    <form id="playerProfileForm">
+      <button class="dialog-close icon-button" id="closePlayerProfile" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <p class="kicker">PLAYER MEMORY</p>
+      <h2 id="playerProfileTitle">跨会话记忆</h2>
+      <label class="field-label" for="preferredPosition">常玩位置</label>
+      <select class="token-input" id="preferredPosition">
+        <option value="">未设置</option>
+        <option value="TOP">上单</option>
+        <option value="JUNGLE">打野</option>
+        <option value="MIDDLE">中单</option>
+        <option value="BOTTOM">射手</option>
+        <option value="UTILITY">辅助</option>
+      </select>
+      <label class="field-label" for="answerStyle">回答偏好</label>
+      <select class="token-input" id="answerStyle">
+        <option value="">默认</option>
+        <option value="brief">先给结论，简洁回答</option>
+        <option value="detailed">详细说明复盘步骤</option>
+      </select>
+      <div class="profile-issues-header">
+        <strong>已确认的重复问题</strong>
+        <button class="button button-ghost" id="addProfileIssue" type="button">添加问题</button>
+      </div>
+      <div id="profileIssues"></div>
+      <div class="dialog-actions">
+        <button class="button button-ghost" id="clearPlayerProfile" type="button">清空记忆</button>
+        <button class="button button-primary" type="submit" id="savePlayerProfile">保存</button>
+      </div>
+      <p class="dialog-status" id="playerProfileStatus" role="status"></p>
+    </form>
+  </dialog>
+
+  <template id="profileIssueTemplate">
+    <fieldset class="profile-issue">
+      <label class="field-label">问题
+        <input class="token-input profile-issue-summary" maxlength="120" placeholder="例如回城前漏掉一波兵" required>
+      </label>
+      <label class="field-label">出现该问题的对局编号
+        <input class="token-input profile-issue-matches" maxlength="410" placeholder="填写 2–5 个对局编号，以逗号分隔" required>
+      </label>
+      <button class="button button-ghost profile-issue-remove" type="button">移除</button>
+    </fieldset>
+  </template>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript><p class="noscript">Reflow 需要启用 JavaScript 才能读取对局数据。</p></noscript>
+</body>
+</html>

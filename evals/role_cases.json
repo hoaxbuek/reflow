@@ -1,0 +1,36 @@
+[
+  {"id":"top-metrics","position":"TOP","question":"上单经济和承伤该怎么评价？","expected":"承伤","relevant":"role/top/metrics"},
+  {"id":"top-wave-recall","position":"TOP","question":"上单回城前怎么判断该慢推还是快推？","expected":"兵线","relevant":"role/top/wave-recall"},
+  {"id":"top-teleport-tempo","position":"TOP","question":"上单传送亏了还是赚了怎么看？","expected":"传送","relevant":"role/top/teleport-tempo"},
+  {"id":"top-objectives","position":"TOP","question":"上半区资源团总慢一步怎么复盘？","expected":"先动权","relevant":"role/top/objectives"},
+  {"id":"top-teamfight","position":"TOP","question":"上单团战该前排还是侧翼怎么判断？","expected":"前排","relevant":"role/top/teamfight"},
+  {"id":"top-vision-deaths","position":"TOP","question":"上单总被打野抓死该看哪些证据？","expected":"视野","relevant":"role/top/vision-deaths"},
+
+  {"id":"jungle-path","position":"JUNGLE","question":"打野开局路线怎么复盘？","expected":"路线","relevant":"role/jungle/path"},
+  {"id":"jungle-efficiency","position":"JUNGLE","question":"打野刷野效率只看速度吗？","expected":"状态","relevant":"role/jungle/efficiency"},
+  {"id":"jungle-gank-window","position":"JUNGLE","question":"打野击抓总失败要看什么？","expected":"兵线","relevant":"role/jungle/gank-window"},
+  {"id":"jungle-objectives","position":"JUNGLE","question":"打野丢中立资源只怪惩戒吗？","expected":"惩戒","relevant":"role/jungle/objectives"},
+  {"id":"jungle-invade","position":"JUNGLE","question":"打野入侵老被抓怎么分析？","expected":"入侵","relevant":"role/jungle/invade"},
+  {"id":"jungle-teamfight-metrics","position":"JUNGLE","question":"打野只用伤害评价团战合适吗？","expected":"职责","relevant":"role/jungle/teamfight-metrics"},
+
+  {"id":"mid-priority","position":"MIDDLE","question":"中单推完线就算有线权吗？","expected":"状态","relevant":"role/mid/priority"},
+  {"id":"mid-trade","position":"MIDDLE","question":"中单换血赚了怎么判断？","expected":"换血","relevant":"role/mid/trade"},
+  {"id":"mid-roam","position":"MIDDLE","question":"中单游走前为什么先处理兵线？","expected":"游走","relevant":"role/mid/roam"},
+  {"id":"mid-jungle-vision","position":"MIDDLE","question":"中单和打野河道联动怎么做？","expected":"河道","relevant":"role/mid/jungle-vision"},
+  {"id":"mid-teamfight","position":"MIDDLE","question":"中单团战站位怎么复盘？","expected":"站位","relevant":"role/mid/teamfight"},
+  {"id":"mid-damage-economy","position":"MIDDLE","question":"中单总伤害高就算打得好吗？","expected":"分均伤害","relevant":"role/mid/damage-economy","focus":"damage_per_minute"},
+
+  {"id":"bottom-farm","position":"BOTTOM","question":"射手漏兵和经济落后怎么定位？","expected":"漏兵","relevant":"role/bottom/farm","focus":"farm"},
+  {"id":"bottom-damage","position":"BOTTOM","question":"射手总伤害和分均伤害怎么看？","expected":"分均伤害","relevant":"role/bottom/damage","focus":"damage_per_minute"},
+  {"id":"bottom-trade-support","position":"BOTTOM","question":"射手和辅助换血不同步怎么复盘？","expected":"协同","relevant":"role/bottom/trade-support"},
+  {"id":"bottom-recall-items","position":"BOTTOM","question":"射手回城买装备为什么还会亏？","expected":"回城","relevant":"role/bottom/recall-items"},
+  {"id":"bottom-teamfight-position","position":"BOTTOM","question":"射手团战输出低是站位问题吗？","expected":"站位","relevant":"role/bottom/teamfight-position"},
+  {"id":"bottom-rotation","position":"BOTTOM","question":"射手推完一塔后要不要转线？","expected":"转线","relevant":"role/bottom/rotation"},
+
+  {"id":"utility-vision-score","position":"UTILITY","question":"辅助视野得分高就等于视野好吗？","expected":"守卫覆盖","relevant":"role/utility/vision-score","focus":"vision_score"},
+  {"id":"utility-ward-placement","position":"UTILITY","question":"辅助插眼应该看哪些时机？","expected":"插眼","relevant":"role/utility/ward-placement","focus":"wards_placed"},
+  {"id":"utility-deward","position":"UTILITY","question":"辅助排眼多就等于控制视野好吗？","expected":"排眼","relevant":"role/utility/deward","focus":"wards_killed"},
+  {"id":"utility-control","position":"UTILITY","question":"辅助控制时长低该怎么练？","expected":"控制时长","relevant":"role/utility/control","focus":"time_ccing_others"},
+  {"id":"utility-roam","position":"UTILITY","question":"辅助游走什么时候不该去？","expected":"射手","relevant":"role/utility/roam"},
+  {"id":"utility-teamfight","position":"UTILITY","question":"辅助团战该开团还是保护怎么判断？","expected":"保护","relevant":"role/utility/teamfight"}
+]

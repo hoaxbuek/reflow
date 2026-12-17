@@ -1,0 +1,44 @@
+name: reflow-memory
+
+# 使用前在 .env 配置 LOL_MYSQL_PASSWORD 和 LOL_REDIS_PASSWORD。
+# LOL_MYSQL_PORT / LOL_REDIS_PORT 控制本机映射端口（默认 13306 / 16379），
+# 应用默认读取相同的 LOL_MYSQL_PORT，并在未设置 LOL_REDIS_URL 时使用同样的
+# LOL_REDIS_PORT 连接 127.0.0.1；连接外部数据库时可在 .env 设置 LOL_REDIS_URL
+# 以及 LOL_MYSQL_HOST 等变量，完整列表见 .env.example。
+
+services:
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_DATABASE: ${LOL_MYSQL_DATABASE:-lol_agent}
+      MYSQL_USER: ${LOL_MYSQL_USER:-lol_agent}
+      MYSQL_PASSWORD: ${LOL_MYSQL_PASSWORD:?Set LOL_MYSQL_PASSWORD}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:${LOL_MYSQL_PORT:-13306}:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=TCP -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  redis:
+    image: redis:8
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${LOL_REDIS_PASSWORD:?Set LOL_REDIS_PASSWORD}"]
+    environment:
+      REDISCLI_AUTH: ${LOL_REDIS_PASSWORD:?Set LOL_REDIS_PASSWORD}
+    ports:
+      - "127.0.0.1:${LOL_REDIS_PORT:-16379}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+volumes:
+  mysql-data:
+  redis-data:
