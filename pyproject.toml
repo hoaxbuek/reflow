@@ -20,7 +20,7 @@ models = ["langchain-openai>=1,<2"]
 local-rag = ["fastembed>=0.9.1,<1"]
 storage = ["langgraph-checkpoint-redis>=0.6,<0.7", "PyMySQL[rsa]>=1.1,<2", "SQLAlchemy>=2.0,<3"]
 mcp = ["mcp>=1.12,<2"]
-dev = ["pytest>=8,<10", "httpx>=0.27,<1"]
+dev = ["pytest>=8,<10", "httpx>=0.27,<1", "ruff>=0.9"]
 
 [project.scripts]
 lol-agent = "lol_agent.app.cli:main"
@@ -36,6 +36,32 @@ evals = ["*.json", "*.md"]
 "evals.fixtures" = ["*.json", "lcu/*.json", "lcu/games/*.json", "lcu/timelines/*.json"]
 examples = ["cn-match.json"]
 
+# 评测输出报告不进发行包：它们是产物，不是 harness/evals.run 的输入。
+# mode_kb_heldout_report.json 与 mode_kb_heldout_report-run1-frozen.json 是集成测试读取的
+# 冻结基线，retrieval_report.md 同理，三者必须保留，故 .json 不用 mode_kb_heldout_report-* 通配。
+[tool.setuptools.exclude-package-data]
+# 大资产不进 wheel：运行时经 LOL_RAG_DATA_DIR 外部目录提供；其余 rag/*.json 小字典仍随包分发。
+lol_agent = ["rag/knowledge.json", "rag/stats.sqlite3", "rag/*.sqlite3"]
+evals = [
+  "mode_kb_report*.json",
+  "mode_kb_report*.md",
+  "mode_kb_heldout_report-hybrid*.json",
+  "mode_kb_heldout_report-hybrid*.md",
+  "mode_kb_heldout_report-before-matchup-clean.json",
+  "mode_kb_heldout_report-before-matchup-clean.md",
+  "mode_model_report*.json",
+  "mode_model_report*.md",
+  "mode_kb_heldout_report-*.md",
+  "mode_kb_heldout_report.md",
+]
+
 [tool.pytest.ini_options]
 pythonpath = ["src", "."]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# 只抓语法错误、Pyflakes 静态问题与超长行（按显示宽度计，中文算 2），不强制重排 import 或引号风格。
+select = ["E9", "F", "E501"]

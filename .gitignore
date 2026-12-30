@@ -7,3 +7,23 @@ __pycache__/
 build/
 dist/
 .chatecnu-work/
+*.sqlite3-wal
+*.sqlite3-shm
+/src/lol_agent/rag/stats.sqlite3
+# 本地原始抓取与未入库产物（按仓库约定不入库）
+/*.csv
+/*.xlsx
+/*.zip
+/会话摘要-*.md
+/README_对位资料索引与说明.md
+/wiki/
+/evals/*_drafts/
+/evals/mode_kb_report*.json
+/evals/mode_kb_report*.md
+/evals/mode_kb_heldout_report-*.md
+/evals/mode_kb_heldout_report.md
+/evals/mode_kb_evolution.json
+/evals/mode_kb_heldout_report-before-*.json
+/evals/mode_kb_heldout_report-hybrid*.json
+/evals/mode_model_report*.json
+/evals/mode_model_report*.md

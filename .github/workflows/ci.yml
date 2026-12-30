@@ -3,6 +3,8 @@ on: [push, pull_request]
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      LOL_RAG_DATA_DIR: ${{ runner.temp }}/rag-data
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -12,16 +14,46 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -e ".[dev,mcp]"
+      - run: ruff check src tests evals
+      - name: Prepare RAG runtime data for tests and read-only container mount
+        env:
+          RAG_RELEASE_BASE_URL: ${{ vars.RAG_DATA_RELEASE_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rag-data"
+          if [ -n "$RAG_RELEASE_BASE_URL" ]; then
+            python scripts/fetch_rag_data.py --source "$RAG_RELEASE_BASE_URL" \
+              --data-dir "$RUNNER_TEMP/rag-data" --manifest scripts/rag_data_manifest.json
+          elif [ -f src/lol_agent/rag/knowledge.json ] && [ -f src/lol_agent/rag/stats.sqlite3 ]; then
+            python scripts/fetch_rag_data.py --source src/lol_agent/rag \
+              --data-dir "$RUNNER_TEMP/rag-data" --manifest scripts/rag_data_manifest.json
+          else
+            echo "::error::源码树已无包内 RAG 数据且未设置仓库变量 RAG_DATA_RELEASE_URL（Release 资产目录前缀）"
+            exit 1
+          fi
+          python scripts/fetch_rag_data.py --data-dir "$RUNNER_TEMP/rag-data" \
+            --manifest scripts/rag_data_manifest.json --verify-only
       - run: python -m pytest -q
       - name: Check frontend scripts
         run: |
           for file in src/lol_agent/app/web/*.js; do node --check "$file"; done
           node --test tests/*.test.cjs
       - run: python -m evals.run
+      - name: Retrieval and citation baseline
+        run: python -m evals.retrieval_eval --fail-on-baseline
+      # 报告写临时目录：默认路径会写入 evals/mode_kb_report.json，本地跑会覆盖保留的历史报告。
+      - name: Mode knowledge routing baseline
+        run: >-
+          python -m evals.mode_kb_benchmark --fail-on-baseline
+          --report "${{ runner.temp }}/mode_kb_report.json"
+          --markdown "${{ runner.temp }}/mode_kb_report.md"
       - run: docker build -t lol-cn-agent:test .
       - name: Verify packaged Harness
         run: >-
-          docker run --rm --entrypoint python lol-cn-agent:test
+          docker run --rm
+          -e LOL_RAG_DATA_DIR=/opt/agent/rag-data
+          --mount "type=bind,source=${{ runner.temp }}/rag-data,target=/opt/agent/rag-data,readonly"
+          --entrypoint python lol-cn-agent:test
           -I -m evals.harness run --suite all --profiles deterministic --fail-on-error
       - if: startsWith(github.ref, 'refs/tags/v')
         run: docker save lol-cn-agent:test | gzip > lol-cn-agent.tar.gz

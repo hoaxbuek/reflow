@@ -1,0 +1,2 @@
+# 固定 JSON 按 LF 存取与检出：冻结 cases_sha256 等按字节哈希校验不受 core.autocrlf 影响。
+*.json text eol=lf

@@ -4,3 +4,14 @@
 var
 **/__pycache__
 .pytest_cache
+build
+dist
+*.egg-info
+wiki
+evals/*_drafts
+# 大资产运行时才只读挂载，构建上下文与镜像内都不依赖它们
+src/lol_agent/rag/stats.sqlite3
+src/lol_agent/rag/knowledge.json
+*.csv
+*.xlsx
+*.zip
