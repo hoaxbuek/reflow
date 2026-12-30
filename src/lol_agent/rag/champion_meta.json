@@ -1,0 +1,1866 @@
+{
+ "patch": "16.24.1",
+ "source": "https://ddragon.leagueoflegends.com",
+ "champions": {
+  "266": {
+   "name": "暗裔剑魔",
+   "en": "Aatrox",
+   "title": "亚托克斯",
+   "tags": [
+    "Fighter"
+   ],
+   "attackrange": 175,
+   "partype": "鲜血魔井"
+  },
+  "103": {
+   "name": "九尾妖狐",
+   "en": "Ahri",
+   "title": "阿狸",
+   "tags": [
+    "Mage",
+    "Assassin"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "84": {
+   "name": "离群之刺",
+   "en": "Akali",
+   "title": "阿卡丽",
+   "tags": [
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "能量"
+  },
+  "166": {
+   "name": "影哨",
+   "en": "Akshan",
+   "title": "阿克尚",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "attackrange": 500,
+   "partype": "法力"
+  },
+  "12": {
+   "name": "牛头酋长",
+   "en": "Alistar",
+   "title": "阿利斯塔",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "799": {
+   "name": "铁血狼母",
+   "en": "Ambessa",
+   "title": "安蓓萨",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "能量"
+  },
+  "32": {
+   "name": "殇之木乃伊",
+   "en": "Amumu",
+   "title": "阿木木",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "34": {
+   "name": "冰晶凤凰",
+   "en": "Anivia",
+   "title": "艾尼维亚",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 600,
+   "partype": "法力"
+  },
+  "1": {
+   "name": "黑暗之女",
+   "en": "Annie",
+   "title": "安妮",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 625,
+   "partype": "法力"
+  },
+  "523": {
+   "name": "残月之肃",
+   "en": "Aphelios",
+   "title": "厄斐琉斯",
+   "tags": [
+    "Marksman"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "22": {
+   "name": "寒冰射手",
+   "en": "Ashe",
+   "title": "艾希",
+   "tags": [
+    "Marksman",
+    "Support"
+   ],
+   "attackrange": 600,
+   "partype": "法力"
+  },
+  "136": {
+   "name": "铸星龙王",
+   "en": "AurelionSol",
+   "title": "奥瑞利安·索尔",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "893": {
+   "name": "双界灵兔",
+   "en": "Aurora",
+   "title": "阿萝拉",
+   "tags": [
+    "Mage",
+    "Assassin"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "268": {
+   "name": "沙漠皇帝",
+   "en": "Azir",
+   "title": "阿兹尔",
+   "tags": [
+    "Mage",
+    "Marksman"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "432": {
+   "name": "星界游神",
+   "en": "Bard",
+   "title": "巴德",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 500,
+   "partype": "法力"
+  },
+  "200": {
+   "name": "虚空女皇",
+   "en": "Belveth",
+   "title": "卑尔维斯",
+   "tags": [
+    "Fighter"
+   ],
+   "attackrange": 150,
+   "partype": ""
+  },
+  "53": {
+   "name": "蒸汽机器人",
+   "en": "Blitzcrank",
+   "title": "布里茨",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "63": {
+   "name": "复仇焰魂",
+   "en": "Brand",
+   "title": "布兰德",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "201": {
+   "name": "弗雷尔卓德之心",
+   "en": "Braum",
+   "title": "布隆",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "233": {
+   "name": "狂厄蔷薇",
+   "en": "Briar",
+   "title": "贝蕾亚",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "怒气"
+  },
+  "51": {
+   "name": "皮城女警",
+   "en": "Caitlyn",
+   "title": "凯特琳",
+   "tags": [
+    "Marksman"
+   ],
+   "attackrange": 650,
+   "partype": "法力"
+  },
+  "164": {
+   "name": "青钢影",
+   "en": "Camille",
+   "title": "卡蜜尔",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "69": {
+   "name": "魔蛇之拥",
+   "en": "Cassiopeia",
+   "title": "卡西奥佩娅",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "31": {
+   "name": "虚空恐惧",
+   "en": "Chogath",
+   "title": "科加斯",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "42": {
+   "name": "英勇投弹手",
+   "en": "Corki",
+   "title": "库奇",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "122": {
+   "name": "诺克萨斯之手",
+   "en": "Darius",
+   "title": "德莱厄斯",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "131": {
+   "name": "皎月女神",
+   "en": "Diana",
+   "title": "黛安娜",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "119": {
+   "name": "荣耀行刑官",
+   "en": "Draven",
+   "title": "德莱文",
+   "tags": [
+    "Marksman"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "36": {
+   "name": "祖安狂人",
+   "en": "DrMundo",
+   "title": "蒙多医生",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "attackrange": 125,
+   "partype": "无"
+  },
+  "245": {
+   "name": "时间刺客",
+   "en": "Ekko",
+   "title": "艾克",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "60": {
+   "name": "蜘蛛女皇",
+   "en": "Elise",
+   "title": "伊莉丝",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "28": {
+   "name": "痛苦之拥",
+   "en": "Evelynn",
+   "title": "伊芙琳",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "81": {
+   "name": "探险家",
+   "en": "Ezreal",
+   "title": "伊泽瑞尔",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "9": {
+   "name": "远古恐惧",
+   "en": "Fiddlesticks",
+   "title": "费德提克",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 480,
+   "partype": "法力"
+  },
+  "114": {
+   "name": "无双剑姬",
+   "en": "Fiora",
+   "title": "菲奥娜",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "105": {
+   "name": "潮汐海灵",
+   "en": "Fizz",
+   "title": "菲兹",
+   "tags": [
+    "Assassin",
+    "Fighter"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "3": {
+   "name": "正义巨像",
+   "en": "Galio",
+   "title": "加里奥",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "41": {
+   "name": "海洋之灾",
+   "en": "Gangplank",
+   "title": "普朗克",
+   "tags": [
+    "Fighter"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "86": {
+   "name": "德玛西亚之力",
+   "en": "Garen",
+   "title": "盖伦",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 175,
+   "partype": "无"
+  },
+  "150": {
+   "name": "迷失之牙",
+   "en": "Gnar",
+   "title": "纳尔",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 175,
+   "partype": "怒气"
+  },
+  "79": {
+   "name": "酒桶",
+   "en": "Gragas",
+   "title": "古拉加斯",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "104": {
+   "name": "法外狂徒",
+   "en": "Graves",
+   "title": "格雷福斯",
+   "tags": [
+    "Marksman"
+   ],
+   "attackrange": 425,
+   "partype": "法力"
+  },
+  "887": {
+   "name": "灵罗娃娃",
+   "en": "Gwen",
+   "title": "格温",
+   "tags": [
+    "Fighter"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "120": {
+   "name": "战争之影",
+   "en": "Hecarim",
+   "title": "赫卡里姆",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "74": {
+   "name": "大发明家",
+   "en": "Heimerdinger",
+   "title": "黑默丁格",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "910": {
+   "name": "异画师",
+   "en": "Hwei",
+   "title": "彗",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "420": {
+   "name": "海兽祭司",
+   "en": "Illaoi",
+   "title": "俄洛伊",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "39": {
+   "name": "刀锋舞者",
+   "en": "Irelia",
+   "title": "艾瑞莉娅",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 200,
+   "partype": "法力"
+  },
+  "427": {
+   "name": "翠神",
+   "en": "Ivern",
+   "title": "艾翁",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 475,
+   "partype": "法力"
+  },
+  "40": {
+   "name": "风暴之怒",
+   "en": "Janna",
+   "title": "迦娜",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "59": {
+   "name": "德玛西亚皇子",
+   "en": "JarvanIV",
+   "title": "嘉文四世",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "24": {
+   "name": "武器大师",
+   "en": "Jax",
+   "title": "贾克斯",
+   "tags": [
+    "Fighter"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "126": {
+   "name": "未来守护者",
+   "en": "Jayce",
+   "title": "杰斯",
+   "tags": [
+    "Fighter",
+    "Marksman"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "202": {
+   "name": "戏命师",
+   "en": "Jhin",
+   "title": "烬",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "222": {
+   "name": "暴走萝莉",
+   "en": "Jinx",
+   "title": "金克丝",
+   "tags": [
+    "Marksman"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "145": {
+   "name": "虚空之女",
+   "en": "Kaisa",
+   "title": "卡莎",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "429": {
+   "name": "复仇之矛",
+   "en": "Kalista",
+   "title": "卡莉丝塔",
+   "tags": [
+    "Marksman"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "43": {
+   "name": "天启者",
+   "en": "Karma",
+   "title": "卡尔玛",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "30": {
+   "name": "死亡颂唱者",
+   "en": "Karthus",
+   "title": "卡尔萨斯",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 450,
+   "partype": "法力"
+  },
+  "38": {
+   "name": "虚空行者",
+   "en": "Kassadin",
+   "title": "卡萨丁",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "55": {
+   "name": "不祥之刃",
+   "en": "Katarina",
+   "title": "卡特琳娜",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "attackrange": 125,
+   "partype": "无"
+  },
+  "10": {
+   "name": "正义天使",
+   "en": "Kayle",
+   "title": "凯尔",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "141": {
+   "name": "影流之镰",
+   "en": "Kayn",
+   "title": "凯隐",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "85": {
+   "name": "狂暴之心",
+   "en": "Kennen",
+   "title": "凯南",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "能量"
+  },
+  "121": {
+   "name": "虚空掠夺者",
+   "en": "Khazix",
+   "title": "卡兹克",
+   "tags": [
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "203": {
+   "name": "永猎双子",
+   "en": "Kindred",
+   "title": "千珏",
+   "tags": [
+    "Marksman"
+   ],
+   "attackrange": 500,
+   "partype": "法力"
+  },
+  "240": {
+   "name": "暴怒骑士",
+   "en": "Kled",
+   "title": "克烈",
+   "tags": [
+    "Fighter"
+   ],
+   "attackrange": 125,
+   "partype": "勇气"
+  },
+  "96": {
+   "name": "深渊巨口",
+   "en": "KogMaw",
+   "title": "克格莫",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "attackrange": 500,
+   "partype": "法力"
+  },
+  "897": {
+   "name": "纳祖芒荣耀",
+   "en": "KSante",
+   "title": "奎桑提",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "7": {
+   "name": "诡术妖姬",
+   "en": "Leblanc",
+   "title": "乐芙兰",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "64": {
+   "name": "盲僧",
+   "en": "LeeSin",
+   "title": "李青",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "能量"
+  },
+  "89": {
+   "name": "曙光女神",
+   "en": "Leona",
+   "title": "蕾欧娜",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "876": {
+   "name": "含羞蓓蕾",
+   "en": "Lillia",
+   "title": "莉莉娅",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "attackrange": 325,
+   "partype": "法力"
+  },
+  "127": {
+   "name": "冰霜女巫",
+   "en": "Lissandra",
+   "title": "丽桑卓",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "805": {
+   "name": "灰烬驱魔人",
+   "en": "Locke",
+   "title": "洛克",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "236": {
+   "name": "圣枪游侠",
+   "en": "Lucian",
+   "title": "卢锡安",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "attackrange": 500,
+   "partype": "法力"
+  },
+  "117": {
+   "name": "仙灵女巫",
+   "en": "Lulu",
+   "title": "璐璐",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "99": {
+   "name": "光辉女郎",
+   "en": "Lux",
+   "title": "拉克丝",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "54": {
+   "name": "熔岩巨兽",
+   "en": "Malphite",
+   "title": "墨菲特",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "90": {
+   "name": "虚空先知",
+   "en": "Malzahar",
+   "title": "玛尔扎哈",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 500,
+   "partype": "法力"
+  },
+  "57": {
+   "name": "扭曲树精",
+   "en": "Maokai",
+   "title": "茂凯",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "11": {
+   "name": "无极剑圣",
+   "en": "MasterYi",
+   "title": "易",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "800": {
+   "name": "流光镜影",
+   "en": "Mel",
+   "title": "梅尔",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "902": {
+   "name": "明烛",
+   "en": "Milio",
+   "title": "米利欧",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "21": {
+   "name": "赏金猎人",
+   "en": "MissFortune",
+   "title": "厄运小姐",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "62": {
+   "name": "齐天大圣",
+   "en": "MonkeyKing",
+   "title": "孙悟空",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "82": {
+   "name": "铁铠冥魂",
+   "en": "Mordekaiser",
+   "title": "莫德凯撒",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "attackrange": 175,
+   "partype": "护盾"
+  },
+  "25": {
+   "name": "堕落天使",
+   "en": "Morgana",
+   "title": "莫甘娜",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 450,
+   "partype": "法力"
+  },
+  "950": {
+   "name": "百裂冥犬",
+   "en": "Naafiri",
+   "title": "纳亚菲利",
+   "tags": [
+    "Assassin",
+    "Fighter"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "267": {
+   "name": "唤潮鲛姬",
+   "en": "Nami",
+   "title": "娜美",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "75": {
+   "name": "沙漠死神",
+   "en": "Nasus",
+   "title": "内瑟斯",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "111": {
+   "name": "深海泰坦",
+   "en": "Nautilus",
+   "title": "诺提勒斯",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "518": {
+   "name": "万花通灵",
+   "en": "Neeko",
+   "title": "妮蔻",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "76": {
+   "name": "狂野女猎手",
+   "en": "Nidalee",
+   "title": "奈德丽",
+   "tags": [
+    "Assassin",
+    "Mage"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "895": {
+   "name": "不羁之悦",
+   "en": "Nilah",
+   "title": "尼菈",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 225,
+   "partype": "法力"
+  },
+  "56": {
+   "name": "永恒梦魇",
+   "en": "Nocturne",
+   "title": "魔腾",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "20": {
+   "name": "雪原双子",
+   "en": "Nunu",
+   "title": "努努和威朗普",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "2": {
+   "name": "狂战士",
+   "en": "Olaf",
+   "title": "奥拉夫",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "61": {
+   "name": "发条魔灵",
+   "en": "Orianna",
+   "title": "奥莉安娜",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "516": {
+   "name": "山隐之焰",
+   "en": "Ornn",
+   "title": "奥恩",
+   "tags": [
+    "Tank"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "80": {
+   "name": "不屈之枪",
+   "en": "Pantheon",
+   "title": "潘森",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "78": {
+   "name": "圣锤之毅",
+   "en": "Poppy",
+   "title": "波比",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "555": {
+   "name": "血港鬼影",
+   "en": "Pyke",
+   "title": "派克",
+   "tags": [
+    "Support",
+    "Assassin"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "246": {
+   "name": "元素女皇",
+   "en": "Qiyana",
+   "title": "奇亚娜",
+   "tags": [
+    "Assassin"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "133": {
+   "name": "德玛西亚之翼",
+   "en": "Quinn",
+   "title": "奎因",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "497": {
+   "name": "幻翎",
+   "en": "Rakan",
+   "title": "洛",
+   "tags": [
+    "Support"
+   ],
+   "attackrange": 300,
+   "partype": "法力"
+  },
+  "33": {
+   "name": "披甲龙龟",
+   "en": "Rammus",
+   "title": "拉莫斯",
+   "tags": [
+    "Tank"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "421": {
+   "name": "虚空遁地兽",
+   "en": "RekSai",
+   "title": "雷克塞",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 175,
+   "partype": "怒气"
+  },
+  "526": {
+   "name": "镕铁少女",
+   "en": "Rell",
+   "title": "芮尔",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "888": {
+   "name": "炼金男爵",
+   "en": "Renata",
+   "title": "烈娜塔 · 戈拉斯克",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "58": {
+   "name": "荒漠屠夫",
+   "en": "Renekton",
+   "title": "雷克顿",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 125,
+   "partype": "怒气"
+  },
+  "107": {
+   "name": "傲之追猎者",
+   "en": "Rengar",
+   "title": "雷恩加尔",
+   "tags": [
+    "Assassin",
+    "Fighter"
+   ],
+   "attackrange": 125,
+   "partype": "残暴"
+  },
+  "92": {
+   "name": "放逐之刃",
+   "en": "Riven",
+   "title": "锐雯",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "无"
+  },
+  "68": {
+   "name": "机械公敌",
+   "en": "Rumble",
+   "title": "兰博",
+   "tags": [
+    "Fighter",
+    "Mage"
+   ],
+   "attackrange": 125,
+   "partype": "热量"
+  },
+  "13": {
+   "name": "符文法师",
+   "en": "Ryze",
+   "title": "瑞兹",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "360": {
+   "name": "沙漠玫瑰",
+   "en": "Samira",
+   "title": "莎弥拉",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "attackrange": 500,
+   "partype": "法力"
+  },
+  "113": {
+   "name": "北地之怒",
+   "en": "Sejuani",
+   "title": "瑟庄妮",
+   "tags": [
+    "Tank"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "235": {
+   "name": "涤魂圣枪",
+   "en": "Senna",
+   "title": "赛娜",
+   "tags": [
+    "Support",
+    "Marksman"
+   ],
+   "attackrange": 600,
+   "partype": "法力"
+  },
+  "147": {
+   "name": "星籁歌姬",
+   "en": "Seraphine",
+   "title": "萨勒芬妮",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "875": {
+   "name": "腕豪",
+   "en": "Sett",
+   "title": "瑟提",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 125,
+   "partype": "豪意"
+  },
+  "35": {
+   "name": "恶魔小丑",
+   "en": "Shaco",
+   "title": "萨科",
+   "tags": [
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "98": {
+   "name": "暮光之眼",
+   "en": "Shen",
+   "title": "慎",
+   "tags": [
+    "Tank"
+   ],
+   "attackrange": 125,
+   "partype": "能量"
+  },
+  "102": {
+   "name": "龙血武姬",
+   "en": "Shyvana",
+   "title": "希瓦娜",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 150,
+   "partype": "怒气"
+  },
+  "27": {
+   "name": "炼金术士",
+   "en": "Singed",
+   "title": "辛吉德",
+   "tags": [
+    "Tank",
+    "Mage"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "14": {
+   "name": "亡灵战神",
+   "en": "Sion",
+   "title": "赛恩",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "15": {
+   "name": "战争女神",
+   "en": "Sivir",
+   "title": "希维尔",
+   "tags": [
+    "Marksman"
+   ],
+   "attackrange": 500,
+   "partype": "法力"
+  },
+  "72": {
+   "name": "上古领主",
+   "en": "Skarner",
+   "title": "斯卡纳",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "901": {
+   "name": "炽炎雏龙",
+   "en": "Smolder",
+   "title": "斯莫德",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "37": {
+   "name": "琴瑟仙女",
+   "en": "Sona",
+   "title": "娑娜",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "16": {
+   "name": "众星之子",
+   "en": "Soraka",
+   "title": "索拉卡",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "50": {
+   "name": "诺克萨斯统领",
+   "en": "Swain",
+   "title": "斯维因",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "517": {
+   "name": "解脱者",
+   "en": "Sylas",
+   "title": "塞拉斯",
+   "tags": [
+    "Mage",
+    "Assassin"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "134": {
+   "name": "暗黑元首",
+   "en": "Syndra",
+   "title": "辛德拉",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "223": {
+   "name": "河流之王",
+   "en": "TahmKench",
+   "title": "塔姆",
+   "tags": [
+    "Tank",
+    "Support"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "163": {
+   "name": "岩雀",
+   "en": "Taliyah",
+   "title": "塔莉垭",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "91": {
+   "name": "刀锋之影",
+   "en": "Talon",
+   "title": "泰隆",
+   "tags": [
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "44": {
+   "name": "瓦洛兰之盾",
+   "en": "Taric",
+   "title": "塔里克",
+   "tags": [
+    "Support",
+    "Tank"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "17": {
+   "name": "迅捷斥候",
+   "en": "Teemo",
+   "title": "提莫",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "attackrange": 500,
+   "partype": "法力"
+  },
+  "412": {
+   "name": "魂锁典狱长",
+   "en": "Thresh",
+   "title": "锤石",
+   "tags": [
+    "Support",
+    "Tank"
+   ],
+   "attackrange": 450,
+   "partype": "法力"
+  },
+  "18": {
+   "name": "麦林炮手",
+   "en": "Tristana",
+   "title": "崔丝塔娜",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "48": {
+   "name": "巨魔之王",
+   "en": "Trundle",
+   "title": "特朗德尔",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "23": {
+   "name": "蛮族之王",
+   "en": "Tryndamere",
+   "title": "泰达米尔",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 175,
+   "partype": "怒气"
+  },
+  "4": {
+   "name": "卡牌大师",
+   "en": "TwistedFate",
+   "title": "崔斯特",
+   "tags": [
+    "Mage",
+    "Marksman"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "29": {
+   "name": "瘟疫之源",
+   "en": "Twitch",
+   "title": "图奇",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "77": {
+   "name": "兽灵行者",
+   "en": "Udyr",
+   "title": "乌迪尔",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "6": {
+   "name": "无畏战车",
+   "en": "Urgot",
+   "title": "厄加特",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 350,
+   "partype": "法力"
+  },
+  "110": {
+   "name": "惩戒之箭",
+   "en": "Varus",
+   "title": "韦鲁斯",
+   "tags": [
+    "Marksman",
+    "Mage"
+   ],
+   "attackrange": 575,
+   "partype": "法力"
+  },
+  "67": {
+   "name": "暗夜猎手",
+   "en": "Vayne",
+   "title": "薇恩",
+   "tags": [
+    "Marksman",
+    "Assassin"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "45": {
+   "name": "邪恶小法师",
+   "en": "Veigar",
+   "title": "维迦",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "161": {
+   "name": "虚空之眼",
+   "en": "Velkoz",
+   "title": "维克兹",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "711": {
+   "name": "愁云使者",
+   "en": "Vex",
+   "title": "薇古丝",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "254": {
+   "name": "皮城执法官",
+   "en": "Vi",
+   "title": "蔚",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "234": {
+   "name": "破败之王",
+   "en": "Viego",
+   "title": "佛耶戈",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 200,
+   "partype": "无"
+  },
+  "112": {
+   "name": "奥术先驱",
+   "en": "Viktor",
+   "title": "维克托",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "8": {
+   "name": "猩红收割者",
+   "en": "Vladimir",
+   "title": "弗拉基米尔",
+   "tags": [
+    "Mage",
+    "Fighter"
+   ],
+   "attackrange": 450,
+   "partype": "猩红冲刺"
+  },
+  "106": {
+   "name": "不灭狂雷",
+   "en": "Volibear",
+   "title": "沃利贝尔",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 150,
+   "partype": "法力"
+  },
+  "19": {
+   "name": "祖安怒兽",
+   "en": "Warwick",
+   "title": "沃里克",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 125,
+   "partype": "法力"
+  },
+  "498": {
+   "name": "逆羽",
+   "en": "Xayah",
+   "title": "霞",
+   "tags": [
+    "Marksman"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "101": {
+   "name": "远古巫灵",
+   "en": "Xerath",
+   "title": "泽拉斯",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 525,
+   "partype": "法力"
+  },
+  "5": {
+   "name": "德邦总管",
+   "en": "XinZhao",
+   "title": "赵信",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "157": {
+   "name": "疾风剑豪",
+   "en": "Yasuo",
+   "title": "亚索",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 175,
+   "partype": "剑意"
+  },
+  "777": {
+   "name": "封魔剑魂",
+   "en": "Yone",
+   "title": "永恩",
+   "tags": [
+    "Fighter",
+    "Assassin"
+   ],
+   "attackrange": 175,
+   "partype": "剑意"
+  },
+  "83": {
+   "name": "牧魂人",
+   "en": "Yorick",
+   "title": "约里克",
+   "tags": [
+    "Fighter",
+    "Tank"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "804": {
+   "name": "不破之誓",
+   "en": "Yunara",
+   "title": "芸阿娜",
+   "tags": [
+    "Marksman"
+   ],
+   "attackrange": 575,
+   "partype": "法力"
+  },
+  "350": {
+   "name": "魔法猫咪",
+   "en": "Yuumi",
+   "title": "悠米",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 425,
+   "partype": "法力"
+  },
+  "904": {
+   "name": "不落魔锋",
+   "en": "Zaahen",
+   "title": "亚恒",
+   "tags": [
+    "Fighter"
+   ],
+   "attackrange": 175,
+   "partype": "法力"
+  },
+  "154": {
+   "name": "生化魔人",
+   "en": "Zac",
+   "title": "扎克",
+   "tags": [
+    "Tank",
+    "Fighter"
+   ],
+   "attackrange": 175,
+   "partype": "无"
+  },
+  "238": {
+   "name": "影流之主",
+   "en": "Zed",
+   "title": "劫",
+   "tags": [
+    "Assassin"
+   ],
+   "attackrange": 125,
+   "partype": "能量"
+  },
+  "221": {
+   "name": "祖安花火",
+   "en": "Zeri",
+   "title": "泽丽",
+   "tags": [
+    "Marksman"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "115": {
+   "name": "爆破鬼才",
+   "en": "Ziggs",
+   "title": "吉格斯",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "26": {
+   "name": "时光守护者",
+   "en": "Zilean",
+   "title": "基兰",
+   "tags": [
+    "Support",
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "142": {
+   "name": "暮光星灵",
+   "en": "Zoe",
+   "title": "佐伊",
+   "tags": [
+    "Mage"
+   ],
+   "attackrange": 550,
+   "partype": "法力"
+  },
+  "143": {
+   "name": "荆棘之兴",
+   "en": "Zyra",
+   "title": "婕拉",
+   "tags": [
+    "Mage",
+    "Support"
+   ],
+   "attackrange": 575,
+   "partype": "法力"
+  }
+ }
+}

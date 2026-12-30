@@ -1,0 +1,3505 @@
+{
+  "version": 2,
+  "source": "用户提供的位置×英雄类型示例名单（ID 经 game_aliases.json 解析）与 LCU champion-summary.json roles；非示例全英雄分类经公开攻略与官方新英雄资料查证补齐（173/173 覆盖）",
+  "archetypes": [
+    {
+      "position": "TOP",
+      "key": "duelist",
+      "label": "单带决斗型",
+      "short_pos": "top",
+      "examples": [
+        "剑姬",
+        "武器",
+        "青钢影",
+        "诺手"
+      ],
+      "example_ids": [
+        114,
+        24,
+        164,
+        122
+      ]
+    },
+    {
+      "position": "TOP",
+      "key": "tank",
+      "label": "坦克开团型",
+      "short_pos": "top",
+      "examples": [
+        "奥恩",
+        "塞恩",
+        "大树",
+        "石头人"
+      ],
+      "example_ids": [
+        516,
+        14,
+        57,
+        54
+      ]
+    },
+    {
+      "position": "TOP",
+      "key": "ranged_global",
+      "label": "远程消耗/半图型",
+      "short_pos": "top",
+      "examples": [
+        "凯南",
+        "兰博",
+        "杰斯",
+        "慎",
+        "潘森"
+      ],
+      "example_ids": [
+        85,
+        68,
+        126,
+        98,
+        80
+      ]
+    },
+    {
+      "position": "JUNGLE",
+      "key": "gank",
+      "label": "节奏/抓人型",
+      "short_pos": "jg",
+      "examples": [
+        "盲僧",
+        "皇子",
+        "蔚",
+        "赵信"
+      ],
+      "example_ids": [
+        64,
+        59,
+        254,
+        5
+      ]
+    },
+    {
+      "position": "JUNGLE",
+      "key": "farm",
+      "label": "刷子/发育型",
+      "short_pos": "jg",
+      "examples": [
+        "死歌",
+        "男枪",
+        "豹女",
+        "莉莉娅"
+      ],
+      "example_ids": [
+        30,
+        104,
+        76,
+        876
+      ]
+    },
+    {
+      "position": "JUNGLE",
+      "key": "tank",
+      "label": "坦克/保护型",
+      "short_pos": "jg",
+      "examples": [
+        "猪妹",
+        "阿木木",
+        "大树",
+        "扎克"
+      ],
+      "example_ids": [
+        113,
+        32,
+        57,
+        154
+      ]
+    },
+    {
+      "position": "MIDDLE",
+      "key": "mage",
+      "label": "推线/控制法师",
+      "short_pos": "mid",
+      "examples": [
+        "发条",
+        "维克托",
+        "辛德拉",
+        "沙皇"
+      ],
+      "example_ids": [
+        61,
+        112,
+        134,
+        268
+      ]
+    },
+    {
+      "position": "MIDDLE",
+      "key": "assassin",
+      "label": "刺客/游走型",
+      "short_pos": "mid",
+      "examples": [
+        "劫",
+        "妖姬",
+        "阿狸",
+        "男刀"
+      ],
+      "example_ids": [
+        238,
+        7,
+        103,
+        91
+      ]
+    },
+    {
+      "position": "MIDDLE",
+      "key": "utility_roam",
+      "label": "功能/支援型",
+      "short_pos": "mid",
+      "examples": [
+        "加里奥",
+        "卡牌",
+        "岩雀"
+      ],
+      "example_ids": [
+        3,
+        4,
+        163
+      ]
+    },
+    {
+      "position": "BOTTOM",
+      "key": "lane_bully",
+      "label": "对线/压制型",
+      "short_pos": "adc",
+      "examples": [
+        "女警",
+        "卢锡安",
+        "德莱文",
+        "莎弥拉"
+      ],
+      "example_ids": [
+        51,
+        236,
+        119,
+        360
+      ]
+    },
+    {
+      "position": "BOTTOM",
+      "key": "hypercarry",
+      "label": "发育/大核型",
+      "short_pos": "adc",
+      "examples": [
+        "金克丝",
+        "厄斐琉斯",
+        "泽丽",
+        "老鼠"
+      ],
+      "example_ids": [
+        222,
+        523,
+        221,
+        29
+      ]
+    },
+    {
+      "position": "BOTTOM",
+      "key": "utility_poke",
+      "label": "功能/poke型",
+      "short_pos": "adc",
+      "examples": [
+        "烬",
+        "EZ",
+        "寒冰",
+        "赛娜"
+      ],
+      "example_ids": [
+        202,
+        81,
+        22,
+        235
+      ]
+    },
+    {
+      "position": "UTILITY",
+      "key": "engage",
+      "label": "硬辅/开团型",
+      "short_pos": "sup",
+      "examples": [
+        "泰坦",
+        "蕾欧娜",
+        "牛头",
+        "洛"
+      ],
+      "example_ids": [
+        111,
+        89,
+        12,
+        497
+      ]
+    },
+    {
+      "position": "UTILITY",
+      "key": "enchanter",
+      "label": "软辅/保护型",
+      "short_pos": "sup",
+      "examples": [
+        "璐璐",
+        "风女",
+        "娜美",
+        "米利欧"
+      ],
+      "example_ids": [
+        117,
+        40,
+        267,
+        902
+      ]
+    },
+    {
+      "position": "UTILITY",
+      "key": "mage_sup",
+      "label": "法辅/消耗型",
+      "short_pos": "sup",
+      "examples": [
+        "泽拉斯",
+        "婕拉",
+        "拉克丝",
+        "火男"
+      ],
+      "example_ids": [
+        101,
+        143,
+        99,
+        63
+      ]
+    }
+  ],
+  "explicit": {
+    "TOP": {
+      "114": "duelist",
+      "24": "duelist",
+      "164": "duelist",
+      "122": "duelist",
+      "516": "tank",
+      "14": "tank",
+      "57": "tank",
+      "54": "tank",
+      "85": "ranged_global",
+      "68": "ranged_global",
+      "126": "ranged_global",
+      "98": "ranged_global",
+      "80": "ranged_global"
+    },
+    "JUNGLE": {
+      "64": "gank",
+      "59": "gank",
+      "254": "gank",
+      "5": "gank",
+      "30": "farm",
+      "104": "farm",
+      "76": "farm",
+      "876": "farm",
+      "113": "tank",
+      "32": "tank",
+      "57": "tank",
+      "154": "tank"
+    },
+    "MIDDLE": {
+      "61": "mage",
+      "112": "mage",
+      "134": "mage",
+      "268": "mage",
+      "238": "assassin",
+      "7": "assassin",
+      "103": "assassin",
+      "91": "assassin",
+      "3": "utility_roam",
+      "4": "utility_roam",
+      "163": "utility_roam"
+    },
+    "BOTTOM": {
+      "51": "lane_bully",
+      "236": "lane_bully",
+      "119": "lane_bully",
+      "360": "lane_bully",
+      "222": "hypercarry",
+      "523": "hypercarry",
+      "221": "hypercarry",
+      "29": "hypercarry",
+      "202": "utility_poke",
+      "81": "utility_poke",
+      "22": "utility_poke",
+      "235": "utility_poke"
+    },
+    "UTILITY": {
+      "111": "engage",
+      "89": "engage",
+      "12": "engage",
+      "497": "engage",
+      "117": "enchanter",
+      "40": "enchanter",
+      "267": "enchanter",
+      "902": "enchanter",
+      "101": "mage_sup",
+      "143": "mage_sup",
+      "99": "mage_sup",
+      "63": "mage_sup"
+    }
+  },
+  "champion_roles": {
+    "-1": [],
+    "1": [
+      "mage",
+      "support"
+    ],
+    "2": [
+      "fighter",
+      "tank"
+    ],
+    "3": [
+      "tank",
+      "mage"
+    ],
+    "4": [
+      "mage",
+      "marksman"
+    ],
+    "5": [
+      "fighter",
+      "tank"
+    ],
+    "6": [
+      "fighter",
+      "tank"
+    ],
+    "7": [
+      "assassin",
+      "mage"
+    ],
+    "8": [
+      "mage",
+      "fighter"
+    ],
+    "9": [
+      "mage",
+      "support"
+    ],
+    "10": [
+      "marksman",
+      "mage"
+    ],
+    "11": [
+      "fighter",
+      "assassin"
+    ],
+    "12": [
+      "tank",
+      "support"
+    ],
+    "13": [
+      "mage"
+    ],
+    "14": [
+      "tank",
+      "fighter"
+    ],
+    "15": [
+      "marksman"
+    ],
+    "16": [
+      "support",
+      "mage"
+    ],
+    "17": [
+      "marksman",
+      "mage"
+    ],
+    "18": [
+      "marksman",
+      "assassin"
+    ],
+    "19": [
+      "fighter",
+      "tank"
+    ],
+    "20": [
+      "tank",
+      "mage"
+    ],
+    "21": [
+      "marksman",
+      "mage"
+    ],
+    "22": [
+      "marksman",
+      "support"
+    ],
+    "23": [
+      "fighter",
+      "assassin"
+    ],
+    "24": [
+      "fighter"
+    ],
+    "25": [
+      "support",
+      "mage"
+    ],
+    "26": [
+      "support",
+      "mage"
+    ],
+    "27": [
+      "tank",
+      "mage"
+    ],
+    "28": [
+      "assassin",
+      "mage"
+    ],
+    "29": [
+      "marksman",
+      "assassin"
+    ],
+    "30": [
+      "mage"
+    ],
+    "31": [
+      "tank",
+      "mage"
+    ],
+    "32": [
+      "tank",
+      "support"
+    ],
+    "33": [
+      "tank"
+    ],
+    "34": [
+      "mage"
+    ],
+    "35": [
+      "assassin"
+    ],
+    "36": [
+      "tank",
+      "fighter"
+    ],
+    "37": [
+      "support",
+      "mage"
+    ],
+    "38": [
+      "assassin",
+      "mage"
+    ],
+    "39": [
+      "fighter",
+      "assassin"
+    ],
+    "40": [
+      "support",
+      "mage"
+    ],
+    "41": [
+      "fighter"
+    ],
+    "42": [
+      "marksman",
+      "mage"
+    ],
+    "43": [
+      "mage",
+      "support"
+    ],
+    "44": [
+      "support",
+      "tank"
+    ],
+    "45": [
+      "mage"
+    ],
+    "48": [
+      "fighter",
+      "tank"
+    ],
+    "50": [
+      "mage",
+      "support"
+    ],
+    "51": [
+      "marksman"
+    ],
+    "53": [
+      "tank",
+      "support"
+    ],
+    "54": [
+      "tank",
+      "mage"
+    ],
+    "55": [
+      "assassin",
+      "mage"
+    ],
+    "56": [
+      "fighter",
+      "assassin"
+    ],
+    "57": [
+      "tank",
+      "support"
+    ],
+    "58": [
+      "fighter",
+      "tank"
+    ],
+    "59": [
+      "fighter",
+      "tank"
+    ],
+    "60": [
+      "assassin",
+      "mage"
+    ],
+    "61": [
+      "mage",
+      "support"
+    ],
+    "62": [
+      "fighter",
+      "tank"
+    ],
+    "63": [
+      "mage",
+      "support"
+    ],
+    "64": [
+      "fighter",
+      "assassin"
+    ],
+    "67": [
+      "marksman",
+      "assassin"
+    ],
+    "68": [
+      "fighter",
+      "mage"
+    ],
+    "69": [
+      "mage"
+    ],
+    "72": [
+      "tank",
+      "fighter"
+    ],
+    "74": [
+      "mage",
+      "support"
+    ],
+    "75": [
+      "fighter",
+      "tank"
+    ],
+    "76": [
+      "assassin",
+      "mage"
+    ],
+    "77": [
+      "fighter",
+      "tank"
+    ],
+    "78": [
+      "tank",
+      "fighter"
+    ],
+    "79": [
+      "fighter",
+      "mage"
+    ],
+    "80": [
+      "fighter",
+      "assassin"
+    ],
+    "81": [
+      "marksman",
+      "mage"
+    ],
+    "82": [
+      "fighter",
+      "mage"
+    ],
+    "83": [
+      "fighter",
+      "tank"
+    ],
+    "84": [
+      "assassin"
+    ],
+    "85": [
+      "mage"
+    ],
+    "86": [
+      "fighter",
+      "tank"
+    ],
+    "89": [
+      "tank",
+      "support"
+    ],
+    "90": [
+      "mage"
+    ],
+    "91": [
+      "assassin"
+    ],
+    "92": [
+      "fighter",
+      "assassin"
+    ],
+    "96": [
+      "marksman",
+      "mage"
+    ],
+    "98": [
+      "tank"
+    ],
+    "99": [
+      "mage",
+      "support"
+    ],
+    "101": [
+      "mage",
+      "support"
+    ],
+    "102": [
+      "fighter",
+      "tank"
+    ],
+    "103": [
+      "mage",
+      "assassin"
+    ],
+    "104": [
+      "marksman"
+    ],
+    "105": [
+      "assassin",
+      "fighter"
+    ],
+    "106": [
+      "fighter",
+      "tank"
+    ],
+    "107": [
+      "assassin",
+      "fighter"
+    ],
+    "110": [
+      "marksman",
+      "mage"
+    ],
+    "111": [
+      "tank",
+      "support"
+    ],
+    "112": [
+      "mage"
+    ],
+    "113": [
+      "tank"
+    ],
+    "114": [
+      "fighter",
+      "assassin"
+    ],
+    "115": [
+      "mage"
+    ],
+    "117": [
+      "support",
+      "mage"
+    ],
+    "119": [
+      "marksman"
+    ],
+    "120": [
+      "fighter",
+      "tank"
+    ],
+    "121": [
+      "assassin"
+    ],
+    "122": [
+      "fighter",
+      "tank"
+    ],
+    "126": [
+      "fighter",
+      "marksman"
+    ],
+    "127": [
+      "mage"
+    ],
+    "131": [
+      "fighter",
+      "assassin"
+    ],
+    "133": [
+      "marksman",
+      "assassin"
+    ],
+    "134": [
+      "mage"
+    ],
+    "136": [
+      "mage"
+    ],
+    "141": [
+      "fighter",
+      "assassin"
+    ],
+    "142": [
+      "mage"
+    ],
+    "143": [
+      "mage",
+      "support"
+    ],
+    "145": [
+      "marksman",
+      "mage"
+    ],
+    "147": [
+      "support",
+      "mage"
+    ],
+    "150": [
+      "fighter",
+      "tank"
+    ],
+    "154": [
+      "tank",
+      "fighter"
+    ],
+    "157": [
+      "fighter",
+      "assassin"
+    ],
+    "161": [
+      "mage",
+      "support"
+    ],
+    "163": [
+      "mage",
+      "support"
+    ],
+    "164": [
+      "fighter",
+      "assassin"
+    ],
+    "166": [
+      "marksman",
+      "assassin"
+    ],
+    "200": [
+      "fighter"
+    ],
+    "201": [
+      "tank",
+      "support"
+    ],
+    "202": [
+      "marksman",
+      "mage"
+    ],
+    "203": [
+      "marksman"
+    ],
+    "221": [
+      "marksman"
+    ],
+    "222": [
+      "marksman"
+    ],
+    "223": [
+      "tank",
+      "support"
+    ],
+    "233": [
+      "fighter",
+      "assassin"
+    ],
+    "234": [
+      "fighter",
+      "assassin"
+    ],
+    "235": [
+      "support",
+      "marksman"
+    ],
+    "236": [
+      "marksman",
+      "assassin"
+    ],
+    "238": [
+      "assassin"
+    ],
+    "240": [
+      "fighter"
+    ],
+    "245": [
+      "assassin",
+      "mage"
+    ],
+    "246": [
+      "assassin"
+    ],
+    "254": [
+      "fighter",
+      "assassin"
+    ],
+    "266": [
+      "fighter"
+    ],
+    "267": [
+      "support",
+      "mage"
+    ],
+    "268": [
+      "mage",
+      "marksman"
+    ],
+    "350": [
+      "support",
+      "mage"
+    ],
+    "360": [
+      "marksman",
+      "assassin"
+    ],
+    "412": [
+      "support",
+      "tank"
+    ],
+    "420": [
+      "fighter",
+      "tank"
+    ],
+    "421": [
+      "fighter",
+      "tank"
+    ],
+    "427": [
+      "support",
+      "mage"
+    ],
+    "429": [
+      "marksman"
+    ],
+    "432": [
+      "support",
+      "mage"
+    ],
+    "497": [
+      "support"
+    ],
+    "498": [
+      "marksman"
+    ],
+    "516": [
+      "tank"
+    ],
+    "517": [
+      "mage",
+      "assassin"
+    ],
+    "518": [
+      "mage",
+      "support"
+    ],
+    "523": [
+      "marksman"
+    ],
+    "526": [
+      "tank",
+      "support"
+    ],
+    "555": [
+      "support",
+      "assassin"
+    ],
+    "711": [
+      "mage"
+    ],
+    "777": [
+      "fighter",
+      "assassin"
+    ],
+    "799": [
+      "fighter",
+      "assassin"
+    ],
+    "800": [
+      "mage",
+      "support"
+    ],
+    "804": [
+      "marksman"
+    ],
+    "805": [
+      "assassin",
+      "mage"
+    ],
+    "875": [
+      "fighter",
+      "tank"
+    ],
+    "876": [
+      "fighter",
+      "mage"
+    ],
+    "887": [
+      "fighter"
+    ],
+    "888": [
+      "support",
+      "mage"
+    ],
+    "893": [
+      "mage",
+      "assassin"
+    ],
+    "895": [
+      "fighter",
+      "assassin"
+    ],
+    "897": [
+      "tank",
+      "fighter"
+    ],
+    "901": [
+      "marksman",
+      "mage"
+    ],
+    "902": [
+      "support",
+      "mage"
+    ],
+    "904": [
+      "fighter"
+    ],
+    "910": [
+      "mage",
+      "support"
+    ],
+    "950": [
+      "assassin",
+      "fighter"
+    ],
+    "60001": [
+      "mage",
+      "support"
+    ],
+    "60002": [
+      "fighter",
+      "tank"
+    ],
+    "60003": [
+      "tank",
+      "mage"
+    ],
+    "60004": [
+      "mage",
+      "marksman"
+    ],
+    "60005": [
+      "fighter",
+      "tank"
+    ],
+    "60006": [
+      "fighter",
+      "tank"
+    ],
+    "60009": [
+      "mage",
+      "support"
+    ],
+    "60010": [
+      "mage",
+      "marksman"
+    ],
+    "60011": [
+      "fighter",
+      "assassin"
+    ],
+    "60012": [
+      "tank",
+      "support"
+    ],
+    "60013": [
+      "mage"
+    ],
+    "60014": [
+      "tank",
+      "fighter"
+    ],
+    "60015": [
+      "marksman"
+    ],
+    "60016": [
+      "support",
+      "mage"
+    ],
+    "60017": [
+      "marksman",
+      "mage"
+    ],
+    "60018": [
+      "marksman",
+      "assassin"
+    ],
+    "60019": [
+      "fighter",
+      "tank"
+    ],
+    "60020": [
+      "tank",
+      "mage"
+    ],
+    "60021": [
+      "marksman",
+      "mage"
+    ],
+    "60022": [
+      "marksman",
+      "support"
+    ],
+    "60023": [
+      "fighter",
+      "assassin"
+    ],
+    "60024": [
+      "fighter"
+    ],
+    "60025": [
+      "support",
+      "mage"
+    ],
+    "60026": [
+      "support",
+      "mage"
+    ],
+    "60027": [
+      "tank",
+      "mage"
+    ],
+    "60028": [
+      "assassin",
+      "mage"
+    ],
+    "60029": [
+      "marksman",
+      "assassin"
+    ],
+    "60030": [
+      "mage"
+    ],
+    "60031": [
+      "tank",
+      "mage"
+    ],
+    "60032": [
+      "tank",
+      "support"
+    ],
+    "60033": [
+      "tank"
+    ],
+    "60034": [
+      "mage",
+      "support"
+    ],
+    "60035": [
+      "assassin"
+    ],
+    "60036": [
+      "tank",
+      "fighter"
+    ],
+    "60037": [
+      "support",
+      "mage"
+    ],
+    "60038": [
+      "assassin",
+      "mage"
+    ],
+    "60039": [
+      "fighter",
+      "assassin"
+    ],
+    "60040": [
+      "support",
+      "mage"
+    ],
+    "60041": [
+      "fighter"
+    ],
+    "60042": [
+      "marksman",
+      "mage"
+    ],
+    "60043": [
+      "mage",
+      "support"
+    ],
+    "60044": [
+      "support",
+      "tank"
+    ],
+    "60045": [
+      "mage"
+    ],
+    "60050": [
+      "mage",
+      "support"
+    ],
+    "60051": [
+      "marksman"
+    ],
+    "60053": [
+      "tank",
+      "support"
+    ],
+    "60054": [
+      "tank",
+      "mage"
+    ],
+    "60055": [
+      "assassin",
+      "mage"
+    ],
+    "60059": [
+      "fighter",
+      "tank"
+    ],
+    "60060": [
+      "assassin",
+      "mage"
+    ],
+    "60062": [
+      "fighter",
+      "tank"
+    ],
+    "60063": [
+      "mage",
+      "support"
+    ],
+    "60064": [
+      "fighter",
+      "assassin"
+    ],
+    "60067": [
+      "marksman",
+      "assassin"
+    ],
+    "60072": [
+      "tank",
+      "fighter"
+    ],
+    "60074": [
+      "mage",
+      "support"
+    ],
+    "60075": [
+      "fighter",
+      "tank"
+    ],
+    "60076": [
+      "assassin",
+      "mage"
+    ],
+    "60077": [
+      "fighter",
+      "tank"
+    ],
+    "60078": [
+      "tank",
+      "fighter"
+    ],
+    "60079": [
+      "fighter",
+      "mage"
+    ],
+    "60080": [
+      "fighter",
+      "assassin"
+    ],
+    "60081": [
+      "marksman",
+      "mage"
+    ],
+    "60082": [
+      "fighter",
+      "mage"
+    ],
+    "60083": [
+      "fighter",
+      "tank"
+    ],
+    "60084": [
+      "assassin"
+    ],
+    "60085": [
+      "mage"
+    ],
+    "60086": [
+      "fighter",
+      "tank"
+    ],
+    "60089": [
+      "tank",
+      "support"
+    ],
+    "60090": [
+      "mage"
+    ],
+    "60091": [
+      "assassin",
+      "fighter"
+    ],
+    "60096": [
+      "marksman",
+      "mage"
+    ],
+    "60098": [
+      "tank"
+    ],
+    "60099": [
+      "mage",
+      "support"
+    ],
+    "60101": [
+      "mage",
+      "support"
+    ],
+    "60102": [
+      "fighter",
+      "tank"
+    ],
+    "60103": [
+      "mage",
+      "assassin"
+    ],
+    "60104": [
+      "marksman"
+    ],
+    "60105": [
+      "assassin",
+      "fighter"
+    ],
+    "60106": [
+      "fighter",
+      "tank"
+    ],
+    "60111": [
+      "tank",
+      "support"
+    ],
+    "60114": [
+      "fighter",
+      "assassin"
+    ],
+    "60117": [
+      "support",
+      "mage"
+    ],
+    "60120": [
+      "fighter",
+      "tank"
+    ],
+    "60133": [
+      "marksman",
+      "assassin"
+    ],
+    "60236": [
+      "marksman"
+    ],
+    "60266": [
+      "fighter"
+    ],
+    "60267": [
+      "support",
+      "mage"
+    ]
+  },
+  "reference_urls": {
+    "TOP": [
+      "https://www.9game.cn/news/9584504.html",
+      "https://m.sohu.com/a/334242524_120099892/",
+      "https://www.sohu.com/a/358534061_120099906"
+    ],
+    "JUNGLE": [
+      "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+      "https://baijiahao.baidu.com/s?id=1838460579943452181",
+      "https://mip.oh100.com/peixun/youxidongman/259357.html"
+    ],
+    "MIDDLE": [
+      "https://m.toutiao.com/a1838187645111299/",
+      "https://zhidao.baidu.com/question/1380686197968598819.html",
+      "https://www.zhihu.com/question/339268047"
+    ],
+    "BOTTOM": [
+      "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+      "https://www.sohu.com/a/366800238_634138",
+      "https://m.elecfans.com/zt/145620/"
+    ],
+    "UTILITY": [
+      "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+      "https://m.sohu.com/a/1057074448_122598898/",
+      "https://www.zcsbl.com/post/8248.html"
+    ]
+  },
+  "extra_new_hero_urls": {
+    "804": [
+      "http://tv.sohu.com/v/dXMvNDM5NDEzMzc1Lzc0MDc5Nzg5MS5zaHRtbA==.html",
+      "https://esportsgame.net/league-of-legends/lol-2025-new-champions-design-interview"
+    ],
+    "805": [
+      "https://page.sm.cn/blm/midpage-317/index?h=www.18183.com&id=10_825785e550bb38eb648be32837c30ec4",
+      "https://baike.baidu.com/item/%E7%81%B0%E7%83%AC%E9%A9%B1%E9%AD%94%E4%BA%BA/68069061"
+    ],
+    "904": [
+      "https://lol.qq.com/news/space-detail.shtml?docid=1624652492625023045"
+    ]
+  },
+  "assignments": {
+    "TOP": {
+      "114": {
+        "key": "duelist",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "劳伦特心眼刀格挡反制眩晕与破绽百分比真伤回血加速，无双挑战大招决斗与治疗阵",
+        "note_id": "ref/macro/hero-top-114",
+        "ref_urls": []
+      },
+      "24": {
+        "key": "duelist",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "反击风暴免疫普攻晕眩与跳斩贴身，越战攻速越快，经典分带单挑王",
+        "note_id": "ref/macro/hero-top-24",
+        "ref_urls": []
+      },
+      "164": {
+        "key": "duelist",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "钩索勾墙贴墙机动与精准礼仪二段真伤回血护盾，海克斯最后通牒锁人领域，单带抓单强开",
+        "note_id": "ref/macro/hero-top-164",
+        "ref_urls": []
+      },
+      "122": {
+        "key": "duelist",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "大杀四方外圈回血与五层出血血怒，无情铁手拉拽，诺克萨斯断头台真伤连斩",
+        "note_id": "ref/macro/hero-top-122",
+        "ref_urls": []
+      },
+      "58": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "横冲直撞双段位移与冷酷捕猎晕眩，怒气红怒强化与暴君狂击吸血，前中期对线强",
+        "note_id": "ref/macro/hero-top-58",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "92": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "折翼之舞三段位移控制与震魂怒吼范围晕，勇往直前护盾换血，放逐之锋大招强化斩杀",
+        "note_id": "ref/macro/hero-top-92",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "39": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "利刃冲击击杀刷新突进与被动叠层，艾瑞莉娅先锋之刃缴械减速，冲阵切后强",
+        "note_id": "ref/macro/hero-top-39",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "266": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "暗裔利刃三段Q击飞与赐死剑气重伤被动，大灭大招复活/恐惧小兵加速吸血，持续重装战士",
+        "note_id": "ref/macro/hero-top-266",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "82": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "轮回绝境强行拉人单挑领域与黑暗起兮被动灼烧移速，单人压制力极强",
+        "note_id": "ref/macro/hero-top-82",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "420": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "古神先知触手场地拍击与灵魂试炼拉魂，严酷训诫跳砸与过界信仰大招多重触手阵地爆发",
+        "note_id": "ref/macro/hero-top-420",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "86": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "致命打击加速沉默与审判旋转清线，德玛西亚正义大招斩杀，坚韧被动赖线无蓝耗",
+        "note_id": "ref/macro/hero-top-86",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "23": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "怒气暴击与旋风斩位移赖线，无尽怒火锁血强换，单带偷塔牵制极强",
+        "note_id": "ref/macro/hero-top-23",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "240": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "暴烈秉性坐骑勇气值阵亡重骑机制与斯嘎尔回血，冲啊横扫拉拽与冲啊大招全队冲锋加速",
+        "note_id": "ref/macro/hero-top-240",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "41": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "火药桶连环引爆范围真实伤害与全图炮火支援，枪火谈判刷钱发育单带强",
+        "note_id": "ref/macro/hero-top-41",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "75": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "汲魂痛击无限叠层与枯萎高额减速，灵魂烈焰破甲，隐忍发育后期单带怪物",
+        "note_id": "ref/macro/hero-top-75",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "83": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "牧魂人雾行者与室女持续推线拆塔，囚笼之墙困人，极致 4-1 单带牵制",
+        "note_id": "ref/macro/hero-top-83",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "887": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "千穿百孔被动百分比魔法与快刀乱剪多段剪刀，丝缕缠流迷雾圈外无敌与驾驭剪刀，单挑切坦法战",
+        "note_id": "ref/macro/hero-top-887",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "77": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "多姿态切换无大招近战战士，灵龟护盾、猛虎爆发、巨熊拍晕与火凤AOE，贴身持续搏斗",
+        "note_id": "ref/macro/hero-top-77",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "48": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "强权至上大招吸取双抗与寒冰之柱卡位减速，单带拆塔与咬人单挑强",
+        "note_id": "ref/macro/hero-top-48",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "27": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "剧毒踪迹身后毒雾与过肩摔背人，断兵线高速带线牵制，难被留住",
+        "note_id": "ref/macro/hero-top-27",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "19": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "血迹追踪残血加速与大招压制强控，高吸血续航与单挑抓单能力突出",
+        "note_id": "ref/macro/hero-top-19",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "2": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "近战持续站撸与吸血狂战士，大招免疫控制冲阵但怕风筝拉扯",
+        "note_id": "ref/macro/hero-top-2",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "799": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "多重龙突多段技能穿插位移与能量被动护盾，傲血狂攻范围外圈真伤与大招锁头冲锋处刑",
+        "note_id": "ref/macro/hero-top-799",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "904": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "官方定位上单战士，被动靠持续战斗叠层越战越强且具二次存活机制，前期发育叠被动后期持续作战",
+        "note_id": "ref/macro/hero-top-904",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906",
+          "https://lol.qq.com/news/space-detail.shtml?docid=1624652492625023045"
+        ]
+      },
+      "6": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "近距离持续炮击与护盾换血重装战士，对线压制强但位移笨重",
+        "note_id": "ref/macro/hero-top-6",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "777": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "错玉切叠层旋风突进与凛神斩护盾伤害，灵魂出窍灵体离身双倍暴击结算，封尘绝念斩穿墙击飞",
+        "note_id": "ref/macro/hero-top-777",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "157": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "斩钢闪叠龙卷风击飞与风之障壁风墙挡弹道，浪客之道暴击翻倍护盾换血，狂风绝息斩接击飞爆发",
+        "note_id": "ref/macro/hero-top-157",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "150": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "狂暴基因变大变小，小纳尔轻灵投掷回旋镖消耗，大纳尔呐啊推人撞墙范围眩晕，单带与开团切换",
+        "note_id": "ref/macro/hero-top-150",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "10": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "前期弱势后期成长大核，等级提升后远程持续输出并拥有无敌保护大招",
+        "note_id": "ref/macro/hero-top-10",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "79": {
+        "key": "duelist",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "滚动酒桶爆炸减速与肉弹冲击撞飞，爆破酒桶大招炸散阵型开团或拆伙",
+        "note_id": "ref/macro/hero-top-79",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "516": {
+        "key": "tank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "活体锻炉不占线锻造装备并给队友打造神装，火山突堑地形石柱与熔铸之神的召唤双段撞羊强开团",
+        "note_id": "ref/macro/hero-top-516",
+        "ref_urls": []
+      },
+      "14": {
+        "key": "tank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "被动生命成长与强力控制前排，大招强冲开团，阵亡后灵体继续输出",
+        "note_id": "ref/macro/hero-top-14",
+        "ref_urls": []
+      },
+      "57": {
+        "key": "tank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "扭曲突刺位移禁锢与树苗投掷视野消耗，自然之握大招宽范围推进根控",
+        "note_id": "ref/macro/hero-top-57",
+        "ref_urls": []
+      },
+      "54": {
+        "key": "tank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "花岗岩护盾与纯护甲成长，势不可挡大招远距离群体击飞强开",
+        "note_id": "ref/macro/hero-top-54",
+        "ref_urls": []
+      },
+      "31": {
+        "key": "tank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "盛宴真伤击杀叠层提升生命体型，破裂击飞与野性尖叫沉默控制链，前排法坦",
+        "note_id": "ref/macro/hero-top-31",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "36": {
+        "key": "tank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "被动免控与极高生命回复，无蓝耗清线飞刀消耗，抗压搅局型前排大肉",
+        "note_id": "ref/macro/hero-top-36",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "78": {
+        "key": "tank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "钢铁大使盾牌投掷与坚定风采阻挡突进，英勇冲锋地形撞晕与持卫荣耀大招击飞保护",
+        "note_id": "ref/macro/hero-top-78",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "897": {
+        "key": "tank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "纳祖芒之傲全盛姿态切换双抗爆发，劈面震击与均衡打击击飞，全盛顶撞撞墙眩晕与傲岸觉醒推人过墙",
+        "note_id": "ref/macro/hero-top-897",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "223": {
+        "key": "tank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "厚实表皮承受伤害转护盾与培养品尝舔舌晕人，大快朵颐吞友军保护/吞小兵发育，深渊潜航传送",
+        "note_id": "ref/macro/hero-top-223",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "85": {
+        "key": "ranged_global",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "奥义千鸟手里剑与被动风暴印记三层眩晕，秘奥义万雷天牢引团战AOE强开",
+        "note_id": "ref/macro/hero-top-85",
+        "ref_urls": []
+      },
+      "68": {
+        "key": "ranged_global",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "机械重组控温红温强化与恒温灼烧大招横切战场，团战地形魔法AOE核心",
+        "note_id": "ref/macro/hero-top-68",
+        "ref_urls": []
+      },
+      "126": {
+        "key": "ranged_global",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "墨丘利炮锤双形态切换，超能电荷加速门强化炮poke与雷霆一击击退，苍穹之跃近战爆发",
+        "note_id": "ref/macro/hero-top-126",
+        "ref_urls": []
+      },
+      "98": {
+        "key": "ranged_global",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "奥义魂佑剑阵免疫普攻与暮影之握拉刀嘲讽，慈悲度魂落全图大招护盾传送支援",
+        "note_id": "ref/macro/hero-top-98",
+        "ref_urls": []
+      },
+      "80": {
+        "key": "ranged_global",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "斗盾跃击眩晕与贯星长枪暴击，堕天一击全图空降范围减速，支援型半图战士",
+        "note_id": "ref/macro/hero-top-80",
+        "ref_urls": []
+      },
+      "17": {
+        "key": "ranged_global",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "致盲吹箭克制普攻英雄与蘑菇阵地视野消耗，单带牵制强但无位移",
+        "note_id": "ref/macro/hero-top-17",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "13": {
+        "key": "ranged_global",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "短 CD 法术连击与清线推进，曲径折跃大招可带队友集体转线或撤退",
+        "note_id": "ref/macro/hero-top-13",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "8": {
+        "key": "ranged_global",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "无蓝耗持续发育法师，血红之池不可选中规避伤害，后期范围爆发强",
+        "note_id": "ref/macro/hero-top-8",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "74": {
+        "key": "ranged_global",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "H-28G 进化炮台阵地与手雷眩晕强化炮台激光，推线守塔极强、无位移怕抓",
+        "note_id": "ref/macro/hero-top-74",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "133": {
+        "key": "ranged_global",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "鹰翼天翔致盲与华洛标记易损，深入敌后大招高移速全图飞行支援，游猎型上单射手",
+        "note_id": "ref/macro/hero-top-133",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      },
+      "67": {
+        "key": "ranged_global",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "闪避突袭翻滚隐身与圣银弩箭三环百分比真伤，终极时刻强化追击，后期切坦大核",
+        "note_id": "ref/macro/hero-top-67",
+        "ref_urls": [
+          "https://www.9game.cn/news/9584504.html",
+          "https://m.sohu.com/a/334242524_120099892/",
+          "https://www.sohu.com/a/358534061_120099906"
+        ]
+      }
+    },
+    "JUNGLE": {
+      "64": {
+        "key": "gank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "天音波摸眼多段位移前期节奏王，猛龙摆尾回旋踢强开或踢走保护",
+        "note_id": "ref/macro/hero-jg-64",
+        "ref_urls": []
+      },
+      "59": {
+        "key": "gank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "巨龙撞击配德邦军旗 EQ 挑飞与天崩地裂地形围困，前期强开 Gank 主动",
+        "note_id": "ref/macro/hero-jg-59",
+        "ref_urls": []
+      },
+      "254": {
+        "key": "gank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "强能冲拳蓄力突进破甲与爆弹重拳被动护盾穿透，透体之劲拳风与天霸横空烈轰锁头击退强开",
+        "note_id": "ref/macro/hero-jg-254",
+        "ref_urls": []
+      },
+      "5": {
+        "key": "gank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "前期突进爆发与长枪挑飞控制近战战士，小规模抓人能力强",
+        "note_id": "ref/macro/hero-jg-5",
+        "ref_urls": []
+      },
+      "121": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "虚空突刺与进化技能自定义强化，无形威胁被动孤立无援高伤与虚空来袭隐身收割",
+        "note_id": "ref/macro/hero-jg-121",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "107": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "草丛跳跃突进与残暴值强化技能，狩猎律动隐身加速猎杀，落地一套切C高爆发",
+        "note_id": "ref/macro/hero-jg-107",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "56": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "鬼影重重全图关灯突进恐惧与无言恐惧点控，支援边路抓单极强",
+        "note_id": "ref/macro/hero-jg-56",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "120": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "毁灭冲锋加速冲刺推人与暗影冲击恐惧冲阵，战争践踏AOE，野区支援与开团切入强",
+        "note_id": "ref/macro/hero-jg-120",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "60": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "蜘蛛形态斩杀与结茧远控，人形态自爆蜘蛛与飞天不可选中越塔，前期节奏极强",
+        "note_id": "ref/macro/hero-jg-60",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "421": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "遁地状态隧道挖掘与地表听觉感知，破土而出击飞控制与女王之怒撕咬斩杀，野区单挑Gank强",
+        "note_id": "ref/macro/hero-jg-421",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "35": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "欺诈隐身背刺与惊吓魔盒恐惧，幻象分身迷惑挡技能，抓单骚扰节奏强",
+        "note_id": "ref/macro/hero-jg-35",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "28": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "恶魔魅影隐身接近与欲望尘魅惑，大招哀痛之刃斩杀撤退，抓单切脆皮强",
+        "note_id": "ref/macro/hero-jg-28",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "141": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "暗影魔镰穿墙机动，根据攻击目标进化暗裔狂战士（控制回血）或影流刺客（高爆发），路线灵活",
+        "note_id": "ref/macro/hero-jg-141",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "245": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "Z型驱动共振三环移速与时光交错平行装置护盾眩晕，相位俯冲突进与时钟逆转大招回溯位置回血",
+        "note_id": "ref/macro/hero-jg-245",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "246": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "以绪塔尔元素附魔（河/草/墙）改变Q技能效果与草丛隐身，惊才绝景大招冲击波地形爆炸切C",
+        "note_id": "ref/macro/hero-jg-246",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "20": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "滚雪球超远支援抓人减速与草丛原子弹大招，跑图控野节奏能力强",
+        "note_id": "ref/macro/hero-jg-20",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "106": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "雷霆拍击眩晕与强劲护盾，天声震落范围雷暴与屏蔽防御塔，越塔肉搏强",
+        "note_id": "ref/macro/hero-jg-106",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "233": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "狂躁嗜血锁定冲脸不可控高攻速与血莽狂暴，飞扑断筋减速恐惧，高移速高风险自伤型战士",
+        "note_id": "ref/macro/hero-jg-233",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "950": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "黑货猎群召唤猎犬协同扑咬，猎血追击突进流血与狗群封锁视野，开膛破肚大招锁定远距追击刺客",
+        "note_id": "ref/macro/hero-jg-950",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "62": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "真假猴王分身迷惑与粉碎打击破甲，大闹天宫多段击飞强开切后排",
+        "note_id": "ref/macro/hero-jg-62",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "517": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "链锁鞭笞突进减速与锁链对拉，弑君者回复生命值斩杀，其人之道窃取敌方英雄大招并强化释放",
+        "note_id": "ref/macro/hero-jg-517",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "234": {
+        "key": "gank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "破败王剑被动百分比伤害与赐死剑气暴击，茫茫焦土伪装黑雾，痛贯天灵大招斩杀与破败之咒附体敌人",
+        "note_id": "ref/macro/hero-jg-234",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "30": {
+        "key": "farm",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "高频率死亡凋零刷野与全图安魂曲大招威慑，死后亡魂持续施法",
+        "note_id": "ref/macro/hero-jg-30",
+        "ref_urls": []
+      },
+      "104": {
+        "key": "farm",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "新命运近战散弹击退与纯爷们叠护甲魔抗，烟幕弹失明封锁视野，快速拔枪换弹贴脸爆发",
+        "note_id": "ref/macro/hero-jg-104",
+        "ref_urls": []
+      },
+      "76": {
+        "key": "farm",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "标枪投掷超远 poke 与美洲狮扑击斩杀，丛林奔袭被动加速，刷野入侵拉扯极灵活",
+        "note_id": "ref/macro/hero-jg-76",
+        "ref_urls": []
+      },
+      "876": {
+        "key": "farm",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "梦满枝被动多层加速与飞花挞外圈真伤，惊惶木枝减速与流涡种标记，夜阑谣大招全图沉睡控制AP打野",
+        "note_id": "ref/macro/hero-jg-876",
+        "ref_urls": []
+      },
+      "11": {
+        "key": "farm",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "阿尔法突袭不可选中规避与高攻速平砍收割，依赖刷野发育与装备节点",
+        "note_id": "ref/macro/hero-jg-11",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "203": {
+        "key": "farm",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "狼灵狂热被动标记狩猎叠攻击距离与暴击，横生惧意减速与羊灵生息大招范围不死圣域",
+        "note_id": "ref/macro/hero-jg-203",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "102": {
+        "key": "farm",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "龙族血统刷野效率与魔龙降世变身龙形态范围灼烧，普攻减CD持续输出高",
+        "note_id": "ref/macro/hero-jg-102",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "200": {
+        "key": "farm",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "虚空灵光急冲多段突刺与瓦解激光，女皇之威周围攻击加速真伤，万载豪筵吞噬残骸变身成长",
+        "note_id": "ref/macro/hero-jg-200",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "143": {
+        "key": "farm",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "园艺大师种子召唤植物持续输出与绞杀之藤束缚，狂野生长强化植物，阵地消耗与控制强",
+        "note_id": "ref/macro/hero-jg-143",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "163": {
+        "key": "farm",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "石穿地面掘石减速与撒石阵布雷爆发，岩突击退抬人，墙幔大招铺墙地形分割与全图支援",
+        "note_id": "ref/macro/hero-jg-163",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "131": {
+        "key": "farm",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "新月打击弯刀标记与月神冲刺刷新突进护盾，月之降临拉人聚拢爆发，AP近战刺客",
+        "note_id": "ref/macro/hero-jg-131",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "9": {
+        "key": "farm",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "恐惧群控与五骨丰登吸血爆发 AP 打野，极度依赖大招跳脸与视野盲区",
+        "note_id": "ref/macro/hero-jg-9",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "113": {
+        "key": "tank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "极寒突袭冲撞与永冻领域四层被动破冰眩晕，极寒之狱大招远距冰冻强开团坦克",
+        "note_id": "ref/macro/hero-jg-113",
+        "ref_urls": []
+      },
+      "32": {
+        "key": "tank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "绷带牵引突进眩晕与木乃伊之咒大范围团控，坦度高但刷野与单挑依赖装备",
+        "note_id": "ref/macro/hero-jg-32",
+        "ref_urls": []
+      },
+      "57": {
+        "key": "tank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "扭曲突刺位移禁锢与树苗投掷视野消耗，自然之握大招宽范围推进根控",
+        "note_id": "ref/macro/hero-jg-57",
+        "ref_urls": []
+      },
+      "154": {
+        "key": "tank",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "细胞分裂被动掉落回血复活与伸展打击拉长拉拽，弹性棒弹跳飞跳，不稳定物质拉扯团控坦克",
+        "note_id": "ref/macro/hero-jg-154",
+        "ref_urls": []
+      },
+      "33": {
+        "key": "tank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "高护甲反伤与动力冲刺滚球嘲讽，专克菜刀队与依赖普攻输出英雄",
+        "note_id": "ref/macro/hero-jg-33",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "72": {
+        "key": "tank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "水晶横扫尾刺眩晕与晶状毒刺钳制拖人，穿行大地墙体突进强开",
+        "note_id": "ref/macro/hero-jg-72",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      },
+      "427": {
+        "key": "tank",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "森林之友标记分享野怪经济与种豆得瓜护盾，根深敌固禁锢让友军突进，小菊召唤石头巨人作战",
+        "note_id": "ref/macro/hero-jg-427",
+        "ref_urls": [
+          "https://games.gg/league-of-legends/guides/league-of-legends%E6%89%93%E9%87%8E%E5%85%A8%E6%94%BB%E7%95%A5%E6%A0%B8%E5%BF%83%E8%A6%81%E7%82%B9%E8%A7%A3%E6%9E%90",
+          "https://baijiahao.baidu.com/s?id=1838460579943452181",
+          "https://mip.oh100.com/peixun/youxidongman/259357.html"
+        ]
+      }
+    },
+    "MIDDLE": {
+      "61": {
+        "key": "mage",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "发条魔偶护盾控球拉扯与指令冲击波聚拢群控，中后期团战阵地输出核心",
+        "note_id": "ref/macro/hero-mid-61",
+        "ref_urls": []
+      },
+      "112": {
+        "key": "mage",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "虹吸能量护盾加速与重力场减速眩晕，混乱风暴持续追击大招，进化海克斯科技核心清线强",
+        "note_id": "ref/macro/hero-mid-112",
+        "ref_urls": []
+      },
+      "134": {
+        "key": "mage",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "暗黑法球堆叠与弱者退散推球群控，能量倾泻多球倾泻单体爆发，推线与单杀兼备",
+        "note_id": "ref/macro/hero-mid-134",
+        "ref_urls": []
+      },
+      "268": {
+        "key": "mage",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "恕瑞玛的传承沙兵召唤持续戳刺与流沙移形位移护盾，禁军之墙人墙推进分割阵型，后期阵地大法师",
+        "note_id": "ref/macro/hero-mid-268",
+        "ref_urls": []
+      },
+      "13": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "短 CD 法术连击与清线推进，曲径折跃大招可带队友集体转线或撤退",
+        "note_id": "ref/macro/hero-mid-13",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "115": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "弹跳炸弹远程消耗与海克斯爆破雷区减速，定点爆破推塔与超究极死神飞弹超远支援",
+        "note_id": "ref/macro/hero-mid-115",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "101": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "奥能脉冲长蓄力远距光束与冲击法球眩晕，奥术仪式超远四发弹幕，纯远程poke炮台",
+        "note_id": "ref/macro/hero-mid-101",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "161": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "等离子裂变几何折射与构造分解减速真伤，生命形态瓦解射线持续激光，超远程消耗压血线",
+        "note_id": "ref/macro/hero-mid-161",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "34": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "冰墙地形卡位与冰川风暴范围减速消耗，守塔清线能力极强，耗蓝高",
+        "note_id": "ref/macro/hero-mid-34",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "69": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "双生毒牙持续毒伤与石化凝视大招群控，站桩持续输出极高但依赖蓝量站位",
+        "note_id": "ref/macro/hero-mid-69",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "8": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "无蓝耗持续发育法师，血红之池不可选中规避伤害，后期范围爆发强",
+        "note_id": "ref/macro/hero-mid-8",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "99": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "光之束缚双单位禁锢与曲光屏障护盾，终极闪光超远激光爆发，消耗与控制兼备",
+        "note_id": "ref/macro/hero-mid-99",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "910": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "异画师 calamity/serenity/inspiration 三系颜料两两组合十余种法术，远程光束、黑洞牵引与护盾加速多样",
+        "note_id": "ref/macro/hero-mid-910",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "711": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "终焉暮气被动标记恐惧突进与寒心焦躁强化恐惧，溟濛渐染aoe与愁煞大招暗影飞弹锁定处决",
+        "note_id": "ref/macro/hero-mid-711",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "893": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "双界灵兔跨越精神领域跳跃隐身与灵域穿梭强化技能，灵印叠层爆发与法球牵引控制，法刺持续法师",
+        "note_id": "ref/macro/hero-mid-893",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "800": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "辉耀护罩可吸收/反弹敌方飞行弹道的独特护盾与流光穿梭位移，远程光束消耗与单体爆发强的新锐法师",
+        "note_id": "ref/macro/hero-mid-800",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "63": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "被动烈焰焚身引爆与烈焰之柱范围爆发，烈焰风暴弹射AOE，消耗压血线强",
+        "note_id": "ref/macro/hero-mid-63",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "45": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "扭曲空间框架眩晕控场与黑暗祭祀被动叠法强，后期单体爆发秒人极强",
+        "note_id": "ref/macro/hero-mid-45",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "50": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "鸦爪之缚拉人控制与帝国视界回蓝，恶魔升华持续灼烧吸血，阵地反手强",
+        "note_id": "ref/macro/hero-mid-50",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "136": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "星河冲荡范围吐息叠星尘被动无限成长，星穹流丽飞行穿墙与天瀑大范围击落，后期法核",
+        "note_id": "ref/macro/hero-mid-136",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "142": {
+        "key": "mage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "催眠气泡超远睡眠控制与飞星乱入距离越远伤害越高，法术窃取捡敌方技能，poke爆发强",
+        "note_id": "ref/macro/hero-mid-142",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "238": {
+        "key": "assassin",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "影奥义分身换位手里剑与鬼斩强化，禁奥义瞬狱影杀阵锁定印记爆炸，单点秒杀与越塔消耗刺客",
+        "note_id": "ref/macro/hero-mid-238",
+        "ref_urls": []
+      },
+      "7": {
+        "key": "assassin",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "魔影迷踪高机动位移与锁链控制法刺，消耗单杀与游走兼顾",
+        "note_id": "ref/macro/hero-mid-7",
+        "ref_urls": []
+      },
+      "103": {
+        "key": "assassin",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "欺诈宝珠往返消耗与妖异狐火加速，灵魄突袭三段位移配魅惑之吻强控，灵动刺客",
+        "note_id": "ref/macro/hero-mid-103",
+        "ref_urls": []
+      },
+      "91": {
+        "key": "assassin",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "诺克萨斯式外交翻越高机动游走与利刃之锋流血收割，暗影突袭大招隐身爆发",
+        "note_id": "ref/macro/hero-mid-91",
+        "ref_urls": []
+      },
+      "84": {
+        "key": "assassin",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "我流奥义寒影手里剑与霞阵烟雾隐身，表里杀缭乱多段突进斩杀后排",
+        "note_id": "ref/macro/hero-mid-84",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "105": {
+        "key": "assassin",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "淘气打击突进与古灵精怪撑杆不可选中，巨鲨强袭鲨鱼大招减速爆发，灵动AP刺客",
+        "note_id": "ref/macro/hero-mid-105",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "55": {
+        "key": "assassin",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "死亡莲华旋转AOE与瞬步跳匕首刷新，被动击杀刷新技能，收割与进场容错两极",
+        "note_id": "ref/macro/hero-mid-55",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "38": {
+        "key": "assassin",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "虚空行走短 CD 闪烁叠伤，前期抗压发育、后期切脆皮收割能力极强",
+        "note_id": "ref/macro/hero-mid-38",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "517": {
+        "key": "assassin",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "链锁鞭笞突进减速与锁链对拉，弑君者回复生命值斩杀，其人之道窃取敌方英雄大招并强化释放",
+        "note_id": "ref/macro/hero-mid-517",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "131": {
+        "key": "assassin",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "新月打击弯刀标记与月神冲刺刷新突进护盾，月之降临拉人聚拢爆发，AP近战刺客",
+        "note_id": "ref/macro/hero-mid-131",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "157": {
+        "key": "assassin",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "斩钢闪叠龙卷风击飞与风之障壁风墙挡弹道，浪客之道暴击翻倍护盾换血，狂风绝息斩接击飞爆发",
+        "note_id": "ref/macro/hero-mid-157",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "777": {
+        "key": "assassin",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "错玉切叠层旋风突进与凛神斩护盾伤害，灵魂出窍灵体离身双倍暴击结算，封尘绝念斩穿墙击飞",
+        "note_id": "ref/macro/hero-mid-777",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "805": {
+        "key": "assassin",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "官方定位 AP 法师刺客主流中路：被动按已损生命加伤、Q 飞钉叠印记引爆、E 突进击杀助攻刷新、W 自伤换移速",
+        "note_id": "ref/macro/hero-mid-805",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047",
+          "https://page.sm.cn/blm/midpage-317/index?h=www.18183.com&id=10_825785e550bb38eb648be32837c30ec4",
+          "https://baike.baidu.com/item/%E7%81%B0%E7%83%AC%E9%A9%B1%E9%AD%94%E4%BA%BA/68069061"
+        ]
+      },
+      "246": {
+        "key": "assassin",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "以绪塔尔元素附魔（河/草/墙）改变Q技能效果与草丛隐身，惊才绝景大招冲击波地形爆炸切C",
+        "note_id": "ref/macro/hero-mid-246",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "166": {
+        "key": "assassin",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "去而复还钩索摆荡位移与被动三环伤害/护盾，恩怨相抵勾索追击，重塑生命参与击杀复活队友",
+        "note_id": "ref/macro/hero-mid-166",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "3": {
+        "key": "utility_roam",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "全图英雄登场大招支援与群体嘲讽法坦，推线后快速支援边路",
+        "note_id": "ref/macro/hero-mid-3",
+        "ref_urls": []
+      },
+      "4": {
+        "key": "utility_roam",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "黄牌定点眩晕与命运全图视野传送，靠推线游走支援带动边线",
+        "note_id": "ref/macro/hero-mid-4",
+        "ref_urls": []
+      },
+      "163": {
+        "key": "utility_roam",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "石穿地面掘石减速与撒石阵布雷爆发，岩突击退抬人，墙幔大招铺墙地形分割与全图支援",
+        "note_id": "ref/macro/hero-mid-163",
+        "ref_urls": []
+      },
+      "127": {
+        "key": "utility_roam",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "冰川之径突进减速与冰霜之环定身，冰封陵墓大招锁敌或自身无敌，强控支援法师",
+        "note_id": "ref/macro/hero-mid-127",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "90": {
+        "key": "utility_roam",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "虚空召唤清线与小虫子推线，冥府之握大招持续压制锁人，克制突进刺客",
+        "note_id": "ref/macro/hero-mid-90",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      },
+      "1": {
+        "key": "utility_roam",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "被动攒晕点控与提伯斯召唤团控，爆发高且具备反手游走能力",
+        "note_id": "ref/macro/hero-mid-1",
+        "ref_urls": [
+          "https://m.toutiao.com/a1838187645111299/",
+          "https://zhidao.baidu.com/question/1380686197968598819.html",
+          "https://www.zhihu.com/question/339268047"
+        ]
+      }
+    },
+    "BOTTOM": {
+      "51": {
+        "key": "lane_bully",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "超远射程与爆头被动消耗，约德尔诱捕器夹子封走位，对线点塔压制顶尖",
+        "note_id": "ref/macro/hero-adc-51",
+        "ref_urls": []
+      },
+      "236": {
+        "key": "lane_bully",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "圣光银弹被动双枪与透体圣光贯穿，冷酷追击滑步取消后摇与热诚烈弹爆发，圣枪洗礼扫射",
+        "note_id": "ref/macro/hero-adc-236",
+        "ref_urls": []
+      },
+      "119": {
+        "key": "lane_bully",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "旋转飞斧接斧续杯叠加崇拜值与血腥赏金，冷血追命远距飞斧，击杀滚雪球对线压制极狠",
+        "note_id": "ref/macro/hero-adc-119",
+        "ref_urls": []
+      },
+      "360": {
+        "key": "lane_bully",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "交火与锋旋近战/远程混合叠莽勇值评分，炼狱扳机高评分解锁无限扫射吸血，极行风墙格挡弹道",
+        "note_id": "ref/macro/hero-adc-360",
+        "ref_urls": []
+      },
+      "429": {
+        "key": "lane_bully",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "武术姿态每次平A小跳风筝与穿刺长矛叠矛撕裂爆发，命运召唤绑辅助大招扔人开团/救人",
+        "note_id": "ref/macro/hero-adc-429",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "895": {
+        "key": "lane_bully",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "形随意动近战鞭刃范围溅射与神恩激斗突进，矢志不渝光环攻速移速，高潮迭起风墙闪避普攻与压轴登场旋转聚怪",
+        "note_id": "ref/macro/hero-adc-895",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "18": {
+        "key": "lane_bully",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "爆炸火花推塔极快与火箭跳跃击杀刷新，附魔榴弹炮爆发与大招击退自保",
+        "note_id": "ref/macro/hero-adc-18",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "21": {
+        "key": "lane_bully",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "一箭双雕线上消耗与弹幕时间大范围扫射，团战阵地输出与穿甲爆发兼备",
+        "note_id": "ref/macro/hero-adc-21",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "222": {
+        "key": "hypercarry",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "枪炮交响曲切换轻机枪攻速/火箭筒AOE与罪恶快感击杀暴走加速，超究极死神飞弹全图收割",
+        "note_id": "ref/macro/hero-adc-222",
+        "ref_urls": []
+      },
+      "523": {
+        "key": "hypercarry",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "残月之肃五把武器循环（狙/吸/控/喷/折镜）按组合切换，清辉夜凝大招绽放，无位移后期装备大核",
+        "note_id": "ref/macro/hero-adc-523",
+        "ref_urls": []
+      },
+      "221": {
+        "key": "hypercarry",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "内潜电涌连锁普攻与强穿激光穿透，超限爆闪大招电击加速持续移动攻击，电火迸溅拉扯高机动",
+        "note_id": "ref/macro/hero-adc-221",
+        "ref_urls": []
+      },
+      "29": {
+        "key": "hypercarry",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "潜伏隐身找位置与火力全开穿透扫射，无位移大后期输出极高但怕先手",
+        "note_id": "ref/macro/hero-adc-29",
+        "ref_urls": []
+      },
+      "67": {
+        "key": "hypercarry",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "闪避突袭翻滚隐身与圣银弩箭三环百分比真伤，终极时刻强化追击，后期切坦大核",
+        "note_id": "ref/macro/hero-adc-67",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "145": {
+        "key": "hypercarry",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "体表活肤被动标记电浆引爆，海克斯科技装备进化Q/W/E强化，极限超载隐身加速与猎手本能突进",
+        "note_id": "ref/macro/hero-adc-145",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "96": {
+        "key": "hypercarry",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "生化弹幕超远射程百分比伤害与腐蚀唾液减双抗，无位移极致站桩输出炮台大核",
+        "note_id": "ref/macro/hero-adc-96",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "498": {
+        "key": "hypercarry",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "双刃齐射直刃穿透与倒钩拉回多根羽毛禁锢，暴风羽刃漫天飞羽不可选中落地AOE，持续暴击射手",
+        "note_id": "ref/macro/hero-adc-498",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "804": {
+        "key": "hypercarry",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "持续普攻暴击流传统射手，灵蕴叠层强化攻速与散播普攻、大招超凡形态强化技能，官方定位后期大核",
+        "note_id": "ref/macro/hero-adc-804",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/",
+          "http://tv.sohu.com/v/dXMvNDM5NDEzMzc1Lzc0MDc5Nzg5MS5zaHRtbA==.html",
+          "https://esportsgame.net/league-of-legends/lol-2025-new-champions-design-interview"
+        ]
+      },
+      "901": {
+        "key": "hypercarry",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "龙之研习Q叠层进化被动暴击真伤与溅射熔岩，阿嚏喷火波与腾云驾雾飞行越过地形，后期大核小龙",
+        "note_id": "ref/macro/hero-adc-901",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "202": {
+        "key": "utility_poke",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "低语固定四发最后一发高暴击斩杀与致命华彩远距禁锢，万众倾倒莲花陷阱与完美谢幕四枪狙击",
+        "note_id": "ref/macro/hero-adc-202",
+        "ref_urls": []
+      },
+      "81": {
+        "key": "utility_poke",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "秘术射击减 CD 与奥术跃迁位移自保，精准弹幕全图刮射，poke 消耗与机动一流",
+        "note_id": "ref/macro/hero-adc-81",
+        "ref_urls": []
+      },
+      "22": {
+        "key": "utility_poke",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "无位移持续减速平A与全图魔法水晶箭开团留人，功能性拉满但自保靠站位",
+        "note_id": "ref/macro/hero-adc-22",
+        "ref_urls": []
+      },
+      "235": {
+        "key": "utility_poke",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "赦除灵魂拾取叠加射程攻击暴击与圣物火炮贯穿，黑暗洞窟黑雾群控隐身与暗影燎原全图护盾支援",
+        "note_id": "ref/macro/hero-adc-235",
+        "ref_urls": []
+      },
+      "110": {
+        "key": "utility_poke",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "穿刺之箭蓄力超远poke与枯萎箭袋引爆，腐败锁链大招扩散禁锢，功能消耗射手",
+        "note_id": "ref/macro/hero-adc-110",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "15": {
+        "key": "utility_poke",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "弹射清线极快与大招团队群体加速，兼具持续输出与开团推进功能",
+        "note_id": "ref/macro/hero-adc-15",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "42": {
+        "key": "utility_poke",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "混合魔法物理技能伤害与瓦尔基里俯冲，特殊弹药包强化期开团爆发高",
+        "note_id": "ref/macro/hero-adc-42",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      },
+      "115": {
+        "key": "utility_poke",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "弹跳炸弹远程消耗与海克斯爆破雷区减速，定点爆破推塔与超究极死神飞弹超远支援",
+        "note_id": "ref/macro/hero-adc-115",
+        "ref_urls": [
+          "https://games.gg/zh-CN/league-of-legends/guides/league-of-legends-adc-%E8%BF%9B%E9%98%B6%E6%8C%87%E5%8D%97%E6%A0%B8%E5%BF%83%E6%8A%80%E5%B7%A7%E5%85%A8%E8%A7%A3%E6%9E%90/",
+          "https://www.sohu.com/a/366800238_634138",
+          "https://m.elecfans.com/zt/145620/"
+        ]
+      }
+    },
+    "UTILITY": {
+      "111": {
+        "key": "engage",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "疏通航道钩锚拉人、冲击铁锚被动禁锢与暗流涌动减速，深海冲击远距锁头击飞三重硬控",
+        "note_id": "ref/macro/hero-sup-111",
+        "ref_urls": []
+      },
+      "89": {
+        "key": "engage",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "天顶之刃突进眩晕与破晓之盾点控，日炎耀斑大招远距离开团，坦度极高的强开链",
+        "note_id": "ref/macro/hero-sup-89",
+        "ref_urls": []
+      },
+      "12": {
+        "key": "engage",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "野蛮冲撞与大地粉碎强开硬控，也可顶开敌方切入保护后排",
+        "note_id": "ref/macro/hero-sup-12",
+        "ref_urls": []
+      },
+      "497": {
+        "key": "engage",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "微光飞翎羽毛减速治疗护盾与盛大登场跃入击飞，轻舞成双连线队友护盾与惊鸿过隙魅惑冲刺",
+        "note_id": "ref/macro/hero-sup-497",
+        "ref_urls": []
+      },
+      "412": {
+        "key": "engage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "死亡判决远钩拖拽与魂引之灯扔灯笼救队友，厄运钟摆扫开或拉近，幽冥监牢灵魂墙减速硬辅",
+        "note_id": "ref/macro/hero-sup-412",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "53": {
+        "key": "engage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "机械飞爪强行拉人先手与能量铁拳击飞，蒸汽立场加速，钩中即击杀节奏",
+        "note_id": "ref/macro/hero-sup-53",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "201": {
+        "key": "engage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "震荡猛击四层眩晕被动与坚不可摧盾牌挡弹道，寒心攻心减速，冰川裂隙大招开团保护硬辅",
+        "note_id": "ref/macro/hero-sup-201",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "526": {
+        "key": "engage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "裂阵长枪破盾吸引与驭铁术战甲上下马切换护盾，全数尽收磁吸力场拉人聚怪，纯坦克开团",
+        "note_id": "ref/macro/hero-sup-526",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "223": {
+        "key": "engage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "厚实表皮承受伤害转护盾与培养品尝舔舌晕人，大快朵颐吞友军保护/吞小兵发育，深渊潜航传送",
+        "note_id": "ref/macro/hero-sup-223",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "555": {
+        "key": "engage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "透骨尖钉蓄力远钩与魅影浪洄残影突进眩晕，幽潭潜行伪装加速，涌泉之恨X形处决刷新分钱袋",
+        "note_id": "ref/macro/hero-sup-555",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "80": {
+        "key": "engage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "斗盾跃击眩晕与贯星长枪暴击，堕天一击全图空降范围减速，支援型半图战士",
+        "note_id": "ref/macro/hero-sup-80",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "57": {
+        "key": "engage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "扭曲突刺位移禁锢与树苗投掷视野消耗，自然之握大招宽范围推进根控",
+        "note_id": "ref/macro/hero-sup-57",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "875": {
+        "key": "engage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "沙场豪情双拳交替与半兽之心回血，蓄意轰拳高额护盾真伤、强手裂颅拉人晕与叹为观止抱摔开团",
+        "note_id": "ref/macro/hero-sup-875",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "432": {
+        "key": "engage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "旅者之唤穿甲音波减速与守护者星界灵坛回血，奇幻旅程穿墙传送门，调和命运大招全体金身凝滞",
+        "note_id": "ref/macro/hero-sup-432",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "78": {
+        "key": "engage",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "钢铁大使盾牌投掷与坚定风采阻挡突进，英勇冲锋地形撞晕与持卫荣耀大招击飞保护",
+        "note_id": "ref/macro/hero-sup-78",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "117": {
+        "key": "enchanter",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "奇思妙想变羊反突进与皮克斯护盾，狂野生长大招击飞抬血加体型，保护核心顶级软辅",
+        "note_id": "ref/macro/hero-sup-117",
+        "ref_urls": []
+      },
+      "40": {
+        "key": "enchanter",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "风之护盾与单体加速，飓风呼啸击飞、风之力击退与复苏季风群体击退反手顶级",
+        "note_id": "ref/macro/hero-sup-40",
+        "ref_urls": []
+      },
+      "267": {
+        "key": "enchanter",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "碧波之牢水泡击飞与涌浪之佑强化友军普攻，冲击之潮弹射治疗，怒涛之啸远距巨浪击飞软辅",
+        "note_id": "ref/macro/hero-sup-267",
+        "ref_urls": []
+      },
+      "902": {
+        "key": "enchanter",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "温暖火球范围灼烧减速与昂扬美好加速，融融烟火治疗护盾，生生不息大招全体解控净化与群疗",
+        "note_id": "ref/macro/hero-sup-902",
+        "ref_urls": []
+      },
+      "16": {
+        "key": "enchanter",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "高频单体与群体治疗续航软辅，星体束缚沉默可打断突进但身板脆",
+        "note_id": "ref/macro/hero-sup-16",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "37": {
+        "key": "enchanter",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "旋律光环群体护盾移速增益与狂舞终乐章团控，团队增益广但身板极脆",
+        "note_id": "ref/macro/hero-sup-37",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "147": {
+        "key": "enchanter",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "清籁穿云护盾加速与 poly 连音减速，魅惑焦点和弦群控，大招耀世洪声超远延长大团控",
+        "note_id": "ref/macro/hero-sup-147",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "26": {
+        "key": "enchanter",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "定时炸弹双叠眩晕与加速保护，大招时光倒流复活阵亡核心，团队功能极高",
+        "note_id": "ref/macro/hero-sup-26",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "350": {
+        "key": "enchanter",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "最好的伙伴附身队友不可选中与魔典弹幕护盾加速，光悠米飞弹减速，凭你的故事技能强化，依附增益型软辅",
+        "note_id": "ref/macro/hero-sup-350",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "235": {
+        "key": "enchanter",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "赦除灵魂拾取叠加射程攻击暴击与圣物火炮贯穿，黑暗洞窟黑雾群控隐身与暗影燎原全图护盾支援",
+        "note_id": "ref/macro/hero-sup-235",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "44": {
+        "key": "enchanter",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "庇护护盾治疗与宇宙之辉大招群体无敌，星光之触眩晕反打强但手短",
+        "note_id": "ref/macro/hero-sup-44",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "888": {
+        "key": "enchanter",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "忠诚激励护盾攻速与恶意收购向敌方目标冲死续命复活，双生手雷减速与铁腕竞合大招致敌内乱",
+        "note_id": "ref/macro/hero-sup-888",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "101": {
+        "key": "mage_sup",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "奥能脉冲长蓄力远距光束与冲击法球眩晕，奥术仪式超远四发弹幕，纯远程poke炮台",
+        "note_id": "ref/macro/hero-sup-101",
+        "ref_urls": []
+      },
+      "143": {
+        "key": "mage_sup",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "园艺大师种子召唤植物持续输出与绞杀之藤束缚，狂野生长强化植物，阵地消耗与控制强",
+        "note_id": "ref/macro/hero-sup-143",
+        "ref_urls": []
+      },
+      "99": {
+        "key": "mage_sup",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "光之束缚双单位禁锢与曲光屏障护盾，终极闪光超远激光爆发，消耗与控制兼备",
+        "note_id": "ref/macro/hero-sup-99",
+        "ref_urls": []
+      },
+      "63": {
+        "key": "mage_sup",
+        "tier": "A",
+        "basis": "A级：你的方法论示例直接点名",
+        "trait": "被动烈焰焚身引爆与烈焰之柱范围爆发，烈焰风暴弹射AOE，消耗压血线强",
+        "note_id": "ref/macro/hero-sup-63",
+        "ref_urls": []
+      },
+      "161": {
+        "key": "mage_sup",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "等离子裂变几何折射与构造分解减速真伤，生命形态瓦解射线持续激光，超远程消耗压血线",
+        "note_id": "ref/macro/hero-sup-161",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "25": {
+        "key": "mage_sup",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "黑之护盾免疫控制与暗之禁锢长控，痛苦腐蚀清线消耗，反手克制控制阵容",
+        "note_id": "ref/macro/hero-sup-25",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "43": {
+        "key": "mage_sup",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "鼓舞护盾加速与心灵烈焰远程消耗，梵咒强化灵活，推线与团队功能兼备",
+        "note_id": "ref/macro/hero-sup-43",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "518": {
+        "key": "mage_sup",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "天生幻魅变身其他英雄/小兵与两生花形分身迷惑，缠结倒刺禁锢与盛开怒放大招跃起AOE晕",
+        "note_id": "ref/macro/hero-sup-518",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "45": {
+        "key": "mage_sup",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "扭曲空间框架眩晕控场与黑暗祭祀被动叠法强，后期单体爆发秒人极强",
+        "note_id": "ref/macro/hero-sup-45",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      },
+      "50": {
+        "key": "mage_sup",
+        "tier": "B",
+        "basis": "B级：公开攻略分类资料查证归类（非示例直接点名，附参考来源）",
+        "trait": "鸦爪之缚拉人控制与帝国视界回蓝，恶魔升华持续灼烧吸血，阵地反手强",
+        "note_id": "ref/macro/hero-sup-50",
+        "ref_urls": [
+          "https://baike.quark.cn/baike?id=8dec7bb36e54401e9dc76bda709b7699",
+          "https://m.sohu.com/a/1057074448_122598898/",
+          "https://www.zcsbl.com/post/8248.html"
+        ]
+      }
+    }
+  }
+}

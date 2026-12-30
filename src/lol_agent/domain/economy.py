@@ -1,6 +1,5 @@
 """散金与回城时机：用逐分钟可用金币判断金币是否长期挂在身上。"""
 from lol_agent.domain.review import Match
-from lol_agent.domain.swings import clock
 
 DEFAULT_HOARD_THRESHOLD = 1300
 DEFAULT_MIN_PURCHASE = 300

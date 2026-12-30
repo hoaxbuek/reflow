@@ -6,7 +6,6 @@ from pathlib import Path
 
 from langgraph.checkpoint.sqlite import SqliteSaver
 
-from lol_agent.memory.player_profile import PLAYER_PROFILE, PlayerProfiles
 from lol_agent.memory.traces import SessionTraces
 
 
@@ -92,7 +91,6 @@ class Memory:
                 migration = Path(__file__).with_name("migrations") / f"{successor:03d}.sql"
                 db.executescript("BEGIN;\n" + migration.read_text("utf-8") + "\nCOMMIT;")
         self.traces = SessionTraces(self._trace_transaction)
-        self.profiles = PlayerProfiles(self._trace_transaction)
 
     def close(self):
         """SQLite already closes each connection when its operation ends."""
@@ -118,11 +116,6 @@ class Memory:
             saver.delete_thread(key)
         self.traces.forget(key)
 
-    def goal(self, user: str) -> str | None:
-        with closing(_connect(self.path)) as db:
-            row = db.execute("SELECT value FROM facts WHERE user_key=? AND name='goal'", (user,)).fetchone()
-            return row[0] if row else None
-
     def touch(self, key: str, saver, days: int):
         now = int(time.time())
         with closing(_connect(self.path)) as db, db:
@@ -145,18 +138,12 @@ class Memory:
                 except MemoryBusy:
                     continue
             db.execute("DELETE FROM approvals WHERE recorded_at < datetime(?,'unixepoch')", (cutoff,))
-            db.execute("DELETE FROM facts WHERE updated_at < datetime(?,'unixepoch') AND name <> ?", (cutoff, PLAYER_PROFILE))
+            db.execute("DELETE FROM facts WHERE updated_at < datetime(?,'unixepoch')", (cutoff,))
         self.traces.prune(days)
 
-    def decide(self, user: str, operation: str, action: str, approved: bool, goal: str | None = None):
+    def decide(self, user: str, operation: str, action: str, approved: bool):
         with closing(_connect(self.path)) as db, db:
-            written = db.execute(
+            db.execute(
                 "INSERT OR IGNORE INTO approvals(operation,user_key,action,approved) VALUES(?,?,?,?)",
                 (operation, user, action, approved),
             )
-            if written.rowcount and approved and goal is not None:
-                db.execute("INSERT OR REPLACE INTO facts(user_key,name,value) VALUES(?, 'goal', ?)", (user, goal))
-
-    def forget_goal(self, user: str):
-        with closing(_connect(self.path)) as db, db:
-            db.execute("DELETE FROM facts WHERE user_key=? AND name='goal'", (user,))

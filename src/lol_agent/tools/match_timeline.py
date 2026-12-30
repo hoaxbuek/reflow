@@ -59,7 +59,9 @@ def compare_gold(match: Match | None, start_minute: int, end_minute: int, scope:
     }
 
 
-def match_events(match: Match | None, start_ms: int, end_ms: int, event_types: list[EventType] | None, limit: int) -> dict:
+def match_events(
+    match: Match | None, start_ms: int, end_ms: int, event_types: list[EventType] | None, limit: int
+) -> dict:
     if start_ms >= end_ms:
         return {"error": "起始时间必须早于结束时间。", "code": "invalid_interval"}
     if match is None:

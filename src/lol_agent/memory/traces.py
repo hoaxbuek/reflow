@@ -24,11 +24,22 @@ class SessionTraces:
             self._execute(cursor, "UPDATE reflow_session_traces SET status='incomplete' "
                           "WHERE user_key=? AND thread_key=? AND status='running' AND started_ms<?",
                           (user, thread, now_ms() - 600_000))
-            self._execute(cursor, "INSERT INTO reflow_session_traces "
-                          "(event_key, user_key, thread_key, trace_id, kind, started_ms, status, request_json, result_json) "
-                          "VALUES (?, ?, ?, ?, ?, ?, 'running', ?, ?)",
-                          (uuid4().hex, user, thread, trace_id, kind, now_ms(), json.dumps(request, ensure_ascii=False),
-                           json.dumps(result, ensure_ascii=False) if result else None))
+            self._execute(
+                cursor,
+                "INSERT INTO reflow_session_traces "
+                "(event_key, user_key, thread_key, trace_id, kind, started_ms, status, request_json, result_json) "
+                "VALUES (?, ?, ?, ?, ?, ?, 'running', ?, ?)",
+                (
+                    uuid4().hex,
+                    user,
+                    thread,
+                    trace_id,
+                    kind,
+                    now_ms(),
+                    json.dumps(request, ensure_ascii=False),
+                    json.dumps(result, ensure_ascii=False) if result else None,
+                ),
+            )
             return cursor.lastrowid
 
     def finish(self, entry_id: int, status: str, result: dict):
@@ -40,17 +51,24 @@ class SessionTraces:
         stamp = now_ms()
         kind = "replay_clip" if result.get("clip") else "replay_file"
         with self.transaction() as cursor:
-            self._execute(cursor, "INSERT INTO reflow_session_traces "
-                          "(event_key, user_key, thread_key, trace_id, kind, started_ms, finished_ms, status, request_json, result_json) "
-                          "VALUES (?, ?, ?, ?, ?, ?, ?, 'completed', '{}', ?)",
-                          (uuid4().hex, user, thread, trace_id, kind, stamp, stamp, json.dumps(result, ensure_ascii=False)))
+            self._execute(
+                cursor,
+                "INSERT INTO reflow_session_traces "
+                "(event_key, user_key, thread_key, trace_id, kind, started_ms, finished_ms, status, "
+                "request_json, result_json) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, 'completed', '{}', ?)",
+                (uuid4().hex, user, thread, trace_id, kind, stamp, stamp, json.dumps(result, ensure_ascii=False)),
+            )
 
     def latest_replay_refs(self, user: str, thread: str, days: int, *, match_id: str, server: str) -> list[str]:
         with self.transaction() as cursor:
-            self._execute(cursor, "SELECT trace_id, result_json FROM reflow_session_traces WHERE id IN ("
-                          "SELECT MAX(id) FROM reflow_session_traces WHERE user_key=? AND thread_key=? AND started_ms>=? "
-                          "AND kind IN ('replay_file', 'replay_clip') GROUP BY kind) ORDER BY id ASC",
-                          (user, thread, cutoff_ms(days)))
+            self._execute(
+                cursor,
+                "SELECT trace_id, result_json FROM reflow_session_traces WHERE id IN ("
+                "SELECT MAX(id) FROM reflow_session_traces WHERE user_key=? AND thread_key=? AND started_ms>=? "
+                "AND kind IN ('replay_file', 'replay_clip') GROUP BY kind) ORDER BY id ASC",
+                (user, thread, cutoff_ms(days)),
+            )
             rows = cursor.fetchall()
         refs = []
         for trace_id, raw in rows:
@@ -84,9 +102,12 @@ class SessionTraces:
             clauses.append("trace_id=?")
             parameters.append(trace_id)
         with self.transaction() as cursor:
-            self._execute(cursor, f"SELECT id, trace_id, kind, started_ms, finished_ms, status, request_json, result_json "
-                          f"FROM reflow_session_traces WHERE {' AND '.join(clauses)} ORDER BY id DESC LIMIT ?",
-                          (*parameters, limit + 1))
+            self._execute(
+                cursor,
+                f"SELECT id, trace_id, kind, started_ms, finished_ms, status, request_json, result_json "
+                f"FROM reflow_session_traces WHERE {' AND '.join(clauses)} ORDER BY id DESC LIMIT ?",
+                (*parameters, limit + 1),
+            )
             rows = cursor.fetchall()
         entries = [{"id": row[0], "trace_id": row[1], "kind": row[2], "started_ms": row[3],
                     "finished_ms": row[4], "status": row[5], "request": json.loads(row[6]),

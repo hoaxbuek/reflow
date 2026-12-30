@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "source": "LCU 客户端静态 summoner-spells.json 与 perks.json（基础冷却/急速，非实时剩余 CD）",
+  "spells": {
+    "1": {
+      "name": "净化",
+      "cooldown": 240
+    },
+    "3": {
+      "name": "虚弱",
+      "cooldown": 240
+    },
+    "4": {
+      "name": "闪现",
+      "cooldown": 300
+    },
+    "6": {
+      "name": "幽灵疾步",
+      "cooldown": 240
+    },
+    "7": {
+      "name": "治疗术",
+      "cooldown": 240
+    },
+    "11": {
+      "name": "惩戒",
+      "cooldown": 15
+    },
+    "12": {
+      "name": "传送",
+      "cooldown": 300
+    },
+    "13": {
+      "name": "清晰术",
+      "cooldown": 240
+    },
+    "14": {
+      "name": "引燃",
+      "cooldown": 180
+    },
+    "21": {
+      "name": "屏障",
+      "cooldown": 180
+    },
+    "30": {
+      "name": "护驾！",
+      "cooldown": 10
+    },
+    "31": {
+      "name": "魄罗投掷",
+      "cooldown": 20
+    },
+    "32": {
+      "name": "标记",
+      "cooldown": 80
+    },
+    "39": {
+      "name": "标记",
+      "cooldown": 80
+    },
+    "54": {
+      "name": "占位",
+      "cooldown": 0
+    },
+    "55": {
+      "name": "占位和攻击惩戒",
+      "cooldown": 0
+    },
+    "71": {
+      "name": "净化",
+      "cooldown": 210
+    },
+    "73": {
+      "name": "虚弱",
+      "cooldown": 210
+    },
+    "74": {
+      "name": "闪现",
+      "cooldown": 300
+    },
+    "75": {
+      "name": "洞察",
+      "cooldown": 60
+    },
+    "76": {
+      "name": "幽灵疾步",
+      "cooldown": 240
+    },
+    "77": {
+      "name": "治疗术",
+      "cooldown": 300
+    },
+    "705": {
+      "name": "强化要塞",
+      "cooldown": 180
+    },
+    "709": {
+      "name": "战争图腾",
+      "cooldown": 270
+    },
+    "711": {
+      "name": "惩戒",
+      "cooldown": 70
+    },
+    "712": {
+      "name": "传送",
+      "cooldown": 300
+    },
+    "713": {
+      "name": "清晰术",
+      "cooldown": 135
+    },
+    "714": {
+      "name": "引燃",
+      "cooldown": 210
+    },
+    "716": {
+      "name": "战意激增",
+      "cooldown": 180
+    },
+    "720": {
+      "name": "晋升",
+      "cooldown": 270
+    },
+    "721": {
+      "name": "屏障",
+      "cooldown": 210
+    },
+    "777": {
+      "name": "重生",
+      "cooldown": 510
+    },
+    "2201": {
+      "name": "闪人",
+      "cooldown": 45
+    },
+    "2202": {
+      "name": "闪现",
+      "cooldown": 0
+    },
+    "2203": {
+      "name": "闪现",
+      "cooldown": 2
+    },
+    "4294967295": {
+      "name": "原初惩戒",
+      "cooldown": 15
+    }
+  },
+  "runes": {
+    "8347": {
+      "name": "星界洞悉",
+      "summoner_haste": 18
+    }
+  }
+}

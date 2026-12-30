@@ -63,9 +63,10 @@ class ContextConfig:
     @classmethod
     def from_env(cls, env: Mapping[str, str]):
         defaults = cls()
-        budgets = {name: int(env.get(f"LOL_CONTEXT_{name.upper()}", getattr(defaults, name))) for name in (
-            "system_tokens", "question_tokens", "match_tokens", "rag_tokens", "history_tokens",
-        )}
+        budgets = {
+            name: _int_env(env, f"LOL_CONTEXT_{name.upper()}", getattr(defaults, name))
+            for name in ("system_tokens", "question_tokens", "match_tokens", "rag_tokens", "history_tokens")
+        }
         return cls(**budgets, encoding=env.get("LOL_CONTEXT_ENCODING", "").strip())
 
 

@@ -7,12 +7,32 @@ Minute = Annotated[int, Field(strict=True, ge=1, le=120)]
 TimelineMs = Annotated[int, Field(strict=True, ge=0, le=7_200_000)]
 EventType = Literal["CHAMPION_KILL", "BUILDING_KILL", "ELITE_MONSTER_KILL"]
 IntervalAction = Literal["gold_change_between", "list_match_events"]
-ReviewAction = Literal["lane_gold", "search_notes", "gold_swings", "unspent_gold"]
+ReviewAction = Literal["lane_gold", "search_notes", "gold_swings", "unspent_gold", "situation_at_minute"]
 UtilityAction = Literal["calculate", "search_web"]
-Action = ReviewAction | IntervalAction | UtilityAction | Literal["replay_timeline", "get_training_progress"]
+_CLOCK_TIME = re.compile(r"(?<!\d)(\d{1,3}):([0-5]\d)(?!\d)")
+_MINUTE_MARK = re.compile(r"(?<!\d)(\d{1,3})\s*分钟")
+_SITUATION_KEYWORDS = (
+    "等级", "补刀", "劣势", "逆风", "错位", "顺风",
+    "打野", "召唤师技能", "技能冷却", "传送", "tp", "引燃", "惩戒", "闪现",
+    "该不该", "要不要", "能不能", "值不值", "怎么打", "怎么办", "支援", "游走", "转线", "换线",
+    "控线", "慢推", "推线", "回推", "抢线", "单带", "分带", "带线",
+    "接团", "打团", "开团", "开龙", "动龙", "先锋", "巢虫", "潮虫", "小龙", "大龙", "男爵", "龙魂",
+    "中立资源", "资源团", "越塔", "强势边", "弱势边", "强弱势", "gank", "局势", "去哪",
+)
+_SITUATION_NON_ECON_WORDS = (
+    "打野", "召唤师技能", "传送", "tp", "闪现", "支援", "控线", "推线", "先锋", "小龙", "大龙",
+    "资源", "该不该", "要不要", "怎么打", "怎么办", "单带", "越塔",
+)
+_SITUATION_ADVICE_WORDS = (
+    "该不该", "要不要", "能不能", "值不值", "怎么打", "怎么办", "如何", "建议", "做什么",
+    "怎么做", "选哪个", "开龙", "动龙", "打龙", "去支援",
+)
+_PURE_ECON_PHRASES = ("经济差", "差多少经济", "双方经济", "金币是多少", "经济是多少", "领先多少", "落后多少")
+Action = ReviewAction | IntervalAction | UtilityAction | Literal["replay_timeline"]
 UTILITY_ACTIONS = {"calculate", "search_web"}
 INTERVAL_ACTIONS = {"gold_change_between", "list_match_events"}
 Position = Literal["TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"]
+POSITION_VALUES = ("TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY")
 _TIME_RANGE = re.compile(
     r"(?<![\d:：-])(?P<start>\d{1,3}(?:[:：][0-5]\d)?)\s*(?:分钟)?\s*"
     r"(?:到|至|[-–—~～])\s*(?P<end>\d{1,3}(?:[:：][0-5]\d)?)"
@@ -22,6 +42,15 @@ _TIME_RANGE = re.compile(
 
 class Input(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class ParticipantFrameState(Input):
+    position: dict[str, int] | None = None
+    level: int | None = None
+    total_gold: int | None = None
+    current_gold: int | None = None
+    lane_cs: int | None = None
+    jungle_cs: int | None = None
 
 
 class Frame(Input):
@@ -35,6 +64,8 @@ class Frame(Input):
     lane_cs: int | None = None
     jungle_cs: int | None = None
     position: dict[str, int] | None = None
+    # 同一帧全部参赛者状态，供按官方位置定位双方打野和计算十人坐标关系；旧快照可为空。
+    participants_state: dict[str, ParticipantFrameState] = Field(default_factory=dict)
     # 对位者同一分钟的字段，用于等级差、补刀差和散金对比；客户端未提供时留空。
     opponent_current_gold: int | None = None
     opponent_level: int | None = None
@@ -69,6 +100,10 @@ class GameEvent(Input):
     position: dict[str, int] | None = None
     target: str | None = None
     lane_type: str | None = None
+    monster_type: str | None = None
+    monster_subtype: str | None = None
+    building_type: str | None = None
+    tower_type: str | None = None
 
 
 class PlayerPerformance(Input):
@@ -91,6 +126,10 @@ class MatchParticipant(Input):
     is_player: bool = False
     position: Position | None = None
     performance: PlayerPerformance | None = None
+    spell1_id: int | None = None
+    spell2_id: int | None = None
+    perk_ids: list[int] = Field(default_factory=list, max_length=10)
+    augment_ids: list[int] = Field(default_factory=list, max_length=6)
 
 
 class Match(Input):
@@ -104,6 +143,10 @@ class Match(Input):
     opponent_champion_id: int | None = Field(default=None, strict=True, gt=0)
     player_position: Position | None = None
     opponent_position: Position | None = None
+    queue_id: int | None = Field(default=None, ge=0)
+    game_mode: str | None = None
+    map_id: int | None = Field(default=None, gt=0)
+    game_type: str | None = None
     player_performance: PlayerPerformance | None = None
     opponent_performance: PlayerPerformance | None = None
     gold_points: list[GoldPoint] = Field(default_factory=list)
@@ -137,7 +180,6 @@ class Review(Input):
     minute: Minute | None = None
     plan: list[Action] | None = Field(default=None, min_length=1, max_length=2)
     review_plan: bool = False
-    training_goal: str | None = Field(default=None, min_length=1, max_length=240)
 
     @property
     def tool_command(self) -> tuple[UtilityAction, str] | None:
@@ -183,13 +225,8 @@ class Review(Input):
         return kinds
 
     @property
-    def requested_data_tool(self) -> IntervalAction | Literal["get_training_progress", "unspent_gold"] | None:
+    def requested_data_tool(self) -> IntervalAction | Literal["unspent_gold"] | None:
         question = self.question
-        if any(word in question for word in ("训练进度", "补刀目标进度", "补刀训练达标")) or (
-            any(word in question for word in ("训练目标", "补刀目标"))
-            and any(word in question for word in ("进度", "达标", "完成"))
-        ):
-            return "get_training_progress"
         if any(word in question for word in ("散金", "可用金币", "没花掉", "挂在身上", "回城时机", "回城节奏")):
             return "unspent_gold"
         if self.interval_ms is None:
@@ -206,8 +243,70 @@ class Review(Input):
     @property
     def uses_no_match_tools(self) -> bool:
         if self.plan:
-            return all(step in UTILITY_ACTIONS or step == "get_training_progress" for step in self.plan)
-        return self.uses_utility_only or self.requested_data_tool == "get_training_progress"
+            return all(step in UTILITY_ACTIONS for step in self.plan)
+        return self.uses_utility_only
+
+    @property
+    def has_time_anchor(self) -> bool:
+        # 只认问题原文里的明确时间（数字+分钟 或 MM:SS）；不用 model_fields_set，因为图内 model_dump
+        # 会把 validator 默认填的 minute=15 变成“已显式传入”，导致“几分钟刷新”这类问题误判。
+        return bool(_MINUTE_MARK.search(self.question) or _CLOCK_TIME.search(self.question))
+
+    @property
+    def asks_hypothetical_matchup(self) -> bool:
+        """明确换对手/假设对位（含“剑魔而不是奥拉夫”）走②假设对位逻辑，不混本局固定对位局势账本。"""
+        q = self.question
+        if ("而不是" in q or "而非" in q) and ("对位" in q or "对线" in q):
+            return True
+        return any(w in q for w in (
+            "换个对手", "换一个对位", "假如对", "假设对", "如果对位", "如果我对", "如果我遇到",
+        ))
+
+    @property
+    def requests_situation(self) -> bool:
+        """第 M 分钟宏观局势问题走局势账本，纯经济差/区间事件/经济反超/假设对位等仍走原有专用工具。"""
+        if self.asks_hypothetical_matchup:
+            return False
+        if not (self.match or self.replay_refs) or self.uses_no_match_tools or self.tool_command:
+            return False
+        if not self.has_time_anchor or self.asks_swings or self.requested_data_tool is not None:
+            return False
+        q = self.question.lower()
+        if any(p in self.question for p in _PURE_ECON_PHRASES) and not any(
+            w in q for w in _SITUATION_NON_ECON_WORDS
+        ):
+            return False
+        return any(w in q for w in _SITUATION_KEYWORDS)
+
+    @property
+    def situation_fact_only(self) -> bool:
+        """纯问事实（打野在哪/几条龙）只跑账本工具；问决策倾向时补一路方法检索。"""
+        return not any(w in self.question.lower() for w in _SITUATION_ADVICE_WORDS)
+
+    @property
+    def requests_replay_context(self) -> bool:
+        """问题是否真在问回放画面/时间片段；防止网页自动挂载回放引用后把普通提问截胡成同一模板。"""
+        q = self.question
+        if self.asks_swings:
+            return True
+        if any(w in q for w in ("画面", "镜头", "录像", "回放", "截图", "视频", "片段")):
+            return True
+        if "这波" in q or _CLOCK_TIME.search(q):
+            return True
+        if self.interval_ms is not None and any(w in q for w in ("发生", "事件", "击杀", "死", "团", "打")):
+            return True
+        if _MINUTE_MARK.search(q) and any(w in q for w in ("经济", "金币")) and not any(
+            w in q for w in ("怎么", "为什么", "原因", "该不该", "胜率")
+        ):
+            return True
+        return False
+
+    @property
+    def situation_target_ms(self) -> int:
+        m = _CLOCK_TIME.search(self.question)
+        if m:
+            return min(7_200_000, (int(m.group(1)) * 60 + int(m.group(2))) * 1000)
+        return (self.minute or 15) * 60_000
 
     @property
     def follows_previous(self):
@@ -220,7 +319,10 @@ class Review(Input):
 
     @property
     def asks_swings(self):
-        return any(word in self.question for word in ("反超", "关键帧", "关键的帧", "转折", "经济突变", "经济波动", "逆转", "翻盘"))
+        return any(
+            word in self.question
+            for word in ("反超", "关键帧", "关键的帧", "转折", "经济突变", "经济波动", "逆转", "翻盘")
+        )
 
     @model_validator(mode="after")
     def resolve_minute(self):
@@ -249,3 +351,6 @@ class ReviewPlan(Input):
 
 class NextStep(Input):
     action: Literal["lane_gold", "search_notes", "gold_swings", "finish"]
+    # 知识库树重路由：action=search_notes 时可指定子库与新查询，允许对已完成的知识检索换分支再查。
+    collection: Literal["baselines", "signatures", "roles", "methods", "review", "mechanics", "macro"] | None = None
+    query: Annotated[str, Field(min_length=2, max_length=200)] | None = None

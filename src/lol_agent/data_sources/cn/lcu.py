@@ -6,12 +6,33 @@ import subprocess
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
+from threading import Lock
+from time import monotonic
 from urllib.parse import quote
 
 import httpx
 from pydantic import ValidationError
 
-from lol_agent.domain.review import Frame, GameEvent, GoldPoint, Match, MatchParticipant, PlayerPerformance
+from lol_agent.domain.review import (Frame, GameEvent, GoldPoint, Match, MatchParticipant,
+                                     ParticipantFrameState, PlayerPerformance)
+
+
+def _int_or_none(value):
+    return value if type(value) is int else None
+
+
+def _position_or_none(value):
+    if isinstance(value, dict) and type(value.get("x")) is int and type(value.get("y")) is int:
+        return {"x": value["x"], "y": value["y"]}
+    return None
+
+
+def extract_perk_ids(p: dict) -> list[int]:
+    explicit = p.get("perk_ids")
+    if isinstance(explicit, list) and explicit:
+        return [v for v in explicit if type(v) is int][:10]
+    stats = p.get("stats") if isinstance(p.get("stats"), dict) else {}
+    return [pid for i in range(6) if type(pid := stats.get(f"perk{i}")) is int]
 
 
 class ClientError(ValueError):
@@ -30,6 +51,12 @@ class Credentials:
         return cls(int(port), password)
 
 
+_AUTO_CREDENTIALS_SUCCESS_TTL = 5.0
+_AUTO_CREDENTIALS_FAILURE_COOLDOWN = 5.0
+_auto_credentials_lock = Lock()
+_auto_credentials_cache: tuple[float, Credentials | None, str] | None = None
+
+
 def credentials(lockfile: Path | None):
     if lockfile is not None:
         try:
@@ -43,6 +70,29 @@ def credentials(lockfile: Path | None):
 
     if os.name != "nt":
         raise ClientError("请在运行客户端的电脑上指定 --lockfile。")
+    return auto_credentials()
+
+
+def auto_credentials() -> Credentials:
+    # 单飞锁让并发未命中共享同一次 PowerShell 探测；失败冷却与短暂成功缓存避免风暴重复拉起子进程。
+    global _auto_credentials_cache
+    with _auto_credentials_lock:
+        now = monotonic()
+        cached = _auto_credentials_cache
+        if cached is not None and now < cached[0]:
+            if cached[1] is not None:
+                return cached[1]
+            raise ClientError(cached[2])
+        try:
+            found = _probe_windows_credentials()
+        except ClientError as exc:
+            _auto_credentials_cache = (now + _AUTO_CREDENTIALS_FAILURE_COOLDOWN, None, str(exc))
+            raise
+        _auto_credentials_cache = (now + _AUTO_CREDENTIALS_SUCCESS_TTL, found, "")
+        return found
+
+
+def _probe_windows_credentials() -> Credentials:
     from lol_agent.data_sources.cn.windows import league_command_line
 
     command = "Get-Process -Name LeagueClientUx -ErrorAction SilentlyContinue | Select-Object -ExpandProperty Id"
@@ -64,7 +114,9 @@ def credentials(lockfile: Path | None):
         if port and token:
             found.add(Credentials.parse(port[1], token[1]))
     if len(found) != 1:
-        raise ClientError("未能读取唯一客户端的连接信息。请确认当前用户已进入大厅，或使用 --lockfile 指定有效的客户端连接文件。")
+        raise ClientError(
+            "未能读取唯一客户端的连接信息。请确认当前用户已进入大厅，或使用 --lockfile 指定有效的客户端连接文件。"
+        )
     return found.pop()
 
 
@@ -199,12 +251,18 @@ class LeagueClient:
 def review_match(game, player, frames, opponent_id, allow_solo):
     opponent = find_opponent(game, player, opponent_id, allow_solo=allow_solo)
     try:
-        minutes = snapshots({"frames": frames}, player["participantId"], opponent["participantId"] if opponent else None)
+        minutes = snapshots(
+            {"frames": frames}, player["participantId"], opponent["participantId"] if opponent else None
+        )
         points, events = gold_series(game, player, opponent, frames)
         roster = [
             MatchParticipant(participant_id=p["participantId"], champion_id=p.get("championId") or None,
                              team_id=p.get("teamId"), is_player=p["participantId"] == player["participantId"],
-                             position=position(p), performance=_safe_performance(p))
+                             position=position(p), performance=_safe_performance(p),
+                             spell1_id=_int_or_none(p.get("spell1Id")),
+                             spell2_id=_int_or_none(p.get("spell2Id")),
+                             perk_ids=extract_perk_ids(p),
+                             augment_ids=extract_augment_ids(p))
             for p in participants(game) if p.get("participantId")
         ]
         return Match(match_id=str(game["gameId"]), server=game.get("platformId") or "国服客户端",
@@ -214,6 +272,10 @@ def review_match(game, player, frames, opponent_id, allow_solo):
                      player_champion_id=player.get("championId"),
                      opponent_champion_id=opponent.get("championId") if opponent else None,
                      player_position=position(player), opponent_position=position(opponent) if opponent else None,
+                     queue_id=game.get("queueId") if game.get("queueId") is not None else game.get("queue_id"),
+                     game_mode=game.get("gameMode") if game.get("gameMode") is not None else game.get("game_mode"),
+                     map_id=game.get("mapId") if game.get("mapId") is not None else game.get("map_id"),
+                     game_type=game.get("gameType") if game.get("gameType") is not None else game.get("game_type"),
                      player_performance=performance(player),
                      opponent_performance=performance(opponent) if opponent else None,
                      gold_points=points, key_events=events, participants=roster)
@@ -223,6 +285,22 @@ def review_match(game, player, frames, opponent_id, allow_solo):
 
 def participants(game):
     return [p for p in game.get("participants") or [] if isinstance(p, dict)]
+
+
+def extract_augment_ids(p: dict) -> list[int]:
+    """从 LCU 赛后 stats.playerAugment1~6 提取本局已选强化 ID（0 为未选，顺序即选取顺序）。"""
+    existing = p.get("augment_ids")
+    if isinstance(existing, list):
+        vals = [v for v in existing if type(v) is int and v > 0]
+        if vals:
+            return vals[:6]
+    stats = p.get("stats") if isinstance(p.get("stats"), dict) else {}
+    out = []
+    for i in range(1, 7):
+        value = stats.get(f"playerAugment{i}", p.get(f"playerAugment{i}"))
+        if type(value) is int and value > 0:
+            out.append(value)
+    return out[:6]
 
 
 def gold_series(game, player, opponent, frames):
@@ -235,7 +313,9 @@ def gold_series(game, player, opponent, frames):
         entries = f.get("participantFrames") or {}
         if isinstance(entries, list):
             entries = {str(p["participantId"]): p for p in entries if isinstance(p, dict) and "participantId" in p}
-        gold = {k: p["totalGold"] for k, p in entries.items() if isinstance(p, dict) and type(p.get("totalGold")) is int}
+        gold = {
+            k: p["totalGold"] for k, p in entries.items() if isinstance(p, dict) and type(p.get("totalGold")) is int
+        }
         team_delta = personal_delta = None
         if complete_roster and all(ids <= gold.keys() for ids in sides.values()):
             enemy_team = 200 if own_team == 100 else 100
@@ -246,12 +326,29 @@ def gold_series(game, player, opponent, frames):
         if type(f.get("timestamp")) is int:
             points.append(GoldPoint(timestamp_ms=f["timestamp"], team_delta=team_delta, personal_delta=personal_delta))
         for e in f.get("events") or []:
-            if isinstance(e, dict) and e.get("type") in {"CHAMPION_KILL", "BUILDING_KILL", "ELITE_MONSTER_KILL"} and type(e.get("timestamp")) is int:
+            if (
+                isinstance(e, dict)
+                and e.get("type") in {"CHAMPION_KILL", "BUILDING_KILL", "ELITE_MONSTER_KILL"}
+                and type(e.get("timestamp")) is int
+            ):
                 target = e.get("towerType") or e.get("buildingType") or e.get("monsterSubType") or e.get("monsterType")
-                events.append(GameEvent(timestamp_ms=e["timestamp"], kind=e["type"], killer_id=e.get("killerId") or None,
-                                        victim_id=e.get("victimId") or None, assisting_ids=e.get("assistingParticipantIds") or [],
-                                        team_id=e.get("teamId") or None, position=e.get("position"), target=target,
-                                        lane_type=e.get("laneType") or None))
+                events.append(
+                    GameEvent(
+                        timestamp_ms=e["timestamp"],
+                        kind=e["type"],
+                        killer_id=e.get("killerId") or None,
+                        victim_id=e.get("victimId") or None,
+                        assisting_ids=e.get("assistingParticipantIds") or [],
+                        team_id=e.get("teamId") or None,
+                        position=e.get("position"),
+                        target=target,
+                        lane_type=e.get("laneType") or None,
+                        monster_type=e.get("monsterType") or None,
+                        monster_subtype=e.get("monsterSubType") or None,
+                        building_type=e.get("buildingType") or None,
+                        tower_type=e.get("towerType") or None,
+                    )
+                )
     return points, events
 
 
@@ -267,7 +364,9 @@ def summary(game, puuid):
     player = find_player(game, puuid) or (players[0] if len(players) == 1 else {})
     stats = player.get("stats") or player
     return {"game_id": game["gameId"], "started_at": game.get("gameCreationDate") or game.get("gameCreation"),
-            "queue_id": game.get("queueId"), "champion_id": player.get("championId"), "win": stats.get("win"),
+            "queue_id": game.get("queueId"), "game_mode": game.get("gameMode"),
+            "map_id": game.get("mapId"), "game_type": game.get("gameType"),
+            "champion_id": player.get("championId"), "win": stats.get("win"),
             "kills": stats.get("kills"), "deaths": stats.get("deaths"), "assists": stats.get("assists")}
 
 
@@ -298,15 +397,10 @@ def _safe_performance(player):
 
 
 def position(player):
+    # timeline.lane 是旧版活动区域估算（会把上单科加斯标成 JUNGLE），不能冒充正式分路。
     for key in ("teamPosition", "individualPosition"):
         if player.get(key) in {"TOP", "JUNGLE", "MIDDLE", "BOTTOM", "UTILITY"}:
             return player[key]
-    lane = player.get("timeline") or {}
-    if lane.get("lane") in {"TOP", "JUNGLE", "MIDDLE"}:
-        return lane["lane"]
-    if lane.get("lane") == "BOTTOM":
-        return {"DUO_CARRY": "BOTTOM", "CARRY": "BOTTOM",
-                "DUO_SUPPORT": "UTILITY", "SUPPORT": "UTILITY"}.get(lane.get("role"))
     return None
 
 
@@ -349,12 +443,25 @@ def snapshots(timeline, player_id, opponent_id):
         other = other_stats.get("totalGold")
         if type(own) is int and (opponent_id is None or type(other) is int):
             if not frames or frames[-1].minute != minute:
+                all_states = {}
+                for pid_key, entry in entries.items():
+                    if not isinstance(entry, dict):
+                        continue
+                    all_states[str(pid_key)] = ParticipantFrameState(
+                        position=_position_or_none(entry.get("position")),
+                        level=_int_or_none(entry.get("level")),
+                        total_gold=_int_or_none(entry.get("totalGold")),
+                        current_gold=_int_or_none(entry.get("currentGold")),
+                        lane_cs=_int_or_none(entry.get("minionsKilled")),
+                        jungle_cs=_int_or_none(entry.get("jungleMinionsKilled")),
+                    )
                 frames.append(Frame(
                     minute=minute, player_gold=own, opponent_gold=other if opponent_id is not None else None,
                     timestamp_ms=time, current_gold=own_stats.get("currentGold"),
                     level=own_stats.get("level"), xp=own_stats.get("xp"),
                     lane_cs=own_stats.get("minionsKilled"), jungle_cs=own_stats.get("jungleMinionsKilled"),
                     position=own_stats.get("position"),
+                    participants_state=all_states,
                     opponent_current_gold=other_stats.get("currentGold"),
                     opponent_level=other_stats.get("level"),
                     opponent_xp=other_stats.get("xp"),

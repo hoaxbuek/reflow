@@ -24,7 +24,7 @@ _VERSION_FILLER = re.compile(rf"{_PATCH_NUMBER.pattern}|{_PATCH_FACT.pattern}|{_
 _MATCHUP = re.compile(
     r"(?:^|[\s，。！？])(?:上单|打野|中单|下路|辅助)?\s*"
     r"(?P<player>[\u4e00-\u9fffA-Za-z0-9·]{2,9}?)\s*"
-    r"(?:对阵|对线|vs\.?|打(?!野|团|架|出|断|崩|龙|得|好|赢|输|不|起来|该|之前|之后|我|你))\s*"
+    r"(?:对阵|对线|vs\.?|打(?!野|团|架|出|断|崩|龙|得|好|赢|输|不|起来|该|之前|之后|我|你|法|乱|资|装|伤|控|钱|架|波|残|成))\s*"
     r"(?P<opponent>[\u4e00-\u9fffA-Za-z0-9·]{2,9}?)"
     r"(?=\s*(?:[一二三四五六1-6]级|前期|后期|对线|该|怎么|如何|要|能|的|[，。！？?！]|$))",
     re.IGNORECASE,
@@ -33,7 +33,9 @@ _OBJECTIVE = re.compile(r"元素龙|小龙|大龙|纳什男爵|男爵|峡谷先�
 _RESPAWN = re.compile(r"刷新|出生|重生")
 _WHEN = re.compile(r"几分钟|几点|什么时候|多久|时间|时刻")
 _CLOCK = r"(?:\d{1,3}[:：][0-5]\d|[\d一二三四五六七八九十两]+\s*分(?:钟)?)"
-_RESPAWN_TIME = re.compile(rf"(?:{_RESPAWN.pattern})[^。！？；\n]{{0,24}}{_CLOCK}|{_CLOCK}[^。！？；\n]{{0,24}}(?:{_RESPAWN.pattern})")
+_RESPAWN_TIME = re.compile(
+    rf"(?:{_RESPAWN.pattern})[^。！？；\n]{{0,24}}{_CLOCK}|{_CLOCK}[^。！？；\n]{{0,24}}(?:{_RESPAWN.pattern})"
+)
 _LEVEL = re.compile(r"([一二三四五六1-6])\s*级")
 _LEVEL_NUMBERS = "一二三四五六"
 
@@ -57,6 +59,22 @@ class ReferenceQuestion:
         return True
 
 
+_NON_HERO_ENTITY_WORDS = (
+    "大家", "我们", "你们", "自己", "队友", "对手", "玩家", "配合", "阵容", "兵线", "伤害",
+    "资源", "装备", "技能", "普通", "匹配", "大乱斗", "海克斯", "怎么", "什么", "这个", "那个", "各",
+)
+
+
+def _clean_matchup_entity(raw: str) -> str | None:
+    text = re.split(
+        r"(?:几级|多少级|[一二三四五六七八九十\d]{1,2}级|前期|后期|好打|难打|厉害|怎么|如何|该|能|要|的)",
+        raw, maxsplit=1,
+    )[0].strip(" ，。！？:：")
+    if len(text) < 2 or len(text) > 9 or any(word in text for word in _NON_HERO_ENTITY_WORDS):
+        return None
+    return text
+
+
 def reference_question(question: str) -> ReferenceQuestion | None:
     versioned = bool(_PATCH_FACT.search(question) and _CHANGE.search(question))
     patch_match = _PATCH_NUMBER.search(question)
@@ -66,11 +84,13 @@ def reference_question(question: str) -> ReferenceQuestion | None:
         return ReferenceQuestion(versioned=True, entities=(objective[0],), respawn=True, patch=patch)
     matchup = _MATCHUP.search(question)
     if matchup and not any(name in _ROLES for name in matchup.groups()):
-        level = _LEVEL.search(question)
-        number = level[1] if level else None
-        if number and number in _LEVEL_NUMBERS:
-            number = str(_LEVEL_NUMBERS.index(number) + 1)
-        return ReferenceQuestion(versioned=versioned, entities=matchup.groups(), level=number, patch=patch)
+        player, opponent = (_clean_matchup_entity(g) for g in matchup.groups())
+        if player and opponent:
+            level = _LEVEL.search(question)
+            number = level[1] if level else None
+            if number and number in _LEVEL_NUMBERS:
+                number = str(_LEVEL_NUMBERS.index(number) + 1)
+            return ReferenceQuestion(versioned=versioned, entities=(player, opponent), level=number, patch=patch)
     if versioned:
         return ReferenceQuestion(versioned=True, patch=patch)
     return None

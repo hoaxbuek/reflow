@@ -56,11 +56,18 @@ def replay_clip_for_events(events):
     kind_labels = {"CHAMPION_KILL": "英雄击杀", "ELITE_MONSTER_KILL": "大型野怪击杀",
                    "BUILDING_KILL": "建筑摧毁"}
     if kind == "CHAMPION_KILL":
-        question = "请复盘这段经济反超：击杀前后画面里可见的行动是什么？谁先开？双方队友是否跟上？只陈述画面能确认的部分。"
+        question = (
+            "请复盘这段经济反超：击杀前后画面里可见的行动是什么？谁先开？双方队友是否跟上？只陈述画面能确认的部分。"
+        )
     elif kind == "ELITE_MONSTER_KILL":
-        question = "请复盘这段经济反超：大型野怪击杀前后，双方的位置、接团意愿和资源交换在画面中是否可见？只陈述画面能确认的部分。"
+        question = (
+            "请复盘这段经济反超：大型野怪击杀前后，双方的位置、"
+            "接团意愿和资源交换在画面中是否可见？只陈述画面能确认的部分。"
+        )
     elif kind == "BUILDING_KILL":
-        question = "请复盘这段经济反超：建筑被摧毁前后，双方的位置和防守或推进动作在画面中是否可见？只陈述画面能确认的部分。"
+        question = (
+            "请复盘这段经济反超：建筑被摧毁前后，双方的位置和防守或推进动作在画面中是否可见？只陈述画面能确认的部分。"
+        )
     else:
         question = "请复盘这段经济反超：关键事件前后画面里可见的行动是什么？只陈述画面能确认的部分。"
     return {
@@ -76,7 +83,9 @@ def replay_clip_for_events(events):
 def gold_scope(question: str) -> str:
     if any(word in question for word in ("全队", "团队", "两队", "全场", "双方队伍")):
         return "team"
-    if any(word in question for word in ("个人", "对位", "对线", "我什么时候", "我何时", "我几分", "我的经济", "我反超")):
+    if any(
+        word in question for word in ("个人", "对位", "对线", "我什么时候", "我何时", "我几分", "我的经济", "我反超")
+    ):
         return "personal"
     if any(word in question for word in ("我方", "我们")):
         return "team"

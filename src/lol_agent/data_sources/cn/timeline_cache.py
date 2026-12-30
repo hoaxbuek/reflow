@@ -45,7 +45,7 @@ def owners_for_user(db, user):
 
     Newer caches record owner -> user mappings. Legacy caches only contain the
     hashed owner; when the directory has exactly one namespace it is safe to use,
-    keeping offline trends available after upgrading.
+    keeping offline cached review available after upgrading.
     """
     rows = db.execute(
         "SELECT owner FROM history_owners WHERE user_key=? ORDER BY updated_ms DESC",
@@ -127,6 +127,12 @@ def save_timeline(db, owner, metadata, frames):
         db.executemany("INSERT INTO timeline_frames VALUES(?,?,?,?)",
                        ((*key, f["timestamp"], json.dumps(f, ensure_ascii=False)) for f in frames))
     return True
+
+
+def update_timeline_metadata(db, owner, metadata):
+    with db:
+        db.execute("UPDATE timeline_games SET metadata=? WHERE owner=? AND game_id=?",
+                   (json.dumps(metadata, ensure_ascii=False), owner, str(metadata["game_id"])))
 
 
 def read_timeline(db, owner, game_id):

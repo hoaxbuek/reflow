@@ -12,6 +12,10 @@ class TimelineExport(BaseModel):
     player_id: int
     platformId: str | None = None
     gameVersion: str | None = None
+    queueId: int | None = None
+    gameMode: str | None = None
+    mapId: int | None = None
+    gameType: str | None = None
     participants: list[dict] = Field(min_length=1)
     frames: list[dict] = Field(min_length=1)
 
@@ -30,7 +34,9 @@ def load_match(path: Path, opponent_id: int | None = None) -> Match:
         if len(players) != 1:
             raise ValueError("时间线中无法唯一确认当前玩家")
         return review_match({"gameId": export.game_id, "participants": export.participants,
-                             "platformId": export.platformId, "gameVersion": export.gameVersion},
+                             "platformId": export.platformId, "gameVersion": export.gameVersion,
+                             "queueId": export.queueId, "gameMode": export.gameMode,
+                             "mapId": export.mapId, "gameType": export.gameType},
                             players[0], export.frames, opponent_id, allow_solo=True)
     if opponent_id is not None:
         raise ValueError("选择敌方编号需要导入含参赛者列表的时间线文件")

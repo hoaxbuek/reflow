@@ -42,11 +42,19 @@ def import_sqlite_memory(settings: Settings, directory: Path) -> dict[str, int]:
         raise ValueError("源目录没有 players.sqlite3")
     with closing(build_memory(settings)) as memory:
         with _read_only(players) as db, memory.transaction() as cursor:
-            facts = cursor.executemany(
-                "INSERT INTO reflow_memory_facts(user_key,name,value,updated_at) VALUES(%s,%s,%s,%s) "
-                "ON DUPLICATE KEY UPDATE value=reflow_memory_facts.value",
-                list(db.execute("SELECT user_key,name,value,updated_at FROM facts")),
-            ) or 0
+            facts = (
+                cursor.executemany(
+                    "INSERT INTO reflow_memory_facts(user_key,name,value,updated_at) VALUES(%s,%s,%s,%s) "
+                    "ON DUPLICATE KEY UPDATE value=reflow_memory_facts.value",
+                    list(
+                        db.execute(
+                            "SELECT user_key,name,value,updated_at FROM facts WHERE name NOT IN ('goal', "
+                            "'player_profile')"
+                        )
+                    ),
+                )
+                or 0
+            )
             approvals = cursor.executemany(
                 "INSERT INTO reflow_memory_approvals(operation,user_key,action,approved,recorded_at) "
                 "VALUES(%s,%s,%s,%s,%s) ON DUPLICATE KEY UPDATE approved=reflow_memory_approvals.approved",

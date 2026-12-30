@@ -66,7 +66,3 @@ def _limited_identity(request: Request, authorization: str, group: str, limit: i
 
 def identity(request: Request, authorization: str = Header(default="")) -> str:
     return _limited_identity(request, authorization, "api", 30)
-
-
-def identity_poll(request: Request, authorization: str = Header(default="")) -> str:
-    return _limited_identity(request, authorization, "poll", 120)
