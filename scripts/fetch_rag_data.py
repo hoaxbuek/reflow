@@ -159,6 +159,9 @@ def fetch_assets(
                 raise ValueError(
                     f"SHA-256 校验失败：{name} 期望 {expected_hex}、实得 {actual}；已丢弃临时文件，未改动正式文件"
                 )
+            if os.name != "nt":
+                # mkstemp 默认 0600，容器非 root 用户只读挂载会触发 PermissionError。
+                os.chmod(tmp_path, 0o644)
             os.replace(tmp_path, dest)
         finally:
             if tmp_path.exists():
