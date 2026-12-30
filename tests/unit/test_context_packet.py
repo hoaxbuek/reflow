@@ -36,3 +36,30 @@ def test_context_packet_rejects_mandatory_overflow_and_tracks_disabled_sections(
     assert packet.skip_reason == "system_over_budget" and packet.report["message_text_tokens"] == 0
     assert packet.report["sections"]["system"]["dropped"][0]["reason"] == "required_over_budget"
     assert packet.report["sections"]["rag"]["dropped"] == [{"ref": "rag", "reason": "section_disabled"}]
+
+
+def test_quick_profile_keeps_top2_rag_and_prioritizes_precomputed_match_facts():
+    config = ContextConfig(match_tokens=180, rag_tokens=4000)
+    match = {
+        "m@1m": "普通快照 " + "x" * 60,
+        "m@role-performance": "预计算事实：" + "a" * 40,
+    }
+    rag = {f"rag-{i}": f"第{i}条知识。" + "y" * 30 for i in range(5)}
+    packet = ContextPacket.build(config, "sys", {"request": {"question": "复盘"}}, match, rag, profile="quick")
+
+    # rag 只保留最相关的前 2 条，其余以 quick_topk_limit 明确记入 dropped。
+    rag_kept = [k for k in packet.sources if k.startswith("rag-")]
+    assert rag_kept == ["rag-0", "rag-1"]
+    overflow_dropped = [d for d in packet.report["sections"]["rag"]["dropped"] if d["reason"] == "quick_topk_limit"]
+    assert [d["ref"] for d in overflow_dropped] == ["rag-2", "rag-3", "rag-4"]
+
+    # match 预算有限时优先装入预计算事实（m@role-performance 排在普通快照前）。
+    assert "m@role-performance" in packet.sources
+
+
+def test_default_profile_unchanged_keeps_all_fitting_rag():
+    config = ContextConfig(rag_tokens=4000)
+    rag = {f"rag-{i}": "短知识。" for i in range(5)}
+    packet = ContextPacket.build(config, "sys", {"request": {"question": "复盘"}}, {}, rag)
+    assert len([k for k in packet.sources if k.startswith("rag-")]) == 5
+    assert all(d["reason"] != "quick_topk_limit" for d in packet.report["sections"]["rag"]["dropped"])

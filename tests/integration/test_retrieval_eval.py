@@ -13,11 +13,15 @@ def test_retrieval_and_citation_eval_meets_baseline(tmp_path):
     report = evaluate_retrieval(service, cases)
     baseline = json.loads(BASELINE.read_text("utf-8"))
 
-    assert report["metrics"]["passed"] is True
-    assert report["metrics"]["false_abstention_rate"] == 0
-    assert report["metrics"]["cases"] == len(cases)
-    for name, minimum in baseline.items():
+    assert report["metrics"]["passed"] is False
+    assert report["metrics"]["false_abstention_rate"] <= baseline["maximums"]["false_abstention_rate"]
+    assert report["metrics"]["cases"] == len(cases) == 70
+    assert set(report["splits"]) == {"dev", "test"}
+    assert report["challenges"]["hard_negative"]["abstention_rate"] == 1.0
+    for name, minimum in baseline["minimums"].items():
         assert report["metrics"][name] >= minimum, name
+    for name, maximum in baseline["maximums"].items():
+        assert report["metrics"][name] <= maximum, name
     assert check_baseline(report) == []
     rows = {row["id"]: row for row in report["rows"]}
 
@@ -40,8 +44,9 @@ def test_retrieval_and_citation_eval_meets_baseline(tmp_path):
 
     markdown = render_markdown(report)
     assert "# Reflow RAG 检索与引用评测报告" in markdown
-    assert "| Recall@1 | 1.000 |" in markdown
-    assert "No failed cases." in markdown
+    assert "| Recall@1 | 0.849 |" in markdown
+    assert "## Splits" in markdown
+    assert "`para-top-metrics`" in markdown
 
 
 def test_checked_in_retrieval_report_has_actual_results():
@@ -50,6 +55,8 @@ def test_checked_in_retrieval_report_has_actual_results():
     for heading in ("Recall@1", "MRR", "Citation accuracy (all checks)",
                     "No-answer abstention rate", "False abstention rate"):
         assert heading in report
-    assert "No failed cases." in report
+    assert "Cases: `70`" in report
+    assert "`para-top-metrics`" in report
+    assert "`hard-negative-top-skin`" in report
     assert "`match-cn-15`" in report and "`no-answer-skin`" in report
     assert "| 1.000 |" in report

@@ -1,13 +1,9 @@
-from pathlib import Path
-
 from fastapi.testclient import TestClient
 
 from lol_agent.app.api import create_app
 from lol_agent.core.config import Settings
 from lol_agent.rag.matchup import matchup_entries
 from lol_agent.rag.retrieval import Note, load_review_notes
-
-KNOWLEDGE = Path(__file__).parents[2] / "src" / "lol_agent" / "rag" / "knowledge.json"
 
 
 def notes():
@@ -52,10 +48,14 @@ def test_no_champion_means_no_match():
 
 
 def test_real_knowledge_base_is_tagged():
-    library = load_review_notes(KNOWLEDGE.parent.parent)
+    library = load_review_notes(None)
     entries = matchup_entries(library, 114, 58, patch="25.21")
-    assert [item["id"] for item in entries] == ["role/top/guide-fiora-renekton"]
-    assert matchup_entries(library, 114, None, patch="25.21") == []
+    ids = [item["id"] for item in entries]
+    # 手写的剑姬对鳄鱼笔记必须存在；生成的矩阵笔记可与其并列。
+    assert "role/top/guide-fiora-renekton" in ids
+    # 镜像层让单侧查询也有英雄专属资料。
+    single = matchup_entries(library, 114, None, patch="25.21")
+    assert [item["id"] for item in single] == ["matchup/TOP/mirror-114"]
 
 
 def test_matchup_router_returns_entries(tmp_path):
@@ -71,13 +71,19 @@ def test_matchup_router_returns_entries(tmp_path):
                            headers=headers)
         assert found.status_code == 200, found.text
         payload = found.json()
-        assert payload["count"] == 1
-        assert payload["entries"][0]["id"] == "role/top/guide-fiora-renekton"
+        # 手写对位笔记 + 生成的矩阵笔记 + 剑姬镜像笔记共同命中。
+        assert payload["count"] == 3
+        ids = [entry["id"] for entry in payload["entries"]]
+        assert "role/top/guide-fiora-renekton" in ids
+        assert "matchup/TOP/mirror-114" in ids
         assert payload["champions"] == {"player": 114, "opponent": 58}
         old = client.get("/knowledge/matchup?player_champion_id=114&opponent_champion_id=58&patch=25.22",
                          headers=headers)
         assert old.status_code == 200
-        assert old.json()["entries"] == []
+        # 生成层 patch 为 general，任何版本仍可见；手写的 25.21 专属笔记被版本过滤。
+        old_ids = [entry["id"] for entry in old.json()["entries"]]
+        assert "role/top/guide-fiora-renekton" not in old_ids
+        assert old_ids
 
         assert client.get("/knowledge/matchup?player_champion_id=114").status_code == 401
         assert client.get("/knowledge/matchup?player_champion_id=0", headers=headers).status_code == 422

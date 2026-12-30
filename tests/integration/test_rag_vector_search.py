@@ -7,7 +7,9 @@ from lol_agent.rag.vector_cache import CachedEmbeddings
 
 def test_vector_recall_finds_paraphrase_inside_version_and_role_scope():
     notes = [
-        Note(id="role/bottom/coach", title="走砍训练", text="普攻出手后移动，保持射程。", patch="general", source="教程"),
+        Note(
+            id="role/bottom/coach", title="走砍训练", text="普攻出手后移动，保持射程。", patch="general", source="教程"
+        ),
         Note(id="role/bottom/unrelated", title="补兵训练", text="用尾刀取得金币。", patch="general", source="教程"),
         Note(id="role/top/other", title="其他分路", text="观察河道入口。", patch="general", source="教程"),
         Note(id="role/bottom/outdated", title="旧版本条目", text="过期资料。", patch="25.21", source="教程"),
@@ -17,7 +19,9 @@ def test_vector_recall_finds_paraphrase_inside_version_and_role_scope():
     embeddings.embed_query.return_value = [1.0, 0.0]
     embeddings.embed_documents.return_value = [[1.0, 0.0], [0.0, 1.0]]
     assert search(notes, question, "26.23", None, position="BOTTOM") == []
-    assert [note.id for note in search(notes, question, "26.23", embeddings, position="BOTTOM")] == ["role/bottom/coach"]
+    assert [note.id for note in search(notes, question, "26.23", embeddings, position="BOTTOM")] == [
+        "role/bottom/coach"
+    ]
     embeddings.embed_documents.assert_called_once_with([f"{note.title}\n{note.text}" for note in notes[:2]])
 
 

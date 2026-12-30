@@ -30,8 +30,16 @@ def test_real_timeline_review_through_web_after_restart(tmp_path):
         source = f"CN-REVIEW-001@{minute}m"
         assert f"[{source}]" in result["answer"] and str(delta) in result["answer"]
         evidence = next(item for item in result["evidence"] if item.get("source") == source)
-        assert (evidence["timestamp_ms"], evidence["player_gold"], evidence["opponent_gold"], evidence["gold_delta"]) == (
-            timestamp, own, opponent, delta,
+        assert (
+            evidence["timestamp_ms"],
+            evidence["player_gold"],
+            evidence["opponent_gold"],
+            evidence["gold_delta"],
+        ) == (
+            timestamp,
+            own,
+            opponent,
+            delta,
         )
         assert any(item["id"] == source and item.get("timestamp_ms") == timestamp for item in result["citations"])
         entries = client.get(f"{session}/trace", headers=headers, params={"trace_id": result["trace_id"]})

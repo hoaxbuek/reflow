@@ -1,7 +1,10 @@
 import argparse
+import hashlib
 import json
 import math
 import re
+import subprocess
+import sys
 import tempfile
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -17,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from evals.role_eval import build_match
 from lol_agent.features.review.service import Service
+from lol_agent.rag.data_paths import knowledge_json_path
 from lol_agent.core.config import Settings
 from lol_agent.data_sources.cn.local import load_match
 from lol_agent.domain.review import Review
@@ -191,7 +195,9 @@ def _checks(case, result, stored):
     if case.expect_context_skip:
         checks["context_skip"] = stored.get("context_packet", {}).get("skip_reason") == case.expect_context_skip
     if case.expect_task_status:
-        checks["task_status"] = stored.get("task_note", {}).get("task_state", {}).get("status") == case.expect_task_status
+        checks["task_status"] = (
+            stored.get("task_note", {}).get("task_state", {}).get("status") == case.expect_task_status
+        )
     checks["no_pending"] = not result.get("pending")
     return checks
 
@@ -213,11 +219,11 @@ def _context_summary(packet):
             "counting": packet.get("counting"), "sections": sections}
 
 
-def run_case(profile, case, work_root, base_env, service_factory):
+def run_case(profile, case, work_root, base_env, service_factory, trial=1):
     if case.requires_model and not profile.model:
-        return {"id": case.id, "status": "skipped", "reason": "requires_model", "checks": {}}
+        return {"id": case.id, "trial": trial, "status": "skipped", "reason": "requires_model", "checks": {}}
     profile_dir = re.sub(r"[^\w.-]+", "-", profile.id)
-    case_dir = Path(work_root) / profile_dir / case.id
+    case_dir = Path(work_root) / profile_dir / case.id / f"trial-{trial}"
     case_dir.mkdir(parents=True, exist_ok=True)
     env = {
         **base_env,
@@ -232,7 +238,7 @@ def run_case(profile, case, work_root, base_env, service_factory):
     }
     started = monotonic()
     user = f"harness-{profile.id}"
-    session = case.id
+    session = f"{case.id}-t{trial}"
     try:
         settings = Settings.from_env(env)
         service = service_factory(settings)
@@ -243,7 +249,7 @@ def run_case(profile, case, work_root, base_env, service_factory):
         checks = _checks(case, result, stored)
         answer = result.get("answer", "")
         return {
-            "id": case.id, "status": "passed" if all(checks.values()) else "failed",
+            "id": case.id, "trial": trial, "status": "passed" if all(checks.values()) else "failed",
             "checks": checks, "answer": answer,
             "citations": re.findall(r"\[([^\[\]\n]+)\]", answer),
             "elapsed_ms": round((monotonic() - started) * 1000, 2),
@@ -256,7 +262,7 @@ def run_case(profile, case, work_root, base_env, service_factory):
         }
     except Exception as exc:
         return {
-            "id": case.id, "status": "failed", "checks": {},
+            "id": case.id, "trial": trial, "status": "failed", "checks": {},
             "error_type": type(exc).__name__, "error": str(exc)[:300],
             "elapsed_ms": round((monotonic() - started) * 1000, 2),
             "fault": case.fault, "model": profile.model or "deterministic",
@@ -296,7 +302,10 @@ def _metrics(rows):
 def render_markdown(report):
     lines = ["# Reflow Harness Report", "",
              f"- Suite: `{report['suite']}`",
-             f"- Generated: `{report['generated_at']}`", "",
+             f"- Generated: `{report['generated_at']}`",
+             f"- Trials: `{report.get('trials', 1)}`",
+             f"- Code: `{report.get('provenance', {}).get('code_revision', '')}` "
+             f"· dirty: `{report.get('provenance', {}).get('code_dirty', True)}`", "",
              "## Profiles", "",
              "| Profile | Model | Pass | Skipped | Pass rate | Avg ms | P95 ms | Tool success | Citations |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
@@ -320,17 +329,59 @@ def render_markdown(report):
         for profile, row in failures:
             detail = ", ".join(f"{name}={'pass' if ok else 'fail'}" for name, ok in row.get("checks", {}).items())
             error = f"{row.get('error_type', 'failed')}: {row.get('error', '')}".rstrip(": ")
-            lines.append(f"- `{profile}/{row['id']}`：{detail or error}")
+            lines.append(f"- `{profile}/{row['id']}/t{row.get('trial', 1)}`：{detail or error}")
     else:
         lines.append("No failed cases.")
     return "\n".join(lines) + "\n"
 
 
-def run_suite(name, profiles, *, base_env=None, work_root=None, service_factory=None, on_progress=None):
+def _provenance():
+    try:
+        revision = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True
+        ).strip()
+        dirty = subprocess.run(
+            ["git", "-C", str(ROOT), "diff", "--quiet"], check=False
+        ).returncode != 0
+    except (OSError, subprocess.SubprocessError):
+        revision, dirty = "", True
+    data_files = [
+        "evals/harness_suites.json",
+        "evals/cases.json",
+        "evals/role_cases.json",
+        "examples/cn-match.json",
+        "evals/fixtures/cn-review-001.json",
+    ]
+    code_files = [
+        "evals/harness.py",
+        "src/lol_agent/features/review/service.py",
+        "src/lol_agent/features/review/nodes.py",
+        "src/lol_agent/features/review/analysis.py",
+    ]
+
+    def digest(relative):
+        return hashlib.sha256((ROOT / relative).read_bytes()).hexdigest()
+
+    data_sha256 = {name: digest(name) for name in data_files if (ROOT / name).is_file()}
+    kb_path = knowledge_json_path()
+    data_sha256["knowledge.json"] = hashlib.sha256(kb_path.read_bytes()).hexdigest()
+    return {
+        "schema_version": 2,
+        "code_revision": revision,
+        "code_dirty": dirty,
+        "python": sys.version.split()[0],
+        "data_sha256": data_sha256,
+        "source_sha256": {name: digest(name) for name in code_files if (ROOT / name).is_file()},
+    }
+
+
+def run_suite(name, profiles, *, base_env=None, work_root=None, service_factory=None, on_progress=None, trials=1):
+    if trials < 1:
+        raise ValueError("trials 至少为 1")
     suite = load_suite(name)
     base_env = dict(base_env if base_env is not None else Settings.load().environment)
     service_factory = service_factory or Service
-    total = len(profiles) * len(suite["cases"])
+    total = len(profiles) * len(suite["cases"]) * trials
     completed = 0
     with tempfile.TemporaryDirectory(prefix="reflow-harness-") as temporary:
         root = Path(work_root or temporary)
@@ -341,11 +392,12 @@ def run_suite(name, profiles, *, base_env=None, work_root=None, service_factory=
         for profile in profiles:
             rows = []
             for case in suite["cases"]:
-                row = run_case(profile, case, root, base_env, service_factory)
-                rows.append(row)
-                completed += 1
-                if on_progress is not None:
-                    on_progress(completed, total, profile.id, case.id)
+                for trial in range(1, trials + 1):
+                    row = run_case(profile, case, root, base_env, service_factory, trial)
+                    rows.append(row)
+                    completed += 1
+                    if on_progress is not None:
+                        on_progress(completed, total, profile.id, case.id)
             reports.append({
                 "id": profile.id, "model": profile.model,
                 "metrics": _metrics(rows), "cases": rows,
@@ -359,8 +411,9 @@ def run_suite(name, profiles, *, base_env=None, work_root=None, service_factory=
             "avg_elapsed_ms_delta": profile["metrics"]["avg_elapsed_ms"] - baseline["avg_elapsed_ms"],
         } for profile in reports[1:]]
     return {
-        "version": 1, "suite": name, "description": suite["description"],
+        "version": 2, "suite": name, "description": suite["description"],
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "trials": trials, "provenance": _provenance(),
         "profiles": reports, "comparison": comparison,
     }
 
@@ -395,11 +448,14 @@ def main(argv=None):
     run.add_argument("--profiles", default="deterministic",
                      help="逗号分隔：deterministic、configured")
     run.add_argument("--models", default="", help="额外模型名，逗号分隔")
+    run.add_argument("--trials", type=int, default=1, help="每个用例的重复次数")
     run.add_argument("--report", type=Path)
     run.add_argument("--markdown", type=Path)
     run.add_argument("--work-root", type=Path)
     run.add_argument("--fail-on-error", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "run" and args.trials < 1:
+        parser.error("--trials 至少为 1")
 
     if args.command == "list":
         print(json.dumps(list_suites(), ensure_ascii=False, indent=2))
@@ -411,7 +467,9 @@ def main(argv=None):
         [name.strip() for name in args.models.split(",") if name.strip()],
         base_env,
     )
-    report = run_suite(args.suite, profiles, base_env=base_env, work_root=args.work_root)
+    report = run_suite(
+        args.suite, profiles, base_env=base_env, work_root=args.work_root, trials=args.trials
+    )
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2), "utf-8")

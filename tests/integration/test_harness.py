@@ -46,3 +46,19 @@ def test_profile_comparison_and_markdown(tmp_path):
     assert "No failed cases." in markdown
     serialized = json.dumps(report)
     assert "LLM_API_KEY" not in serialized and "LOL_API_TOKENS" not in serialized
+
+
+def test_harness_repeats_trials_and_records_provenance(tmp_path):
+    report = run_suite(
+        "smoke", [Profile("deterministic")], trials=2,
+        base_env={"LOL_MODEL": "", "LLM_MODEL": ""}, work_root=tmp_path,
+    )
+
+    profile = report["profiles"][0]
+    assert report["version"] == 2 and report["trials"] == 2
+    assert profile["metrics"]["evaluated"] == 10
+    assert profile["metrics"]["pass_rate"] == 1
+    assert {row["trial"] for row in profile["cases"]} == {1, 2}
+    assert report["provenance"]["data_sha256"]["evals/harness_suites.json"]
+    assert report["provenance"]["source_sha256"]["evals/harness.py"]
+    assert "Trials: `2`" in render_markdown(report)

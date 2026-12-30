@@ -36,3 +36,20 @@ test('以实际时间戳为准，允许 65 秒，忽略重复、倒序及缺值'
   const values = [2, null, 0, 4];
   assert.deepEqual(goldSegments(values.map((gold, minute) => ({ minute, gold })), 'gold'), [[0], [2, 3]]);
 });
+
+const { areContinuousFrames, nearestFrameIndex } = require('../src/lol_agent/app/web/timeline.js');
+
+test('连续性判定按 65 秒含端点，重复或倒序时间戳不算连续', () => {
+  assert.equal(areContinuousFrames({ timestamp_ms: 60000 }, { timestamp_ms: 125000 }), true);
+  assert.equal(areContinuousFrames({ timestamp_ms: 60000 }, { timestamp_ms: 125001 }), false);
+  assert.equal(areContinuousFrames({ timestamp_ms: 60000 }, { timestamp_ms: 60000 }), false);
+  assert.equal(areContinuousFrames({ timestamp_ms: 60000 }, { timestamp_ms: 59000 }), false);
+});
+
+test('最近帧索引忽略非有限时间，等距时保留靠前者，空帧返回 -1', () => {
+  const frames = [10, 11, 12].map(minute => ({ minute, timestamp_ms: minute * 60000 }));
+  assert.equal(nearestFrameIndex([], 10000), -1);
+  assert.equal(nearestFrameIndex(frames, NaN), -1);
+  assert.equal(nearestFrameIndex(frames, 10 * 60000 + 1), 0);
+  assert.equal(nearestFrameIndex(frames, 11.5 * 60000), 1);
+});

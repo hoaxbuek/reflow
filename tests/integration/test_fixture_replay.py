@@ -46,11 +46,12 @@ def test_fixture_client_implements_lcu_contract_deterministically():
         client.get("/lol-match-history/v1/products/lol/another-puuid/matches")
 
 
-def test_fixture_replay_runs_sync_review_trends_training_goal_and_reports(tmp_path):
+def test_fixture_replay_runs_sync_cache_and_single_match_review(tmp_path):
     summary = run_replay(FIXTURE_DIR, data_dir=tmp_path, user="fixture-user")
 
     assert summary["synced"] == 3
     assert summary["history_count"] == 3
+    assert summary["cached_match_ids"] == ["900001", "900002", "900003"]
     owner = user_key(f"fixture-user\0{ACCOUNT}")
     with timeline_cache.archive(tmp_path) as db:
         assert {int(row["game_id"]) for row in timeline_cache.read_history(db, owner)} == {
@@ -64,39 +65,10 @@ def test_fixture_replay_runs_sync_review_trends_training_goal_and_reports(tmp_pa
     assert "-450" in review["answer"] and "[900003@15m]" in review["answer"]
     assert [citation["id"] for citation in review["citations"]] == ["900003@15m"]
 
-    trends = summary["trends"]
-    assert trends["count"] == 3 and trends["verified"] == 3 and trends["pending"] == 0
-    assert [match["game_id"] for match in trends["matches"]] == ["900001", "900002", "900003"]
-    assert trends["series"] == {
-        "gold_delta": [-150, -120, -250],
-        "cs_delta": [-15, -8, -22],
-        "deaths": [2, 5, 6],
-    }
-
-    goal = summary["goal"]
-    assert goal["baseline"]["game_id"] == "900001"
-    assert goal["baseline"]["delta"] == -15
-    assert (goal["metric"], goal["threshold"]) == ("cs", 10)
-    progress = summary["progress"]
-    assert [(sample["game_id"], sample["status"]) for sample in progress["matches"]] == [
-        ("900002", "met"), ("900003", "missed")]
-    assert (progress["same_position"], progress["verified"], progress["met"]) == (2, 2, 1)
-
-    weekly = summary["weekly"]
-    assert weekly["available"] is True
-    assert [item["kind"] for item in weekly["weaknesses"]] == ["deaths", "cs_deficit", "unspent_gold"]
-    assert weekly["training"]["goal"]["baseline"]["game_id"] == "900001"
-    assert [(sample["game_id"], sample["status"])
-            for sample in weekly["training"]["matches"]] == [("900002", "met"), ("900003", "missed")]
-    assert "# Reflow 周报" in weekly["markdown"]
-
-    compare = summary["compare"]
-    assert compare["count"] == 2 and compare["key_minutes"] == [10, 15, 20]
-    assert compare["matches"][0]["game_id"] == "900001"
-    assert compare["matches"][1]["game_id"] == "900003"
-    assert compare["matches"][1]["minutes"]["15"]["gold_delta"] == -450
-    assert {"gold_delta_deficit", "cs_delta_deficit", "deaths_variance"} <= {
-        item["kind"] for item in compare["findings"]}
+    followup = summary["followup"]
+    assert "-250" in followup["answer"] and "[900003@10m]" in followup["answer"]
+    assert [citation["id"] for citation in followup["citations"]] == ["900003@10m"]
+    assert summary["trace_statuses"] == ["completed", "completed"]
 
 
 def test_fixture_replay_serves_http_pipeline_without_league_client(tmp_path):
@@ -124,30 +96,16 @@ def test_fixture_replay_serves_http_pipeline_without_league_client(tmp_path):
         assert (frame["player_gold"], frame["opponent_gold"]) == (6000, 6450)
         assert (match["player_champion_id"], match["opponent_champion_id"]) == (157, 103)
 
-        trends = http.get("/trends?limit=20", headers=headers)
-        assert trends.status_code == 200
-        assert trends.json()["verified"] == 3
-        assert trends.json()["series"]["gold_delta"] == [-150, -120, -250]
+        reviewed = http.post("/sessions/web-900003/review", headers=headers, json={
+            "match": match, "question": "15 分钟我落后多少？", "plan": ["lane_gold"],
+        })
+        assert reviewed.status_code == 200, reviewed.text
+        assert "-450" in reviewed.json()["answer"]
+        assert [citation["id"] for citation in reviewed.json()["citations"]] == ["900003@15m"]
 
-        created = http.post("/training/cs-goal", headers=headers,
-                            json={"game_id": "900001", "metric": "cs", "threshold": 10})
-        assert created.status_code == 200, created.text
-        assert created.json()["baseline"]["delta"] == -15
-        progress = http.get("/training/cs-goal", headers=headers).json()
-        assert [(item["game_id"], item["status"]) for item in progress["matches"]] == [
-            ("900002", "met"), ("900003", "missed")]
-        assert progress["met"] == 1
-
-        compare = http.get("/compare?game_ids=900001,900003", headers=headers)
-        assert compare.status_code == 200, compare.text
-        assert compare.json()["matches"][1]["minutes"]["15"]["gold_delta"] == -450
-        assert any(item["kind"] == "cs_delta_deficit" for item in compare.json()["findings"])
-
-        weekly = http.get("/reports/weekly?limit=10", headers=headers)
-        assert weekly.status_code == 200, weekly.text
-        body = weekly.json()
-        assert body["training"]["goal"]["baseline"]["game_id"] == "900001"
-        assert body["training"]["met"] == 1
-        assert {"deaths", "cs_deficit", "unspent_gold"} <= {
-            item["kind"] for item in body["weaknesses"]}
-        assert body["markdown"].startswith("# Reflow 周报")
+        for removed in (
+            "/trends", "/training/goal", "/training/cs-goal", "/compare", "/reports/weekly",
+            "/memory/profile", "/harness/suites", "/client/live", "/shares/not-a-token",
+            "/matches/900003/highlights",
+        ):
+            assert http.get(removed, headers=headers).status_code == 404, removed

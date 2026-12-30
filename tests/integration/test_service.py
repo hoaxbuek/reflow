@@ -11,7 +11,7 @@ from lol_agent.features.review.service import Service, SessionConflict
 from lol_agent.config.settings import Settings
 from lol_agent.data_sources.cn.lcu import ClientError
 from lol_agent.domain.review import Decision, Match, PlayerPerformance, Review
-from lol_agent.security.identity import thread_key, user_key
+from lol_agent.security.identity import thread_key
 
 
 def test_minute_gold_question_uses_match_when_role_is_known(tmp_path):
@@ -57,11 +57,19 @@ def test_failed_plan_allows_retry_after_restart_without_losing_approval(tmp_path
     cfg = Settings(tmp_path)
     svc = Service(cfg)
     req = Review(question="经济差", review_plan=True)
+    from lol_agent.features.review import nodes as review_nodes
 
-    def timeout(user):
-        raise TimeoutError("临时读取失败")
+    real_topic = review_nodes.infer_topic
+    attempts = 0
 
-    monkeypatch.setattr(svc.memory, "goal", timeout)
+    def flaky_topic(question):
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            raise TimeoutError("临时读取失败")
+        return real_topic(question)
+
+    monkeypatch.setattr(review_nodes, "infer_topic", flaky_topic)
     with pytest.raises(TimeoutError):
         svc.run("alice", "retry", req)
 
@@ -80,7 +88,7 @@ def test_restart_edit_approve_and_forget(tmp_path):
     cfg = Settings(tmp_path)
     user = "alice"
     svc = Service(cfg)
-    req = Review(question="经济差", training_goal="复盘回城", review_plan=True)
+    req = Review(question="经济差", review_plan=True)
     pending_plan = svc.run(user, "s", req)["pending"][0]
     assert pending_plan["kind"] == "review_plan"
     approve_plan = Decision(approve=True, plan=["search_notes"], approval_id=pending_plan["approval_id"])
@@ -89,20 +97,11 @@ def test_restart_edit_approve_and_forget(tmp_path):
     with pytest.raises(SessionConflict):
         svc.run(user, "s", req)
     result = Service(cfg).run(user, "s", approve_plan)
-    pending_goal = result["pending"][0]
-    assert pending_goal["kind"] == "save_goal"
-    with pytest.raises(SessionConflict, match="审批已过期"):
-        Service(cfg).run(user, "s", approve_plan)
-    assert svc.memory.goal(user_key(user)) is None
-    approve_goal = Decision(approve=True, approval_id=pending_goal["approval_id"])
-    svc.run(user, "s", approve_goal)
+    assert not result["pending"] and result["evidence"]
     with pytest.raises(SessionConflict, match="没有等待"):
-        svc.run(user, "s", approve_goal)
-    assert Service(cfg).memory.goal(user_key(user)) == "复盘回城"
-    assert svc.memory.goal(user_key("bob")) is None
-    svc.memory.forget_goal(user_key(user))
+        Service(cfg).run(user, "s", approve_plan)
     svc.forget_session(user, "s")
-    assert svc.memory.goal(user_key(user)) is None
+    assert svc.session_trace(user, "s")["entries"] == []
 
 
 def test_decline_and_expire(tmp_path):
@@ -204,6 +203,28 @@ def test_settings_load_lockfile(tmp_path, monkeypatch):
     monkeypatch.setenv("LOL_DATA_DIR", str(tmp_path))
     monkeypatch.setenv("LOL_LOCKFILE", str(lockfile))
     assert Settings.load().lockfile == lockfile
+
+
+def test_role_rag_uses_position_named_in_question_when_client_lacks_lane(tmp_path):
+    match = Match(
+        match_id="QUESTION-MID", server="HN1", patch="general", player_position=None,
+        frames=[{"minute": 10, "player_gold": 6000, "timestamp_ms": 600_000}],
+        player_performance=PlayerPerformance(gold_earned=10_000, damage_to_champions=18_000),
+    )
+    result = Service(Settings(tmp_path)).run(
+        "a", "question-mid", Review(question="这局中单经济和伤害该怎么提升？", match=match),
+    )
+
+    evidence = result["evidence"][0]
+    assert evidence["tool"] == "search_notes"
+    assert evidence["retrieval"]["position"] == "MIDDLE"
+    assert evidence["retrieval"]["position_source"] == "question"
+    assert evidence["context"]["position"] == "MIDDLE"
+    assert evidence["context"]["position_source"] == "question"
+    assert not any(hit["id"].startswith(("role/top/", "role/jungle/")) for hit in evidence["hits"])
+    assert any(hit["id"].startswith("role/mid/") for hit in evidence["hits"])
+    assert "本局中单赛后数据" in result["answer"]
+    assert "本局经济 10000" in result["answer"]
 
 
 def test_role_rag_fuses_match_metrics_and_knowledge(tmp_path):

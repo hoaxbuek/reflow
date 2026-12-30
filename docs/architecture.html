@@ -75,7 +75,7 @@
     <div>
       <p class="eyebrow">REFLOW / SYSTEM ARCHITECTURE</p>
       <h1>从对局数据到可追溯的比赛复盘</h1>
-      <p>LCU 时间线 → 缓存证据 → LangGraph 编排 → 指标/检索工具 → 带引用回答 → 训练/趋势/回放/Harness</p>
+      <p>LCU 队列/模式 → 专属知识库硬路由 → 左数据右 AI 同屏工作台 → 分模式指标/位置融合 → 引用与数值校验 → 可追溯回答</p>
     </div>
     <div class="badge">浅色工作台 · 本地优先 · 可信证据</div>
   </header>
@@ -87,7 +87,7 @@
       <div class="arrow">→</div>
       <div class="card blue"><h3>时间线同步与缓存</h3><p>按用户 + 账号 + 对局编号写入 match-history.sqlite3；WAL + busy_timeout 支持并发读写。</p><div class="chips"><span class="chip">timeline_frames</span><span class="chip">timeline_games</span><span class="chip">history_owners</span></div></div>
       <div class="arrow">→</div>
-      <div class="card gold"><h3>回放与视频</h3><p>本地 or 短片/视频：抽帧得到画面观察，与时间线事件按游戏时间对齐。</p><span class="tag">.rofl / MP4 / WebM</span></div>
+      <div class="card gold"><h3>回放与视频</h3><p>.rofl 绑定时间线（在线优先、用户缓存回退）；短片抽帧画面与时间线按游戏时间对齐。</p><span class="tag">.rofl / MP4 / WebM</span></div>
     </div>
   </section>
 
@@ -96,9 +96,9 @@
   <section class="lane">
     <div class="lane-head"><span class="lane-index">02</span><span class="lane-title">复盘主链路</span><span class="lane-note">同一 Service 服务 CLI 与网页</span></div>
     <div class="flow">
-      <div class="card"><h3>FastAPI Web + CLI</h3><p>Bearer / JWT 身份、限流、SSE 流式回答、会话恢复、训练/趋势/回放入口。</p><span class="tag">app/api.py · app/cli.py</span></div>
+      <div class="card"><h3>FastAPI Web + CLI</h3><p>Bearer / JWT 身份与限流、SSE 流式回答、计划审批恢复、LCU 战绩与回放入口。</p><span class="tag">app/api.py · app/cli.py</span></div>
       <div class="arrow">→</div>
-      <div class="card teal"><h3>Review Service</h3><p>恢复会话检查点，记录 trace / task note，处理会话锁、审批幂等和重试；训练目标按“用户 + 账号”作用域。</p><span class="tag">features/review</span></div>
+      <div class="card teal"><h3>Review Service</h3><p>恢复会话检查点，记录 trace / task note，处理会话锁与审批幂等；按用户隔离缓存与轨迹。</p><span class="tag">features/review</span></div>
       <div class="arrow">→</div>
       <div class="card"><h3>LangGraph</h3><p>计划 → 可按需审批 → 选工具 → 执行 → 复核 → 生成回答；回答只引用实际执行过的证据。</p><div class="chips"><span class="chip">plan</span><span class="chip">tools</span><span class="chip">answer</span><span class="chip">citation</span></div></div>
       <div class="arrow">→</div>
@@ -106,18 +106,18 @@
     </div>
   </section>
 
-  <div class="down"><b>↓</b> 专题能力复用同一份证据</div>
+  <div class="down"><b>↓</b> 单局洞察、回放与离线评测围绕同一局证据</div>
 
   <section class="lane">
-    <div class="lane-head"><span class="lane-index">03</span><span class="lane-title">专题功能</span><span class="lane-note">目标、趋势、回放、评测各有入口</span></div>
+    <div class="lane-head"><span class="lane-index">03</span><span class="lane-title">单局能力</span><span class="lane-note">只保留围绕当前对局的分析与回放</span></div>
     <div class="flow">
-      <div class="card gold"><h3>训练目标</h3><p>补刀 / 对位经济 / 死亡数目标；核对随后三场同位置对局；AI 备注与结构化目标分槽保存。</p><span class="tag">/training/goal</span></div>
+      <div class="card gold"><h3>图表与关键时刻</h3><p>个人/全队经济、经济差/补刀差/散金模式与关键时刻卡片，分钟检查器同步联动。</p><span class="tag">timeline.js · app.js</span></div>
       <div class="arrow">→</div>
-      <div class="card"><h3>趋势</h3><p>优先读取缓存战绩摘要，客户端关闭时仍可返回 10 分钟指标、均值与 3 场对比。</p><span class="tag">/trends · cache-first</span></div>
+      <div class="card"><h3>四模式专属知识库</h3><p>排位 / 普通匹配 / 经典大乱斗 / 海克斯各 18 条原生笔记，modes 标签硬隔离，0 命中不跨库借资料。</p><span class="tag">domain/knowledge_base.py · rag/</span></div>
       <div class="arrow">→</div>
-      <div class="card blue"><h3>回放分析</h3><p>画面观察、同期事件、经济快照和证据 ID 合并；可读取本机 Replay API。</p><span class="tag">features/replay</span></div>
+      <div class="card blue"><h3>回放画面与时间线</h3><p>回放追问合并同期事件、经济快照与已核验画面观察；支持本机 Replay API。</p><span class="tag">features/replay</span></div>
       <div class="arrow">→</div>
-      <div class="card red"><h3>Agent Harness</h3><p>确定性 vs 多模型矩阵：通过率、耗时、工具成功率、引用率、失败用例与 JSON 报告。</p><span class="tag">features/evaluation</span></div>
+      <div class="card red"><h3>命令行离线评测</h3><p>70 条 RAG 基线门槛、夹具单局回放与故障注入 Harness 在 CLI 运行，不进玩家网页。</p><span class="tag">evals/ · CLI only</span></div>
     </div>
   </section>
 
@@ -127,13 +127,13 @@
       <div class="flow">
         <div class="card">
           <h3>SQLite 或 MySQL + Redis</h3>
-          <p>SQLite 保存检查点、目标、审批、trace；MySQL + Redis 用于多实例部署。国服战绩缓存始终用 SQLite。</p>
+          <p>SQLite 保存检查点、计划审批与 trace；MySQL + Redis 分别保存审批/轨迹与检查点。战绩缓存始终用 SQLite。</p>
           <div class="chips"><span class="chip">WAL</span><span class="chip">migrations</span><span class="chip">retention</span></div>
         </div>
         <div class="arrow">→</div>
         <div class="card teal">
-          <h3>安全与分享</h3>
-          <p>Bearer/JWT、每主机和用户限流、HMAC 只读分享令牌；分享携带缓存归属，读取不依赖客户端在线。</p>
+          <h3>安全与缓存归属</h3>
+          <p>Bearer/JWT、每主机和用户限流；无分享旁路，.rofl 离线缓存严格按当前用户绑定读取。</p>
           <span class="tag">security/</span>
         </div>
       </div>
@@ -142,9 +142,9 @@
       <div class="lane-head"><span class="lane-index">05</span><span class="lane-title">前端工作台</span><span class="lane-note">浅灰白 + 青绿强调</span></div>
       <div class="flow">
         <div class="card">
-          <h3>对局复盘 + 证据面板</h3>
-          <p>对局主画布、分钟检查器、经济图与事件标记、AI 教练流式引用、关键时刻、散金/死亡地图、近期趋势与训练目标。</p>
-          <div class="chips"><span class="chip">app.js</span><span class="chip">insights.js</span><span class="chip">replay.js</span><span class="chip">trends.js</span></div>
+          <h3>单局复盘工作台</h3>
+          <p>50:50 左数据右 AI 同屏并排：左经济图/关键时刻/分钟数据与标签页，右 AI 提问与回答、知识库来源徽标。</p>
+          <div class="chips"><span class="chip">app.js</span><span class="chip">insights.js</span><span class="chip">replay.js</span><span class="chip">voice.js</span></div>
         </div>
       </div>
     </div>
@@ -152,11 +152,11 @@
 
   <div class="strip">
     <strong>评测与可观测</strong>
-    <span>215 项 Python 测试 + 6 项前端契约测试</span>
-    <span>Harness 多模型矩阵</span>
-    <span>引用 grounding</span>
-    <span>trace / usage / task note</span>
-    <span>训练目标与趋势离线回归</span>
+    <span>pytest：257 passed / 3 skipped</span>
+    <span>Node 契约：13 / 13</span>
+    <span>分模式检索 0 跨库串用 · 原 70 条基线不变</span>
+    <span>在线模型冒烟 4/5（保留 URF 拦截失败）</span>
+    <span>引用校验 · trace / task note</span>
   </div>
 
   <div class="footer">

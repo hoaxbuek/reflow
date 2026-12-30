@@ -5,7 +5,10 @@ existence, support and quantity grounding, plus no-answer abstention on fixed
 questions. No model or network access is required.
 """
 import argparse
+import hashlib
 import json
+import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import mean
@@ -16,6 +19,7 @@ from lol_agent.domain.review import Match, Review
 from lol_agent.features.review.citations import CITATION, grounded_quantities
 from lol_agent.features.review.context import evidence_refs
 from lol_agent.features.review.service import Service
+from lol_agent.rag.data_paths import knowledge_json_path
 from lol_agent.rag.retrieval import search
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -120,6 +124,7 @@ def _row(service, case, k, note_ids):
     answered = "knowledge_missing" not in codes and NO_KNOWLEDGE not in answer
     return {
         "id": case["id"], "kind": case["kind"], "question": case["question"],
+        "split": case.get("split", "dev"), "challenge": case.get("challenge", "seed"),
         "expected_relevant": sorted(relevant), "direct_hits": direct_hits, "e2e_hits": e2e_hits,
         "direct_rank": direct_rank, "e2e_rank": e2e_rank,
         "citation_ids": cited_ids, "answer_refs": answer_refs,
@@ -129,10 +134,7 @@ def _row(service, case, k, note_ids):
     }
 
 
-def evaluate_retrieval(service, cases=None, k=3):
-    cases = load_cases() if cases is None else cases
-    note_ids = {note.id for note in service.notes}
-    rows = [_row(service, case, k, note_ids) for case in cases]
+def _summarize(rows, k):
     knowledge = [row for row in rows if row["kind"] == "knowledge" and row["expected_relevant"]]
     direct_ranks = [row["direct_rank"] for row in knowledge]
     e2e_ranks = [row["e2e_rank"] for row in knowledge]
@@ -149,7 +151,7 @@ def evaluate_retrieval(service, cases=None, k=3):
         return float(mean(1 / rank if rank else 0.0 for rank in ranks)) if ranks else 0.0
 
     false_abstentions = [row for row in rows if row["kind"] != "no_answer" and not row["answered"]]
-    metrics = {
+    return {
         "cases": len(rows),
         "retrieval_cases": len(knowledge),
         "recall_at_1": recall(direct_ranks, 1),
@@ -159,23 +161,91 @@ def evaluate_retrieval(service, cases=None, k=3):
         "e2e_mrr": mrr(e2e_ranks),
         "total_citations": total_citations,
         "citation_valid_rate": valid_citations / total_citations if total_citations else 1.0,
-        "citation_ref_rate": float(mean(1.0 if row["checks"]["refs_resolve"] else 0.0 for row in citing)) if citing else 1.0,
-        "citation_support_rate": float(mean(1.0 if row["checks"]["support"] else 0.0 for row in citing)) if citing else 1.0,
-        "citation_grounded_rate": float(mean(1.0 if row["checks"]["grounded"] else 0.0 for row in citing)) if citing else 1.0,
-        "citation_accuracy": float(mean(1.0 if row["checks"]["citation_accuracy"] else 0.0 for row in citing)) if citing else 1.0,
-        "abstention_rate": (float(mean(1.0 if row["checks"]["abstained"] else 0.0 for row in no_answer))
-                            if no_answer else 1.0),
+        "citation_ref_rate": float(mean(1.0 if row["checks"]["refs_resolve"] else 0.0 for row in citing))
+        if citing
+        else 1.0,
+        "citation_support_rate": float(mean(1.0 if row["checks"]["support"] else 0.0 for row in citing))
+        if citing
+        else 1.0,
+        "citation_grounded_rate": float(mean(1.0 if row["checks"]["grounded"] else 0.0 for row in citing))
+        if citing
+        else 1.0,
+        "citation_accuracy": float(mean(1.0 if row["checks"]["citation_accuracy"] else 0.0 for row in citing))
+        if citing
+        else 1.0,
+        "abstention_rate": (
+            float(mean(1.0 if row["checks"]["abstained"] else 0.0 for row in no_answer)) if no_answer else 1.0
+        ),
         "false_abstention_rate": len(false_abstentions) / len(citing) if citing else 0.0,
-        "answer_accuracy": (float(mean(1.0 if row["checks"]["expected_answer"] else 0.0
-                                       for row in rows)) if rows else 0.0),
+        "answer_accuracy": (
+            float(mean(1.0 if row["checks"]["expected_answer"] else 0.0 for row in rows)) if rows else 0.0
+        ),
+        "case_pass_rate": float(mean(1.0 if row["passed"] else 0.0 for row in rows)) if rows else 0.0,
         "passed": all(row["passed"] for row in rows),
     }
-    return {
-        "version": 1,
+
+
+def evaluate_retrieval(service, cases=None, k=3, provenance=None):
+    cases = load_cases() if cases is None else cases
+    note_ids = {note.id for note in service.notes}
+    rows = [_row(service, case, k, note_ids) for case in cases]
+    report = {
+        "version": 2,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "k": k,
-        "metrics": metrics,
+        "metrics": _summarize(rows, k),
+        "splits": {
+            split: _summarize([row for row in rows if row["split"] == split], k)
+            for split in sorted({row["split"] for row in rows})
+        },
+        "challenges": {
+            challenge: _summarize([row for row in rows if row["challenge"] == challenge], k)
+            for challenge in sorted({row["challenge"] for row in rows})
+        },
         "rows": rows,
+    }
+    if provenance is not None:
+        report["provenance"] = provenance
+    return report
+
+
+def evaluation_provenance(cases_path=CASES):
+    try:
+        revision = subprocess.check_output(
+            ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True
+        ).strip()
+        dirty = subprocess.run(
+            ["git", "-C", str(ROOT), "diff", "--quiet"], check=False
+        ).returncode != 0
+    except (OSError, subprocess.SubprocessError):
+        revision, dirty = "", True
+    data_files = [
+        Path(cases_path),
+        ROOT / "evals/retrieval_seed_cases.json",
+        ROOT / "evals/role_cases.json",
+        ROOT / "evals/retrieval_paraphrases.json",
+        ROOT / "evals/retrieval_hard_negatives.json",
+        knowledge_json_path(),
+    ]
+    code_files = [
+        ROOT / "evals/retrieval_eval.py",
+        ROOT / "src/lol_agent/rag/retrieval.py",
+        ROOT / "src/lol_agent/rag/relevance.py",
+        ROOT / "src/lol_agent/features/review/service.py",
+        ROOT / "src/lol_agent/features/review/citations.py",
+    ]
+
+    def digest(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    return {
+        "schema_version": 2,
+        "code_revision": revision,
+        "code_dirty": dirty,
+        "python": sys.version.split()[0],
+        "retrieval_mode": "keyword-deterministic",
+        "data_sha256": {path.name: digest(path) for path in data_files if path.is_file()},
+        "source_sha256": {path.name: digest(path) for path in code_files if path.is_file()},
     }
 
 
@@ -183,9 +253,15 @@ def render_markdown(report):
     metrics = report["metrics"]
     lines = ["# Reflow RAG 检索与引用评测报告", "",
              f"- Generated: `{report['generated_at']}`",
-             f"- K: `{report['k']}` · Cases: `{metrics['cases']}`", "",
-             "## Metrics", "",
-             "| Metric | Value |", "| --- | ---: |"]
+             f"- K: `{report['k']}` · Cases: `{metrics['cases']}`"]
+    if report.get("provenance"):
+        provenance = report["provenance"]
+        lines.append(
+            f"- Code: `{provenance['code_revision']}` · dirty: `{provenance['code_dirty']}` "
+            f"· mode: `{provenance['retrieval_mode']}`"
+        )
+    lines.extend(["", "## Metrics", "",
+                  "| Metric | Value |", "| --- | ---: |"])
     labels = {
         "recall_at_1": "Recall@1", "recall_at_k": "Recall@K", "mrr": "MRR",
         "e2e_recall_at_k": "End-to-end Recall@K", "e2e_mrr": "End-to-end MRR",
@@ -199,6 +275,7 @@ def render_markdown(report):
         "abstention_rate": "No-answer abstention rate",
         "false_abstention_rate": "False abstention rate",
         "answer_accuracy": "Expected answer accuracy",
+        "case_pass_rate": "Case pass rate",
         "cases": "Total cases",
     }
     for key, label in labels.items():
@@ -206,13 +283,36 @@ def render_markdown(report):
             continue
         value = metrics[key]
         lines.append(f"| {label} | {value:.3f} |" if isinstance(value, float) else f"| {label} | {value} |")
+    for group_name, groups in (("Splits", report.get("splits", {})), ("Challenges", report.get("challenges", {}))):
+        if not groups:
+            continue
+        lines.extend(
+            [
+                "",
+                f"## {group_name}",
+                "",
+                (
+                    "| Group | Cases | Retrieval | Recall@K | MRR | Citation accuracy | Abstention | Answer accuracy "
+                    "| Pass rate |"
+                ),
+                "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+            ]
+        )
+        for name, values in groups.items():
+            lines.append(
+                f"| {name} | {values['cases']} | {values['retrieval_cases']} "
+                f"| {values['recall_at_k']:.3f} | {values['mrr']:.3f} "
+                f"| {values['citation_accuracy']:.3f} | {values['abstention_rate']:.3f} "
+                f"| {values['answer_accuracy']:.3f} | {values['case_pass_rate']:.3f} |"
+            )
     lines.extend(["", "## Case Results", "",
-                  "| Case | Kind | Direct hits | Rank | E2E hits | Citations | Passed | Checks |",
-                  "| --- | --- | --- | ---: | --- | --- | --- | --- |"])
+                  "| Case | Split | Challenge | Kind | Direct hits | Rank | E2E hits | Citations | Passed | Checks |",
+                  "| --- | --- | --- | --- | --- | ---: | --- | --- | --- | --- |"])
     for row in report["rows"]:
         checks = ", ".join(f"{name}={'ok' if ok else 'fail'}" for name, ok in row["checks"].items())
         lines.append(
-            f"| `{row['id']}` | {row['kind']} | {', '.join(row['direct_hits']) or '-'} | "
+            f"| `{row['id']}` | {row['split']} | {row['challenge']} | {row['kind']} | "
+            f"{', '.join(row['direct_hits']) or '-'} | "
             f"{row['direct_rank'] or '-'} | {', '.join(row['e2e_hits']) or '-'} | "
             f"{', '.join(row['citation_ids']) or '-'} | {'yes' if row['passed'] else 'no'} | {checks} |")
     failures = [row for row in report["rows"] if not row["passed"]]
@@ -222,21 +322,37 @@ def render_markdown(report):
             lines.append(f"- `{row['id']}`: {row['question']}")
     else:
         lines.append("No failed cases.")
-    lines.extend(["", "## Notes", "",
-                  "- Retrieval is evaluated in keyword mode without embeddings or model calls.",
-                  "- No-answer cases require no direct hits, no end-to-end hits, `knowledge_missing`, no citations and the standard abstention answer.",
-                  "- Citation checks verify IDs exist in the retrieved catalog, answer references resolve, expectations are cited, and numeric claims are grounded in cited text."])
+    lines.extend(
+        [
+            "",
+            "## Notes",
+            "",
+            "- Retrieval is evaluated in keyword mode without embeddings or model calls.",
+            (
+                "- No-answer cases require no direct hits, no end-to-end hits, `knowledge_missing`, no citations and "
+                "the standard abstention answer."
+            ),
+            (
+                "- Citation checks verify IDs exist in the retrieved catalog, answer references resolve, "
+                "expectations are cited, and numeric claims are grounded in cited text."
+            ),
+        ]
+    )
     return "\n".join(lines) + "\n"
 
 
 def check_baseline(report, baseline_path=BASELINE):
     baseline = json.loads(Path(baseline_path).read_text("utf-8"))
-    failures = [f"{key}: {report['metrics'].get(key)} < {minimum}"
-                for key, minimum in baseline.items() if report["metrics"].get(key, 0) < minimum]
-    if not report["metrics"]["passed"]:
-        failures.append("one or more cases failed")
-    if report["metrics"]["false_abstention_rate"] > 0:
-        failures.append("false abstention detected")
+    failures = [
+        f"{key}: {report['metrics'].get(key)} < {minimum}"
+        for key, minimum in baseline.get("minimums", {}).items()
+        if report["metrics"].get(key, 0) < minimum
+    ]
+    failures.extend(
+        f"{key}: {report['metrics'].get(key)} > {maximum}"
+        for key, maximum in baseline.get("maximums", {}).items()
+        if report["metrics"].get(key, 0) > maximum
+    )
     return failures
 
 
@@ -245,13 +361,16 @@ def main(argv=None):
     parser.add_argument("--cases", type=Path, default=CASES)
     parser.add_argument("--report", type=Path, help="写入完整 JSON 报告")
     parser.add_argument("--markdown", type=Path, help="写入 Markdown 报告")
+    parser.add_argument("--baseline", type=Path, default=BASELINE)
     parser.add_argument("--fail-on-baseline", action="store_true")
     args = parser.parse_args(argv)
     import tempfile
     with tempfile.TemporaryDirectory(prefix="reflow-retrieval-") as temporary:
         service = Service(Settings(Path(temporary)))
         try:
-            report = evaluate_retrieval(service, load_cases(args.cases))
+            report = evaluate_retrieval(
+                service, load_cases(args.cases), provenance=evaluation_provenance(args.cases)
+            )
         finally:
             service.close()
     if args.report:
@@ -263,7 +382,7 @@ def main(argv=None):
         args.markdown.write_text(markdown, "utf-8")
     print(json.dumps(report["metrics"], ensure_ascii=False, indent=2))
     if args.fail_on_baseline:
-        failures = check_baseline(report)
+        failures = check_baseline(report, args.baseline)
         if failures:
             for failure in failures:
                 print(f"BASELINE FAILURE: {failure}")

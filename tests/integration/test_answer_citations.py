@@ -5,15 +5,20 @@ from lol_agent.core.config import Settings
 
 
 def test_citations_keep_the_original_excerpt_and_are_owner_scoped(tmp_path):
-    settings = Settings.from_env({
-        "LOL_DATA_DIR": str(tmp_path), "LOL_API_TOKENS": '{"cite-owner":"cite-owner-token","cite-other":"cite-other-token"}',
-    })
+    settings = Settings.from_env(
+        {
+            "LOL_DATA_DIR": str(tmp_path),
+            "LOL_API_TOKENS": '{"cite-owner":"cite-owner-token","cite-other":"cite-other-token"}',
+        }
+    )
     headers = {"Authorization": "Bearer cite-owner-token"}
     others = {"Authorization": "Bearer cite-other-token"}
     question = "回城到回线之间的实际漏刀怎么数？"
     with TestClient(create_app(settings)) as client:
         session = "/sessions/long-guide"
-        response = client.post(f"{session}/review", headers=headers, json={"question": question, "plan": ["search_notes"]})
+        response = client.post(
+            f"{session}/review", headers=headers, json={"question": question, "plan": ["search_notes"]}
+        )
         assert response.status_code == 200, response.text
         result = response.json()
         first = result["citations"][0]

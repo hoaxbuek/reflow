@@ -22,8 +22,9 @@ def test_gold_change_cites_both_real_snapshots():
     assert list(result["sources"]) == ["CN-REVIEW-001@10m", "CN-REVIEW-001@15m"]
     missing = tools.invoke("gold_change_between", {"start_minute": 10, "end_minute": 120})
     assert missing["missing_minutes"] == [120] and "change" not in missing
+    assert "get_training_progress" not in tools
     with pytest.raises(ToolArgumentsError):
-        tools.invoke("get_training_progress", {"user": "another-user"})
+        tools.invoke("lane_gold", {"minute": 10, "user": "another-user"})
 
 
 def test_web_question_uses_interval_tools_and_returns_verifiable_evidence(tmp_path):

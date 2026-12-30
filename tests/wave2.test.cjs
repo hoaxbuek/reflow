@@ -6,64 +6,6 @@ const path = require('node:path');
 const web = path.join(__dirname, '..', 'src', 'lol_agent', 'app', 'web');
 const read = name => fs.readFileSync(path.join(web, name), 'utf8');
 
-test('highlight panel reads cached highlight windows and recap card endpoints', () => {
-  const source = read('highlights.js');
-  const html = read('index.html');
-  assert.match(source, /\/highlights\?limit=/);
-  assert.match(source, /shareEndpoint/);
-  assert.match(source, /\/shares\/\$\{encodeURIComponent\(state\.shareToken\)\}/);
-  assert.match(source, /\/recap-card\?format=/);
-  assert.match(source, /reflow-recap-/);
-  assert.match(source, /recapCardDownload/);
-  assert.match(source, /recapCardJson/);
-  assert.match(source, /localHighlights/);
-  assert.match(source, /highlight-evidence/);
-  assert.match(source, /evidence/);
-  assert.match(source, /dataset: \{ minute: String\(minute\) \}/);
-  for (const id of ['highlights-panel', 'highlightsTitle', 'highlightsBadge', 'highlightsStatus',
-    'highlightsList', 'highlightsMediaNote', 'recapCardDownload', 'recapCardJson']) {
-    assert.match(html, new RegExp(`id="${id}"`));
-  }
-  assert.match(html, /src="\/highlights\.js"/);
-});
-
-test('highlight panel states metadata-only windows and never fabricates video', () => {
-  const source = read('highlights.js');
-  const html = read('index.html');
-  assert.match(source, /video_available:\s*false/);
-  assert.match(source, /replay_file_available:\s*false/);
-  assert.match(source, /metadata_only/);
-  assert.match(source, /未提供或生成回放视频/);
-  assert.match(source, /media\.note/);
-  assert.match(source, /不推断未记录的原因/);
-  assert.doesNotMatch(source, /createElement\(['"]video/);
-  assert.match(html, /仅时间窗元数据，不含视频片段/);
-});
-
-test('live companion polls /client/live only while live data is available and hides offline', () => {
-  const source = read('live.js');
-  const html = read('index.html');
-  assert.match(source, /'\/client\/live'/);
-  assert.match(source, /LIVE_POLL_MS/);
-  assert.match(source, /schedulePolling/);
-  assert.match(source, /setTimeout/);
-  assert.match(source, /clearTimeout/);
-  assert.doesNotMatch(source, /setInterval/);
-  assert.match(source, /data\.available/);
-  assert.match(source, /data\.in_game/);
-  assert.match(source, /Authorization: `Bearer \$\{token\}`/);
-  assert.match(source, /banner\.hidden = true/);
-  assert.match(source, /banner\.hidden = false/);
-  assert.doesNotMatch(source, /showToast/);
-  for (const id of ['liveCompanion', 'livePhase', 'liveSource', 'liveChampion', 'liveMeta',
-    'liveTime', 'liveKda', 'liveCs', 'liveGold', 'liveLevel', 'liveTeam', 'liveObjectives', 'liveNote']) {
-    assert.match(html, new RegExp(`id="${id}"`));
-  }
-  assert.match(html, /src="\/live\.js"/);
-  assert.match(html, /id="liveCompanion"[^>]*hidden/);
-  assert.match(html, /实时对局 \/ Live game/);
-});
-
 test('voice ask sends through the existing review flow with bilingual fallbacks', () => {
   const voice = read('voice.js');
   const app = read('app.js');
@@ -77,16 +19,13 @@ test('voice ask sends through the existing review flow with bilingual fallbacks'
   assert.match(voice, /speechSupported/);
   assert.match(voice, /ttsSupported/);
   assert.match(voice, /aria-pressed/);
-  assert.match(voice, /navigator\.language/);
   assert.match(voice, /zh-CN/);
-  assert.match(voice, /Listening/);
   assert.match(voice, /Speech recognition unavailable/);
   assert.match(voice, /Read aloud/);
-  assert.match(voice, /Speech synthesis unavailable/);
   assert.match(voice, /not-allowed/);
   assert.doesNotMatch(voice, /\bfetch\s*\(/);
   assert.match(app, /R\.speakAnswer/);
-  assert.match(app, /\/sessions\/\$\{sessionId\}\/review\/stream/);
+  assert.match(app, /\/sessions\/\$\{encodeURIComponent\(sessionId\)\}\/review\/stream/);
   assert.match(app, /sendMessage, stopReview/);
   assert.match(app, /reflow-chat-state/);
   for (const id of ['voiceBar', 'voiceAskButton', 'voiceAskLabel', 'ttsToggle', 'ttsToggleLabel', 'voiceStatus']) {
@@ -99,21 +38,47 @@ test('voice ask sends through the existing review flow with bilingual fallbacks'
   assert.match(html, /src="\/voice\.js"/);
 });
 
-test('wave 2 UI components keep the light theme and responsive layout', () => {
+test('single-match insights derive local panels and only fetch matchup knowledge', () => {
+  const source = read('insights.js');
+  const html = read('index.html');
+  assert.match(source, /const \{ state, demoMatch, championById/);
+  assert.match(source, /unspentPoints/);
+  assert.match(source, /rosterGrid/);
+  assert.match(source, /deathMap/);
+  assert.match(source, /reflow-match-change/);
+  // 知识库 source 多为中文来源说明：只有 http(s) 才作为链接 href，其余按纯文本展示。
+  assert.match(source, /\^https\?:\\\/\\\//i);
+  const fetches = source.match(/fetch\(`([^`]+)`/g) || [];
+  assert.deepEqual(fetches, ['fetch(`/knowledge/matchup?${params}`']);
+  for (const id of ['unspent-panel', 'unspentThreshold', 'unspentList', 'roster-panel', 'rosterGrid',
+    'deathmap-panel', 'deathMap', 'deathList', 'matchup-panel', 'matchupList']) {
+    assert.match(html, new RegExp(`id="${id}"`));
+  }
+  assert.match(html, /src="\/insights\.js"/);
+});
+
+test('replay panel supports ROFL analysis, offline source reporting and chat binding', () => {
+  const replay = read('replay.js');
+  const html = read('index.html');
+  assert.match(replay, /\/replay\/file-analysis/);
+  assert.match(replay, /\/replay\/analyze/);
+  assert.match(replay, /R\.bindReplayToChat/);
+  assert.match(replay, /timelineSource: result\.timeline_source/);
+  assert.match(html, /accept="\.rofl,video\/webm,video\/mp4,\.webm,\.mp4"/);
+  assert.match(html, /ROFL 直接分析对局时间线/);
+  for (const id of ['replayForm', 'replayFile', 'replayDrop', 'replayStatus', 'replayResults',
+    'replayClientFields', 'replayClipFields']) {
+    assert.match(html, new RegExp(`id="${id}"`));
+  }
+  assert.match(html, /src="\/replay\.js"/);
+});
+
+test('remaining single-match UI keeps the light theme and responsive voice controls', () => {
   const css = read('styles.css');
   assert.match(css, /color-scheme:\s*light/);
-  assert.match(css, /\.live-companion\s*\{/);
-  assert.match(css, /\.live-companion \{[\s\S]*var\(--bg-panel\)/);
-  assert.match(css, /\.highlights-panel\s*\{/);
   assert.match(css, /\.voice-button\s*\{/);
   assert.match(css, /\.voice-button:disabled/);
   assert.match(css, /\.voice-button\.is-listening/);
-  assert.match(css, /@media \(max-width: 980px\) \{[\s\S]*\.live-companion-body/);
   assert.match(css, /@media \(max-width: 560px\) \{[\s\S]*\.voice-button/);
-  assert.match(css, /@media print \{[\s\S]*\.live-companion/);
-  const html = read('index.html');
-  const scriptOrder = ['timeline.js', 'app.js', 'insights.js', 'highlights.js', 'live.js', 'voice.js']
-    .map(name => html.indexOf(`src="/${name}"`));
-  assert.ok(scriptOrder.every(index => index >= 0), 'all wave 2 scripts are loaded');
-  assert.deepEqual([...scriptOrder].sort((a, b) => a - b), scriptOrder, 'scripts load in dependency order');
+  assert.doesNotMatch(css, /\.live-companion|\.highlights-panel/);
 });

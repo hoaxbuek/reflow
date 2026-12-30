@@ -48,7 +48,6 @@ def test_read_timeout(tmp_path, caplog, recovers):
     assert evidence["status"] == ("ok" if recovers else "failed")
     assert ("超时" not in result["answer"]) if recovers else ("重试后仍未取得" in result["answer"])
     assert checkpoint(svc).values["evidence"] == result["evidence"]
-    assert svc.memory.goal(user_key("player")) is None
     log = events(caplog, result["trace_id"])
     assert sum(e["event"] == "tool_retry" for e in log) == 1
     assert log[-1]["event"] == "request" and log[-1]["failures"] == int(not recovers)
@@ -77,22 +76,19 @@ def test_invalid_arguments(tmp_path, caplog, args):
 def test_duplicate_approval(tmp_path, caplog):
     caplog.set_level(logging.INFO, logger="lol_agent")
     svc = Service(Settings(tmp_path))
-    first = svc.run("player", "test", Review(question="经济差", plan=["search_notes"], review_plan=True,
-                                             training_goal="练习补刀"))
-    plan = Decision(approve=True, approval_id=first["pending"][0]["approval_id"])
-    second = svc.run("player", "test", plan)
+    first = svc.run("player", "test", Review(question="经济差", plan=["search_notes"], review_plan=True))
+    wrong = Decision(approve=True, approval_id="0" * 36)
     with pytest.raises(SessionConflict, match="已过期"):
-        svc.run("player", "test", plan)
-    assert svc.memory.goal(user_key("player")) is None
-    goal = Decision(approve=True, approval_id=second["pending"][0]["approval_id"])
-    final = svc.run("player", "test", goal)
-    assert "已保存" in final["answer"]
+        svc.run("player", "test", wrong)
+    plan = Decision(approve=True, approval_id=first["pending"][0]["approval_id"])
+    final = svc.run("player", "test", plan)
+    assert final["answer"] and final["evidence"]
     with pytest.raises(SessionConflict, match="没有等待"):
-        svc.run("player", "test", goal)
+        svc.run("player", "test", plan)
     with closing(sqlite3.connect(svc.memory.path)) as db:
         operations = db.execute("SELECT operation FROM approvals ORDER BY operation").fetchall()
-        assert operations == [(first["trace_id"] + ":goal",), (first["trace_id"] + ":plan",)]
-        assert db.execute("SELECT value FROM facts").fetchall() == [("练习补刀",)]
+        assert operations == [(first["trace_id"] + ":plan",)]
+        assert db.execute("SELECT value FROM facts").fetchall() == []
     reasons = [e["reason"] for e in events(caplog, first["trace_id"]) if e["event"] == "request_rejected"]
     assert reasons == ["approval_mismatch", "nothing_pending"]
 
@@ -107,12 +103,11 @@ def test_resume_in_fresh_process(tmp_path):
         logs = [json.loads(line) for line in proc.stderr.splitlines() if line.startswith("{")]
         return json.loads(proc.stdout), logs
 
-    before, first_logs = cli("review", "经济差", "--focus", "notes", "--goal", "检查回城")
+    before, first_logs = cli("review", "经济差", "--focus", "notes", "--review-plan")
     svc = Service(Settings(tmp_path))
-    assert checkpoint(svc).interrupts and svc.memory.goal(user_key("player")) is None
+    assert checkpoint(svc).interrupts and before["pending"][0]["kind"] == "review_plan"
     after, next_logs = cli("resume", "approve", "--approval-id", before["pending"][0]["approval_id"])
-    assert not after["pending"] and "训练目标已保存" in after["answer"]
-    assert after["evidence"] == before["evidence"] and svc.memory.goal(user_key("player")) == "检查回城"
+    assert not after["pending"] and after["answer"] and after["evidence"]
     assert not checkpoint(svc).next
     trace = before["trace_id"]
     assert after["trace_id"] == trace
@@ -130,9 +125,10 @@ def test_cross_user_resume(tmp_path, caplog, monkeypatch):
         alice = {"Authorization": "Bearer token-a"}
         bob = {"Authorization": "Bearer token-b"}
         review = http.post("/sessions/test/review", headers=alice, json={
-            "question": "经济差", "plan": ["search_notes"], "training_goal": "练习补刀"})
+            "question": "经济差", "plan": ["search_notes"], "review_plan": True})
         assert review.status_code == 200
         original = review.json()
+        assert original["pending"][0]["kind"] == "review_plan"
         decision = {"approve": True, "approval_id": original["pending"][0]["approval_id"]}
         denied = http.post("/sessions/test/resume", headers=bob, json=decision)
         assert denied.status_code == 409 and "没有等待" in denied.json()["detail"]
@@ -143,9 +139,6 @@ def test_cross_user_resume(tmp_path, caplog, monkeypatch):
         svc = http.app.state.service
         assert checkpoint(svc, "alice").interrupts[0].id == decision["approval_id"]
         assert not checkpoint(svc, "bob").values
-        assert svc.memory.goal(user_key("alice")) is None
-        assert svc.memory.goal(user_key("bob")) is None
         accepted = http.post("/sessions/test/resume", headers=alice, json=decision)
         assert accepted.status_code == 200 and accepted.json()["trace_id"] == original["trace_id"]
-        assert svc.memory.goal(user_key("alice")) == "练习补刀"
-        assert svc.memory.goal(user_key("bob")) is None
+        assert accepted.json()["evidence"] and not accepted.json()["pending"]

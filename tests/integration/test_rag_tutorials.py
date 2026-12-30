@@ -28,17 +28,22 @@ def test_tutorial_queries_return_published_sources(tmp_path, position, question,
 def test_versioned_tutorial_only_applies_to_its_patch(tmp_path):
     notes = load_review_notes(tmp_path)
     question = "剑姬打鳄鱼一级怎么换血？"
-    hits = search(notes, question, "25.21", None, position="TOP")
+    # 该笔记带 champions 标签：检索需提供匹配的英雄上下文（工具层由本局双方英雄自动传入）。
+    hits = search(notes, question, "25.21", None, position="TOP", champion_ids={114, 58})
     assert [hit.id for hit in hits] == ["role/top/guide-fiora-renekton"]
-    assert search(notes, question, "26.23", None, position="TOP") == []
+    assert search(notes, question, "26.23", None, position="TOP", champion_ids={114, 58}) == []
+    # 无英雄上下文时，带英雄标签的笔记不进入池（对位笔记只在对位匹配时可见）。
+    assert search(notes, question, "25.21", None, position="TOP") == []
 
 
 def test_exact_document_id_remains_scoped_to_patch_and_position(tmp_path):
     notes = load_review_notes(tmp_path)
     ident = "role/top/guide-fiora-renekton"
-    assert [hit.id for hit in search(notes, ident, "25.21", None, position="TOP")] == [ident]
-    assert search(notes, ident, "26.23", None, position="TOP") == []
-    assert search(notes, ident, "25.21", None, position="BOTTOM") == []
+    assert [hit.id for hit in search(notes, ident, "25.21", None, position="TOP",
+                                     champion_ids={114, 58})] == [ident]
+    assert search(notes, ident, "26.23", None, position="TOP", champion_ids={114, 58}) == []
+    assert search(notes, ident, "25.21", None, position="BOTTOM", champion_ids={114, 58}) == []
+    assert search(notes, ident, "25.21", None, position="TOP") == []
 
 
 @pytest.mark.parametrize(("document", "question", "section", "heading"), [

@@ -67,8 +67,13 @@ class CountingChat(ScriptedChat):
 
 
 def test_clear_role_request_uses_one_model_call(tmp_path):
+    class ValidRoleChat(CountingChat):
+        def stream(self, messages):
+            self.stream_calls += 1
+            yield AIMessageChunk(content="按视野覆盖与团队下一步核对。 [role/utility/vision-score]")
+
     service = Service(Settings(tmp_path))
-    chat = CountingChat()
+    chat = ValidRoleChat()
     service.chat = chat
     match = Match(
         match_id="ONE-CALL", server="HN1", patch="general", frames=[],
@@ -76,9 +81,12 @@ def test_clear_role_request_uses_one_model_call(tmp_path):
         player_performance=PlayerPerformance(vision_score=84),
         opponent_performance=PlayerPerformance(vision_score=56),
     )
-    result = service.run("a", "one-call", Review(question="这局辅助视野怎么提升？", match=match),
-                         on_token=lambda _: None)
+    result = service.run(
+        "a", "one-call", Review(question="这局辅助视野怎么提升？", match=match),
+        on_token=lambda _: None,
+    )
     assert result["evidence"][0]["tool"] == "search_notes"
+    assert "按视野覆盖与团队下一步核对" in result["answer"]
     assert chat.stream_calls == 1
     assert chat.structured_calls == 0
     assert chat.tool_calls == 0
@@ -105,6 +113,55 @@ def test_model_plans_calls_observes_and_cites(tmp_path):
     assert [item["id"] for item in result["citations"]] == ["review/gold"]
 
 
+def test_streaming_answer_retries_after_invalid_citation(tmp_path):
+    valid = "本局经济需要结合回合核对。 [review/gold]"
+
+    class FlakyChat(ScriptedChat):
+        def __init__(self):
+            self.calls = 0
+
+        def stream(self, messages):
+            self.calls += 1
+            yield AIMessageChunk(content="错误引用 [not-a-source]" if self.calls == 1 else valid)
+
+    chat = FlakyChat()
+    service = Service(Settings(tmp_path))
+    service.chat = chat
+    tokens = []
+    result = service.run(
+        "a", "retry-stream", Review(question="经济怎么理解？", plan=["search_notes"]),
+        on_token=tokens.append,
+    )
+
+    assert chat.calls == 2
+    assert tokens == [valid]
+    assert result["answer"] == valid
+    assert "not-a-source" not in result["answer"]
+
+
+def test_structured_answer_retries_after_invalid_citation(tmp_path):
+    class FlakyStructuredChat(ScriptedChat):
+        def __init__(self):
+            self.calls = 0
+
+        def with_structured_output(self, schema, **kwargs):
+            if schema.__name__ == "Interpretation":
+                self.calls += 1
+                if self.calls == 1:
+                    return RunnableLambda(lambda _: schema(text="错误引用 [not-a-source]", citations=["review/gold"]))
+                return RunnableLambda(lambda _: schema(text="按同一口径核对。", citations=["review/gold"]))
+            return super().with_structured_output(schema, **kwargs)
+
+    chat = FlakyStructuredChat()
+    service = Service(Settings(tmp_path))
+    service.chat = chat
+    result = service.run("a", "retry-structured", Review(question="经济怎么理解？", plan=["search_notes"]))
+
+    assert chat.calls == 2
+    assert "按同一口径核对" in result["answer"]
+    assert "not-a-source" not in result["answer"]
+
+
 def test_structured_answer_rejects_unknown_inline_citation(tmp_path):
     class InvalidInlineChat(ScriptedChat):
         def with_structured_output(self, schema, **kwargs):
@@ -116,6 +173,7 @@ def test_structured_answer_rejects_unknown_inline_citation(tmp_path):
     service.chat = InvalidInlineChat()
     result = service.run("a", "invalid-inline", Review(question="怎么计算？"))
     assert "unknown-source" not in result["answer"]
+    assert "不是模型回答" in result["answer"]
     assert "累计经济减去" in result["answer"]
     assert "review/gold" in {item["id"] for item in result["citations"]}
 
@@ -158,6 +216,55 @@ def test_model_cannot_publish_an_unsupported_numeric_threshold(tmp_path, streami
     assert "对位经济差等于" in result["answer"]
     assert "review/gold" in {item["id"] for item in result["citations"]}
     assert not tokens
+
+
+def test_streaming_answer_retries_after_invented_threshold(tmp_path):
+    class ThresholdChat(ScriptedChat):
+        def __init__(self):
+            self.calls = 0
+
+        def stream(self, messages):
+            self.calls += 1
+            if self.calls == 1:
+                yield AIMessageChunk(content="若10秒内未支援就是站位错误 [review/gold]")
+            else:
+                yield AIMessageChunk(content="复活后首次接团先看队友是否到位 [review/gold]")
+
+    chat = ThresholdChat()
+    service = Service(Settings(tmp_path))
+    service.chat = chat
+    result = service.run("a", "retry-threshold", Review(question="对位经济差怎么理解？", plan=["search_notes"]),
+                         on_token=lambda _: None)
+
+    assert chat.calls == 2
+    assert "10秒" not in result["answer"]
+    assert "队友是否到位" in result["answer"]
+
+
+def test_kb_tree_reroute_switches_collection_on_second_round(tmp_path):
+    """首查未选子库 → 路由 Agent 从 kb_tree 换分支（signatures）带新查询重查。"""
+
+    class RouteChat(ScriptedChat):
+        def __init__(self):
+            self.structured = []
+
+        def with_structured_output(self, schema, **kwargs):
+            self.structured.append(schema.__name__)
+            if schema.__name__ == "NextStep":
+                return RunnableLambda(lambda _: schema.model_validate({
+                    "action": "search_notes", "collection": "signatures", "query": "连续阵亡怎么分析"}))
+            return super().with_structured_output(schema, **kwargs)
+
+    service = Service(Settings(tmp_path))
+    chat = RouteChat()
+    service.chat = chat
+    result = service.run("a", "kb-reroute", Review(question="怎么计算？"))
+
+    assert "NextStep" in chat.structured
+    search_evidence = [e for e in result["evidence"] if e["tool"] == "search_notes"]
+    assert len(search_evidence) == 2
+    assert search_evidence[-1]["retrieval"]["collection"] == "signatures"
+    assert all(h["id"].startswith("ref/signature/") for h in search_evidence[-1]["hits"])
 
 
 def test_streaming_interpretation_respects_the_same_length_limit(tmp_path):
@@ -261,11 +368,21 @@ def test_streaming_review_http(tmp_path, monkeypatch, valid_citations):
         assert response.status_code == 200
         assert response.headers["content-type"].startswith("text/event-stream")
         events = [json.loads(line[6:]) for line in body.splitlines() if line.startswith("data: ")]
+        types = [event["type"] for event in events]
+        assert types[0] == "start" and types[-1] == "done"
+        assert set(types) <= {"start", "progress", "token", "reset_draft", "done"}
         if valid_citations:
-            assert [event["type"] for event in events] == ["start", "token", "done"]
-            assert events[1]["text"] == events[-1]["result"]["answer"]
+            assert "".join(e["text"] for e in events if e["type"] == "token") == events[-1]["result"]["answer"]
+            assert not any(e["type"] == "reset_draft" for e in events)
         else:
-            assert [event["type"] for event in events] == ["start", "done"]
+            assert any(e["type"] == "reset_draft" for e in events)
+            draft = ""
+            for event in events:
+                if event["type"] == "token":
+                    draft += event["text"]
+                elif event["type"] == "reset_draft":
+                    draft = ""
+            assert draft == ""
             assert "unknown-source" not in body
             assert "对位经济差等于" in events[-1]["result"]["answer"]
 

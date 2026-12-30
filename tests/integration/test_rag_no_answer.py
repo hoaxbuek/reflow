@@ -38,16 +38,22 @@ def test_web_reports_no_knowledge_with_stats_and_model_configured(tmp_path, ques
                             json={"question": question, "match": match.model_dump()})
         events = [json.loads(line[6:]) for line in reply.text.splitlines() if line.startswith("data: ")]
         answer = next(event["result"] for event in events if event["type"] == "done")
-        assert answer["answer"] == "没有匹配到能回答这个问题的资料。"
         evidence = answer["evidence"][0]
-        assert evidence["status"] == "no_data" and evidence["code"] == "knowledge_missing"
-        assert evidence["hits"] == []
-        assert "context" not in evidence and "focus_hits" not in evidence
-        assert service.chat.mock_calls == []
         if "苹果" in question:
+            # 非游戏领域问题：保持严格拒答，不拿本局经济数据作答、不调用模型。
+            assert answer["answer"] == "没有匹配到能回答这个问题的资料。"
+            assert evidence["status"] == "no_data" and evidence["code"] == "knowledge_missing"
+            assert evidence["hits"] == []
+            assert "context" not in evidence and "focus_hits" not in evidence
+            assert service.chat.mock_calls == []
             service.embeddings.embed_query.assert_called_once_with(question)
         else:
-            assert service.embeddings.mock_calls == []
+            # 游戏内未收录主题：保留本局确定性 context，输出明确声明与本局事实，不只回一句拒答。
+            assert evidence["code"] == "knowledge_missing"
+            assert evidence["hits"] == []
+            assert "context" in evidence
+            assert "未检索到匹配的外部攻略资料" in answer["answer"]
+            assert answer["answer"] != "没有匹配到能回答这个问题的资料。"
 
 
 def test_supported_patch_outranks_unrelated_or_other_patch_notes():
@@ -71,12 +77,21 @@ def test_match_position_filters_without_endgame_stats(tmp_path):
     other_role = Note(id="role/mid/filter-probe", patch="general", title="中路回城推线", source="过滤测试",
                       text="回城前尽量把兵线完整送进塔。", keywords=[question])
     notes = [*service.notes, other_role]
+    # 无对局但问题明确提到上单：问题措辞推断位置，中路探针同样被过滤。
     unfiltered = review_tools(None, notes, None).invoke("search_notes", {"query": question})
-    assert unfiltered["hits"][0]["id"] == other_role.id
+    assert unfiltered["retrieval"]["position_source"] == "question"
+    assert all(note["id"] != other_role.id for note in unfiltered["hits"])
+
+    # 与本局无关的中性查询不携带位置信号：位置专属笔记对池可见（用按 id 直查排除排名干扰）。
+    neutral = review_tools(None, notes, None).invoke("search_notes", {"query": "回城前怎么处理兵线"})
+    assert neutral["retrieval"].get("position") is None
+    probe_pool = search(notes, "role/mid/filter-probe", "26.23", None)
+    assert [n.id for n in probe_pool] == ["role/mid/filter-probe"]
+    assert search(notes, "role/mid/filter-probe", "26.23", None, position="TOP") == []
 
     result = review_tools(match, notes, None).invoke("search_notes", {"query": question})
     assert result["hits"]
-    assert all(note["id"].startswith(("role/top/", "review/")) for note in result["hits"])
+    assert all(note["id"].startswith(("role/top/", "review/", "ref/")) for note in result["hits"])
 
 
 def test_standalone_reference_lookup_can_report_no_knowledge_without_client(tmp_path):

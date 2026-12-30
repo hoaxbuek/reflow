@@ -3,67 +3,110 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const web = path.join(__dirname, '..', 'src', 'lol_agent', 'app', 'web');
+const root = path.join(__dirname, '..');
+const web = path.join(root, 'src', 'lol_agent', 'app', 'web');
 const read = name => fs.readFileSync(path.join(web, name), 'utf8');
+const exists = name => fs.existsSync(path.join(web, name));
 
-test('training.js uses the primary training goal endpoint', () => {
-  const source = read('training.js');
-  assert.match(source, /['"]\/training\/goal['"]/);
-  assert.doesNotMatch(source, /\/training\/cs-goal/);
-});
-
-test('trends page renders each average once and avoids redundant ternaries', () => {
-  const source = read('trends.js');
+test('peripheral views, panels and scripts are physically removed', () => {
   const html = read('index.html');
-  assert.doesNotMatch(source, /trendsGoldAvg|trendsCsAvg|trendsDeathAvg/);
-  assert.doesNotMatch(html, /trendsGoldAvg|trendsCsAvg|trendsDeathAvg/);
-  assert.doesNotMatch(source, /\? peak : peak/);
-  assert.doesNotMatch(source, /\? 0 : 0/);
-  assert.match(source, /const yMax = peak;/);
-  assert.match(source, /const baseline = 0;/);
-});
-
-test('harness.js keeps polling with bounded retry and backoff', () => {
-  const source = read('harness.js');
-  assert.match(source, /HARNESS_POLL_MAX_RETRIES/);
-  assert.match(source, /HARNESS_POLL_MAX_DELAY/);
-  assert.match(source, /scheduleHarnessPoll/);
-  assert.match(source, /error\.retryable !== false && failures < HARNESS_POLL_MAX_RETRIES/);
-  assert.match(source, /Math\.min\(HARNESS_POLL_MAX_DELAY/);
-});
-
-test('compare view reads cached games and renders the compare endpoint response', () => {
-  const source = read('compare.js');
-  const html = read('index.html');
-  assert.match(source, /'\/trends\?limit=20'/);
-  assert.match(source, /\/compare\?game_ids=/);
-  assert.match(source, /compare-table/);
-  assert.match(source, /compare-findings/);
-  for (const id of ['compareForm', 'compareGameA', 'compareGameB', 'compareGameC', 'compareResult', 'compareStatus']) {
-    assert.match(html, new RegExp(`id="${id}"`));
+  const app = read('app.js');
+  const api = fs.readFileSync(path.join(root, 'src', 'lol_agent', 'app', 'api.py'), 'utf8');
+  for (const script of ['compare.js', 'harness.js', 'highlights.js', 'live.js', 'training.js', 'trends.js', 'weekly.js']) {
+    assert.equal(exists(script), false, `${script} should be deleted`);
+    assert.ok(!html.includes(script), `${script} should not be referenced`);
   }
-  assert.match(html, /src="\/compare\.js"/);
-  assert.match(html, /data-view-target="compare"/);
-});
-
-test('weekly view loads the cached weekly report and exports Markdown', () => {
-  const source = read('weekly.js');
-  const html = read('index.html');
-  assert.match(source, /'\/reports\/weekly\?limit=10'/);
-  assert.match(source, /reflow-weekly-report\.md/);
-  assert.match(source, /markdown/);
-  assert.match(source, /weeklyPrint/);
-  for (const id of ['weeklyReport', 'weeklyStatus', 'weeklyExport', 'weeklyPrint', 'weeklyRefresh']) {
-    assert.match(html, new RegExp(`id="${id}"`));
+  for (const id of ['trends', 'compare', 'weekly', 'harness', 'highlights-panel', 'cs-training',
+    'liveCompanion', 'playerProfileDialog', 'playerProfileButton', 'shareButton']) {
+    assert.ok(!html.includes(`id="${id}"`), `removed element #${id} still present`);
   }
-  assert.match(html, /src="\/weekly\.js"/);
-  assert.match(html, /data-view-target="weekly"/);
+  assert.doesNotMatch(html, /data-view-target=/);
+  for (const route of ['/trends', '/training/', '/compare?', '/reports/', '/memory/profile', '/harness/', '/shares']) {
+    assert.ok(!app.includes(route), `app.js still calls ${route}`);
+    assert.ok(!api.includes(`"${route}`), `api.py still registers ${route}`);
+  }
+  assert.doesNotMatch(app, /playerProfileDialog|loadSharedMatch|createShareLink|approve_goal/);
 });
 
-test('new views stay mutually exclusive with existing light-theme views', () => {
+test('data stage and AI coach share one side-by-side workspace, prompt above answers', () => {
   const css = read('styles.css');
-  assert.match(css, /body\[data-view="compare"\] \.view-compare/);
-  assert.match(css, /body\[data-view="weekly"\] \.view-weekly/);
-  assert.match(css, /@media print/);
-  assert.match(read('app.js'), /compare: 'compareTitle', weekly: 'weeklyTitle'/);
+  const html = read('index.html');
+  const app = read('app.js');
+  const wsPos = html.indexOf('class="workspace"');
+  const dataPos = html.indexOf('id="dataStage"');
+  const coachPos = html.indexOf('class="panel coach-panel"');
+  assert.ok(wsPos > html.indexOf('id="overview"'));
+  assert.ok(dataPos > wsPos && coachPos > dataPos, 'data stage must precede coach inside workspace');
+  assert.ok(html.indexOf('id="chatForm"') < html.indexOf('id="suggestions"'));
+  assert.ok(html.indexOf('id="suggestions"') < html.indexOf('id="chatMessages"'));
+  assert.ok(html.includes('class="send-label">提问'));
+  assert.ok(css.includes('min-height: 78px; max-height: 160px'));
+  assert.ok(css.includes('grid-template-areas: "data coach"'));
+  assert.ok(css.includes('grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)'));
+  assert.ok(css.includes('body[data-view="overview"] { overflow: hidden; }'));
+  assert.ok(css.includes('grid-template-columns: minmax(0, 1fr) auto; gap: 6px;'));
+  assert.ok(css.includes('.data-tab-panels { flex: 1; min-height: 0; overflow-y: auto;'));
+  assert.ok(css.includes('.coach-panel .chat-messages { flex: 1 1 auto;'));
+  assert.ok(app.includes('function activateDataTab(name)'));
+  assert.ok(app.includes(".send-label').textContent = sending ? '取消' : '提问'"));
+  assert.ok(app.includes('/sessions/${encodeURIComponent(sessionId)}/review/stream'));
+  assert.ok(app.includes('citationPanel(citations)'));
+  assert.ok(app.includes('knowledge_base_label') && app.includes('知识库：'));
+  assert.ok(css.includes('.kb-badge'));
+  assert.ok(html.includes('/styles.css?v='));
+  assert.ok(html.includes('/app.js?v='));
+});
+
+test('data tabs switch without removing any single-match insight or replay DOM ids', () => {
+  const html = read('index.html');
+  const app = read('app.js');
+  for (const tab of ['overview', 'role', 'insights', 'replay']) {
+    assert.ok(html.includes(`data-data-tab="${tab}"`));
+    assert.ok(html.includes(`data-data-panel="${tab}"`));
+  }
+  for (const id of ['gold-analysis', 'goldChart', 'momentsList', 'inspectorMinute', 'selectedGold',
+    'rolePanel', 'roleMetrics', 'matchup-panel', 'matchupList', 'unspent-panel', 'unspentThreshold',
+    'roster-panel', 'rosterGrid', 'deathmap-panel', 'deathMap', 'replay-analysis', 'replayForm', 'replayFile']) {
+    assert.ok(html.includes(`id="${id}"`), `missing data id ${id}`);
+  }
+  assert.ok(app.includes("activateDataTab('replay');"));
+  assert.ok(app.includes("activateDataTab('overview'));"));
+});
+
+test('moment cards keep the two-row layout that avoids narrow vertical text', () => {
+  const css = read('styles.css');
+  assert.ok(css.includes('repeat(auto-fit, minmax(min(100%, 270px), 1fr))'));
+  assert.ok(css.includes('"marker time delta arrow"'));
+  assert.ok(css.includes('"copy copy copy copy"'));
+  assert.ok(css.includes('.overview-bottom-grid > .moments-section, .overview-bottom-grid > .inspector { grid-area: auto; min-width: 0; }'));
+});
+
+test('game modes separate ARAM, normal match and ranked UI semantics', () => {
+  const app = read('app.js');
+  assert.ok(app.includes("2400: '海克斯大乱斗'"));
+  assert.ok(app.includes("label: '大乱斗模式'"));
+  assert.ok(app.includes("label: '排位模式'"));
+  assert.ok(app.includes("label: '匹配模式'"));
+  assert.ok(app.includes('modeInfo(demoMatch).lane_based !== false'));
+  assert.ok(app.includes('不做固定分路对位'));
+});
+
+test('only single-match scripts load, in dependency order, and CSS only displays overview', () => {
+  const css = read('styles.css');
+  const html = read('index.html');
+  const scriptOrder = ['timeline.js', 'app.js', 'insights.js', 'replay.js', 'voice.js']
+    .map(name => html.indexOf(`src="/${name}`));
+  assert.ok(scriptOrder.every(index => index >= 0), 'all retained scripts are loaded');
+  assert.deepEqual([...scriptOrder].sort((a, b) => a - b), scriptOrder, 'scripts load in dependency order');
+  assert.ok(css.includes('.view-overview { display: block; }'));
+  for (const selector of ['.live-companion', '.highlights-panel', '.training-panel', '.view-trends',
+    '.view-weekly', '.view-compare', '.view-harness', '.player-profile-dialog']) {
+    assert.ok(!css.includes(selector), `dead CSS selector ${selector} still present`);
+  }
+  assert.ok(css.includes('.field-inline'), 'unspent-gold threshold input keeps its inline style');
+  const workspace = html.slice(html.indexOf('class="workspace"'), html.indexOf('id="pageFooter"'));
+  assert.equal((workspace.match(/data-stage/g) || []).length >= 1, true);
+  assert.equal((workspace.match(/class="canvas canvas-secondary"/g) || []).length, 0);
+  assert.equal((workspace.match(/class="inspector"/g) || []).length, 1);
+  assert.doesNotMatch(html, /<aside[^>]*<\/div>/);
 });

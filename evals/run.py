@@ -27,7 +27,9 @@ def evaluate(svc, cases):
             rr = 1/(1+hits.index(case["relevant"])) if case["relevant"] in hits else 0
         correct = case["expected"] in result["answer"]
         citation = f"[{case['source']}" in result["answer"] if "source" in case else None
-        handled = all("error" in e for e in evidence) if case.get("negative") else all("error" not in e for e in evidence)
+        handled = (
+            all("error" in e for e in evidence) if case.get("negative") else all("error" not in e for e in evidence)
+        )
         rows.append({"case": case["id"], "correct": correct, "citation": citation, "rr": rr,
                      "tool_successes": sum(e["status"] != "failed" for e in evidence),
                      "complete": correct and citation is not False and handled and not result["pending"],
@@ -74,7 +76,8 @@ def main():
             args.report.write_text(json.dumps(rows, ensure_ascii=False, indent=2), "utf-8")
         print(json.dumps(metrics, indent=2))
         baseline = json.loads((ROOT / "evals/baseline.json").read_text("utf-8"))
-        if not all(row["complete"] for row in conversation) or any(metrics[key] < value for key, value in baseline.items()):
+        if not all(row["complete"] for row in conversation) or any(
+                metrics[key] < value for key, value in baseline["minimums"].items()):
             raise SystemExit("评测指标低于基线")
 
 

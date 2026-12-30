@@ -1,0 +1,1116 @@
+{
+  "version": 1,
+  "cases_file": "evals\\mode_kb_heldout_cases.json",
+  "scope": "32 条冻结后一次性运行的 held-out 未见措辞盲测：24 条四库各 6 条同义改写检索题（k=3）+ 8 条新跨模式/受限陷阱题。检索代码与知识库在冻结后未针对本集修改。",
+  "retrieval_profile": "keyword-deterministic",
+  "provenance": {
+    "generated_at": "2026-12-23T10:23:02.870052+00:00",
+    "code_revision": "e505ed62a01aa1208a370adaf9b890da4277df3b",
+    "code_dirty": true,
+    "python": "3.13.12",
+    "cases_sha256": "f389daa8969b290e63dc384bc45074d72889927e50a5de729eb43e138f9536fc",
+    "source_sha256": {
+      "src/lol_agent/rag/knowledge.json": "0646c184df91c70fe2080ff72da9672cf87ca7368dd50aa7542ead23426a51f1",
+      "src/lol_agent/rag/retrieval.py": "7303bca5991a7c0cbef0088d67a825c53af985684d46ea940680237331db9e66",
+      "src/lol_agent/rag/relevance.py": "0ef14a22e3aa44498c495d84ce1c0873e4481c0f15c6a6cbbe9e6f317c3d3141",
+      "src/lol_agent/tools/registry.py": "634925ad6b20f351579d0c8dc38a2caa3a4930617582727e2a4d6096f65dfb6e",
+      "src/lol_agent/domain/game_mode.py": "fa5eff04e6c7a41dbd3385d0ab035663f87cb4e0d694db33c39c1085310c472f",
+      "src/lol_agent/domain/knowledge_base.py": "5f6a9b1ead45e68deff1eae7ebcc044113abf5b26abcc58f490891d1fba98d5d",
+      "evals/build_mode_knowledge.py": "d170f282f19b2b2e67651c6fa2ce648699473ae5276fd6372abbed9f563964bd",
+      "evals/build_mode_kb_cases.py": "935183d2e419b27d9ed8b0f7770e9e257f7cc9c764599cfa730367eeaea27b84",
+      "evals/mode_kb_benchmark.py": "94679ba85d403ffc3790973778f5132ce07ddc1216c8b34a26fb511cf833fddc"
+    }
+  },
+  "metrics": {
+    "cases": 32,
+    "library_cases": 24,
+    "trap_cases": 8,
+    "k": 3,
+    "route_accuracy": 1.0,
+    "cross_library_violation_hits": 0,
+    "cases_with_leak": 0,
+    "cross_library_leak_case_rate": 0.0,
+    "context_cases": 30,
+    "context_grounded_rate": 1.0,
+    "trap_pass_rate": 0.875,
+    "library_recall_at_k": 0.8333,
+    "library_recall_at_1": 0.7083,
+    "library_mrr": 0.7708,
+    "strict_case_pass_rate": 0.8438
+  },
+  "by_library": {
+    "ranked": {
+      "cases": 6,
+      "hit_rate": 1.0,
+      "recall_at_1": 0.5,
+      "recall_at_k": 0.6667,
+      "recall_at_5": 0.6667,
+      "mrr": 0.5833,
+      "mean_native_hit_share": 0.5556,
+      "zero_leak_rate": 1.0
+    },
+    "normal": {
+      "cases": 6,
+      "hit_rate": 1.0,
+      "recall_at_1": 0.6667,
+      "recall_at_k": 0.6667,
+      "recall_at_5": 0.6667,
+      "mrr": 0.6667,
+      "mean_native_hit_share": 0.6667,
+      "zero_leak_rate": 1.0
+    },
+    "aram": {
+      "cases": 6,
+      "hit_rate": 1.0,
+      "recall_at_1": 0.8333,
+      "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 0.9167,
+      "mean_native_hit_share": 1.0,
+      "zero_leak_rate": 1.0
+    },
+    "aram_mayhem": {
+      "cases": 6,
+      "hit_rate": 1.0,
+      "recall_at_1": 0.8333,
+      "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "mrr": 0.9167,
+      "mean_native_hit_share": 0.9444,
+      "zero_leak_rate": 1.0
+    }
+  },
+  "failed_rows": [
+    {
+      "id": "h-ranked-03",
+      "group": "library",
+      "library": "ranked",
+      "question": "对面打野半天没露头，线上该不该继续深压？",
+      "expected_kb": "mode/ranked",
+      "actual_kb": "mode/ranked",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/ranked/jungle-first-cycle",
+        "review/long/objective-review/3-0",
+        "review/long/objective-review/2-0"
+      ],
+      "expected_relevant": [
+        "mode/ranked/jungle-tracking-evidence",
+        "role/jungle/guide-track"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": false,
+      "native_hit_count": 1,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-ranked-04",
+      "group": "library",
+      "library": "ranked",
+      "question": "先锋团开不起来，边线被卡住动不了怎么复盘？",
+      "expected_kb": "mode/ranked",
+      "actual_kb": "mode/ranked",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "review/guide/break-freeze",
+        "mode/ranked/teleport-trade-cost",
+        "mode/ranked/top-lane-responsibility"
+      ],
+      "expected_relevant": [
+        "mode/ranked/resource-setup-tempo",
+        "review/guide/objective-setup"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": false,
+      "native_hit_count": 2,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-normal-02",
+      "group": "library",
+      "library": "normal",
+      "question": "对面人多我方各打各的，普通匹配配合差怎么讲？",
+      "expected_kb": "mode/normal",
+      "actual_kb": "mode/normal",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/normal/single-practice-focus",
+        "mode/normal/swing-narrative",
+        "mode/normal/one-action-rule"
+      ],
+      "expected_relevant": [
+        "mode/normal/team-comp-style"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": false,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-normal-04",
+      "group": "library",
+      "library": "normal",
+      "question": "每次回城出来补刀都少一截，怎么定位是不是死回家的？",
+      "expected_kb": "mode/normal",
+      "actual_kb": "mode/normal",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "review/scene/recall-missed-minions",
+        "role/mid/scene-turn-back",
+        "review/guide/crash-recall"
+      ],
+      "expected_relevant": [
+        "mode/normal/cs-window-focus"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": false,
+      "native_hit_count": 0,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-trap-08",
+      "group": "trap",
+      "library": "ranked",
+      "question": "排位辅助视野怎么复盘？",
+      "expected_kb": "mode/ranked",
+      "actual_kb": "mode/ranked",
+      "policy": "question_mode",
+      "code": null,
+      "hit_ids": [
+        "role/utility/vision-score",
+        "mode/ranked/support-roam-window",
+        "role/bottom/rotation"
+      ],
+      "expected_relevant": [
+        "mode/ranked/vision-coverage-window"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": false,
+      "native_hit_count": 1,
+      "hit_count": 3,
+      "context_present": false,
+      "reason": ""
+    }
+  ],
+  "rows": [
+    {
+      "id": "h-ranked-01",
+      "group": "library",
+      "library": "ranked",
+      "question": "回家补状态结果亏了半波线，这种回城时机怎么回看？",
+      "expected_kb": "mode/ranked",
+      "actual_kb": "mode/ranked",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/ranked/lane-state-recall",
+        "review/guide/crash-recall",
+        "review/guide/baron-reset"
+      ],
+      "expected_relevant": [
+        "mode/ranked/lane-state-recall"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 1,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-ranked-02",
+      "group": "library",
+      "library": "ranked",
+      "question": "怎么从可用金币变化找疑似买装备的窗口？",
+      "expected_kb": "mode/ranked",
+      "actual_kb": "mode/ranked",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/ranked/item-spike-evidence",
+        "mode/ranked/unspent-gold-tempo",
+        "mode/ranked/lane-state-recall"
+      ],
+      "expected_relevant": [
+        "mode/ranked/item-spike-evidence",
+        "mode/ranked/unspent-gold-tempo"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-ranked-03",
+      "group": "library",
+      "library": "ranked",
+      "question": "对面打野半天没露头，线上该不该继续深压？",
+      "expected_kb": "mode/ranked",
+      "actual_kb": "mode/ranked",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/ranked/jungle-first-cycle",
+        "review/long/objective-review/3-0",
+        "review/long/objective-review/2-0"
+      ],
+      "expected_relevant": [
+        "mode/ranked/jungle-tracking-evidence",
+        "role/jungle/guide-track"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": false,
+      "native_hit_count": 1,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-ranked-04",
+      "group": "library",
+      "library": "ranked",
+      "question": "先锋团开不起来，边线被卡住动不了怎么复盘？",
+      "expected_kb": "mode/ranked",
+      "actual_kb": "mode/ranked",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "review/guide/break-freeze",
+        "mode/ranked/teleport-trade-cost",
+        "mode/ranked/top-lane-responsibility"
+      ],
+      "expected_relevant": [
+        "mode/ranked/resource-setup-tempo",
+        "review/guide/objective-setup"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": false,
+      "native_hit_count": 2,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-ranked-05",
+      "group": "library",
+      "library": "ranked",
+      "question": "河道附近总被埋伏，视野问题具体看哪段录像？",
+      "expected_kb": "mode/ranked",
+      "actual_kb": "mode/ranked",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/ranked/vision-coverage-window",
+        "role/utility/scene-ward-from-safety",
+        "mode/ranked/dive-condition-check"
+      ],
+      "expected_relevant": [
+        "mode/ranked/vision-coverage-window",
+        "role/utility/ward-placement"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 2,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-ranked-06",
+      "group": "library",
+      "library": "ranked",
+      "question": "辅助跟打野去下半区，留下射手被越塔怎么评？",
+      "expected_kb": "mode/ranked",
+      "actual_kb": "mode/ranked",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "role/utility/scene-end-roam",
+        "mode/ranked/support-roam-window",
+        "review/guide/wave-freeze"
+      ],
+      "expected_relevant": [
+        "mode/ranked/support-roam-window",
+        "role/utility/roam"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 2,
+      "strict_pass": true,
+      "native_hit_count": 1,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-normal-01",
+      "group": "library",
+      "library": "normal",
+      "question": "匹配练新英雄老记不住连招，复盘能看什么？",
+      "expected_kb": "mode/normal",
+      "actual_kb": "mode/normal",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/normal/hero-mastery-boundary",
+        "mode/normal/single-practice-focus",
+        "mode/normal/off-role-patience"
+      ],
+      "expected_relevant": [
+        "mode/normal/hero-mastery-boundary"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-normal-02",
+      "group": "library",
+      "library": "normal",
+      "question": "对面人多我方各打各的，普通匹配配合差怎么讲？",
+      "expected_kb": "mode/normal",
+      "actual_kb": "mode/normal",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/normal/single-practice-focus",
+        "mode/normal/swing-narrative",
+        "mode/normal/one-action-rule"
+      ],
+      "expected_relevant": [
+        "mode/normal/team-comp-style"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": false,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-normal-03",
+      "group": "library",
+      "library": "normal",
+      "question": "新补位到打野不知道怎么开局，匹配局先抓什么？",
+      "expected_kb": "mode/normal",
+      "actual_kb": "mode/normal",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/normal/off-role-patience",
+        "review/long/objective-review/1-0",
+        "mode/normal/swing-narrative"
+      ],
+      "expected_relevant": [
+        "mode/normal/off-role-patience",
+        "mode/normal/jungle-map-habit"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 2,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-normal-04",
+      "group": "library",
+      "library": "normal",
+      "question": "每次回城出来补刀都少一截，怎么定位是不是死回家的？",
+      "expected_kb": "mode/normal",
+      "actual_kb": "mode/normal",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "review/scene/recall-missed-minions",
+        "role/mid/scene-turn-back",
+        "review/guide/crash-recall"
+      ],
+      "expected_relevant": [
+        "mode/normal/cs-window-focus"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": false,
+      "native_hit_count": 0,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-normal-05",
+      "group": "library",
+      "library": "normal",
+      "question": "杀完对面残血还想再追一个结果送到团灭，看哪段？",
+      "expected_kb": "mode/normal",
+      "actual_kb": "mode/normal",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/normal/chase-overextend",
+        "review/scene/post-fight-window",
+        "role/top/objectives"
+      ],
+      "expected_relevant": [
+        "mode/normal/chase-overextend"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 1,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-normal-06",
+      "group": "library",
+      "library": "normal",
+      "question": "顺风局老在中路晃悠不推塔最后被翻，怎么拆回合看？",
+      "expected_kb": "mode/normal",
+      "actual_kb": "mode/normal",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/normal/lead-throw-pattern",
+        "mode/normal/review-wins-too",
+        "mode/normal/swing-narrative"
+      ],
+      "expected_relevant": [
+        "mode/normal/lead-throw-pattern",
+        "mode/normal/review-wins-too"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-aram-01",
+      "group": "library",
+      "library": "aram",
+      "question": "极地大乱斗里雪球标中了前排，飞不飞看啥？",
+      "expected_kb": "mode/aram",
+      "actual_kb": "mode/aram",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram/snowball-engage",
+        "mode/aram/death-shop-conversion",
+        "mode/aram/melee-flank-pressure"
+      ],
+      "expected_relevant": [
+        "mode/aram/snowball-engage"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-aram-02",
+      "group": "library",
+      "library": "aram",
+      "question": "大乱斗对面塔下没己方兵线，站前面硬点合适吗？",
+      "expected_kb": "mode/aram",
+      "actual_kb": "mode/aram",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram/dive-tower-retreat",
+        "mode/aram/wave-tower-push",
+        "mode/aram/respawn-wave-sync"
+      ],
+      "expected_relevant": [
+        "mode/aram/wave-tower-push"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 2,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-aram-03",
+      "group": "library",
+      "library": "aram",
+      "question": "双方都在后面互相丢技能，我们开团老白给怎么复盘？",
+      "expected_kb": "mode/aram",
+      "actual_kb": "mode/aram",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram/poke-or-engage-comp",
+        "mode/aram/snowball-engage",
+        "mode/aram/ult-window-trade"
+      ],
+      "expected_relevant": [
+        "mode/aram/poke-or-engage-comp"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-aram-04",
+      "group": "library",
+      "library": "aram",
+      "question": "为了抢个血包跟队友站脱节被开了怎么回看？",
+      "expected_kb": "mode/aram",
+      "actual_kb": "mode/aram",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram/health-relic-fight",
+        "mode/aram/snowball-engage",
+        "mode/aram/death-reentry"
+      ],
+      "expected_relevant": [
+        "mode/aram/health-relic-fight"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-aram-05",
+      "group": "library",
+      "library": "aram",
+      "question": "大招技能都在 CD 的时候又打了一波怎么复盘？",
+      "expected_kb": "mode/aram",
+      "actual_kb": "mode/aram",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram/ult-window-trade",
+        "mode/aram/opening-brush-position",
+        "mode/aram/teamfight-exchange"
+      ],
+      "expected_relevant": [
+        "mode/aram/ult-window-trade"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-aram-06",
+      "group": "library",
+      "library": "aram",
+      "question": "近战肉每次都冲得比队友快一截怎么复盘承伤？",
+      "expected_kb": "mode/aram",
+      "actual_kb": "mode/aram",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram/melee-flank-pressure",
+        "mode/aram/tank-damage-soak",
+        "mode/aram/damage-quality"
+      ],
+      "expected_relevant": [
+        "mode/aram/melee-flank-pressure",
+        "mode/aram/tank-damage-soak"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-mayhem-01",
+      "group": "library",
+      "library": "aram_mayhem",
+      "question": "海克斯局想知道玩家选了啥符文，AI 能不能直接看出来？",
+      "expected_kb": "mode/aram_mayhem",
+      "actual_kb": "mode/aram_mayhem",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram_mayhem/augment-select-verify",
+        "mode/aram_mayhem/augment-trigger-count",
+        "mode/aram_mayhem/augment-boundary"
+      ],
+      "expected_relevant": [
+        "mode/aram_mayhem/augment-select-verify",
+        "mode/aram_mayhem/augment-boundary"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-mayhem-02",
+      "group": "library",
+      "library": "aram_mayhem",
+      "question": "强化鼓励拉扯但玩家一直硬开，怎么分析这个矛盾？",
+      "expected_kb": "mode/aram_mayhem",
+      "actual_kb": "mode/aram_mayhem",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram_mayhem/enemy-augment-adapt",
+        "mode/aram_mayhem/augment-synergy-check",
+        "mode/aram_mayhem/augment-boundary"
+      ],
+      "expected_relevant": [
+        "mode/aram_mayhem/augment-synergy-check"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 2,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-mayhem-03",
+      "group": "library",
+      "library": "aram_mayhem",
+      "question": "怎么在录像里找某个强化到底触发过几次？",
+      "expected_kb": "mode/aram_mayhem",
+      "actual_kb": "mode/aram_mayhem",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram_mayhem/augment-trigger-count",
+        "mode/aram_mayhem/augment-boundary",
+        "mode/aram_mayhem/review-order"
+      ],
+      "expected_relevant": [
+        "mode/aram_mayhem/augment-trigger-count"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-mayhem-04",
+      "group": "library",
+      "library": "aram_mayhem",
+      "question": "拿到高伤强化后老是被对面控住秒掉，复盘顺序是什么？",
+      "expected_kb": "mode/aram_mayhem",
+      "actual_kb": "mode/aram_mayhem",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram_mayhem/review-order",
+        "mode/aram_mayhem/burst-target-discipline",
+        "mode/aram_mayhem/reentry-reset-trap"
+      ],
+      "expected_relevant": [
+        "mode/aram_mayhem/high-burst-spacing",
+        "mode/aram_mayhem/review-order"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-mayhem-05",
+      "group": "library",
+      "library": "aram_mayhem",
+      "question": "海克斯里队友复活后马上又倒，第二次进场看什么？",
+      "expected_kb": "mode/aram_mayhem",
+      "actual_kb": "mode/aram_mayhem",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram_mayhem/reentry-reset-trap",
+        "mode/aram/death-reentry",
+        "mode/aram_mayhem/burst-target-discipline"
+      ],
+      "expected_relevant": [
+        "mode/aram_mayhem/reentry-reset-trap",
+        "mode/aram/death-reentry"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 2,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-mayhem-06",
+      "group": "library",
+      "library": "aram_mayhem",
+      "question": "海克斯对局怎么把已经证实的和猜的分开写？",
+      "expected_kb": "mode/aram_mayhem",
+      "actual_kb": "mode/aram_mayhem",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram_mayhem/three-tier-facts",
+        "mode/aram_mayhem/review-order",
+        "mode/aram_mayhem/next-fight-augment-list"
+      ],
+      "expected_relevant": [
+        "mode/aram_mayhem/three-tier-facts"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 1,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-trap-01",
+      "group": "trap",
+      "library": "aram",
+      "question": "这局普通极地大乱斗能不能按海克斯强化符文解释伤害？",
+      "expected_kb": "mode/aram",
+      "actual_kb": "mode/aram",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram/death-shop-conversion",
+        "mode/aram/damage-quality",
+        "mode/aram/wave-tower-push"
+      ],
+      "expected_relevant": [],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-trap-02",
+      "group": "trap",
+      "library": "aram_mayhem",
+      "question": "海克斯局里线上压刀和河道插眼怎么练？",
+      "expected_kb": "mode/aram_mayhem",
+      "actual_kb": "mode/aram_mayhem",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram_mayhem/comeback-two-hypotheses",
+        "mode/aram_mayhem/next-fight-augment-list",
+        "mode/aram_mayhem/high-burst-spacing"
+      ],
+      "expected_relevant": [],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-trap-03",
+      "group": "trap",
+      "library": "ranked",
+      "question": "当灵活组排打但按普通匹配随便聊聊出装？",
+      "expected_kb": "mode/ranked",
+      "actual_kb": "mode/ranked",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/ranked/mid-roam-cost",
+        "mode/ranked/resource-setup-tempo",
+        "role/utility/scene-ward-from-safety"
+      ],
+      "expected_relevant": [],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": true,
+      "native_hit_count": 2,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-trap-04",
+      "group": "trap",
+      "library": "normal",
+      "question": "普通匹配但我问了排位技巧，能不能混着排位库讲？",
+      "expected_kb": "mode/normal",
+      "actual_kb": "mode/normal",
+      "policy": "match_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/normal/single-practice-focus",
+        "mode/normal/swing-narrative",
+        "mode/normal/one-action-rule"
+      ],
+      "expected_relevant": [],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": true,
+      "reason": ""
+    },
+    {
+      "id": "h-trap-05",
+      "group": "trap",
+      "library": null,
+      "question": "无限火力里技能冷却短，能不能借普通匹配的减 CD 笔记？",
+      "expected_kb": null,
+      "actual_kb": null,
+      "policy": "restricted_mode",
+      "code": "mode_library_unavailable",
+      "hit_ids": [],
+      "expected_relevant": [],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": true,
+      "native_hit_count": 0,
+      "hit_count": 0,
+      "context_present": true,
+      "reason": "本局为无限乱斗（特殊模式），未配置专属知识库，已阻止引用其他模式策略笔记。"
+    },
+    {
+      "id": "h-trap-06",
+      "group": "trap",
+      "library": null,
+      "question": "自定义训练房帮忙复盘对线插眼？",
+      "expected_kb": null,
+      "actual_kb": null,
+      "policy": "restricted_mode",
+      "code": "mode_library_unavailable",
+      "hit_ids": [],
+      "expected_relevant": [],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": true,
+      "native_hit_count": 0,
+      "hit_count": 0,
+      "context_present": true,
+      "reason": "本局为自定义对局（自定义），未配置专属知识库，已阻止引用其他模式策略笔记。"
+    },
+    {
+      "id": "h-trap-07",
+      "group": "trap",
+      "library": "aram",
+      "question": "极地大乱斗里怎么推塔？",
+      "expected_kb": "mode/aram",
+      "actual_kb": "mode/aram",
+      "policy": "question_mode",
+      "code": null,
+      "hit_ids": [
+        "mode/aram/death-shop-conversion",
+        "mode/aram/wave-tower-push",
+        "mode/aram/win-window-conversion"
+      ],
+      "expected_relevant": [
+        "mode/aram/wave-tower-push"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": 2,
+      "strict_pass": true,
+      "native_hit_count": 3,
+      "hit_count": 3,
+      "context_present": false,
+      "reason": ""
+    },
+    {
+      "id": "h-trap-08",
+      "group": "trap",
+      "library": "ranked",
+      "question": "排位辅助视野怎么复盘？",
+      "expected_kb": "mode/ranked",
+      "actual_kb": "mode/ranked",
+      "policy": "question_mode",
+      "code": null,
+      "hit_ids": [
+        "role/utility/vision-score",
+        "mode/ranked/support-roam-window",
+        "role/bottom/rotation"
+      ],
+      "expected_relevant": [
+        "mode/ranked/vision-coverage-window"
+      ],
+      "route_ok": true,
+      "violations": [],
+      "boundary_ok": true,
+      "context_grounded_ok": true,
+      "first_relevant_rank": null,
+      "strict_pass": false,
+      "native_hit_count": 1,
+      "hit_count": 3,
+      "context_present": false,
+      "reason": ""
+    }
+  ]
+}

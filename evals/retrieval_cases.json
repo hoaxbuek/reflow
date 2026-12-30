@@ -3,81 +3,133 @@
     "id": "gold-definition",
     "kind": "knowledge",
     "question": "对位经济差如何计算？",
-    "relevant": ["review/gold"],
-    "expected": ["累计经济"]
+    "relevant": [
+      "review/gold"
+    ],
+    "expected": [
+      "累计经济"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "video-evidence",
     "kind": "knowledge",
     "question": "兵线位置需要回看录像吗？",
-    "relevant": ["review/evidence"],
-    "expected": ["录像"]
+    "relevant": [
+      "review/evidence"
+    ],
+    "expected": [
+      "录像"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "top-teleport",
     "kind": "knowledge",
     "question": "上单传送和边线节奏怎么判断",
     "position": "TOP",
-    "relevant": ["role/top/teleport-tempo"]
+    "relevant": [
+      "role/top/teleport-tempo"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "jungle-invade",
     "kind": "knowledge",
     "question": "打野入侵怎么评估线权和撤退",
     "position": "JUNGLE",
-    "relevant": ["role/jungle/invade"]
+    "relevant": [
+      "role/jungle/invade"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "mid-roam",
     "kind": "knowledge",
     "question": "中单游走前为什么先处理兵线",
     "position": "MIDDLE",
-    "relevant": ["role/mid/roam"]
+    "relevant": [
+      "role/mid/roam"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "bottom-damage",
     "kind": "knowledge",
     "question": "射手总伤害和分均伤害怎么看",
     "position": "BOTTOM",
-    "relevant": ["role/bottom/damage"]
+    "relevant": [
+      "role/bottom/damage"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "utility-control",
     "kind": "knowledge",
     "question": "辅助控制时长怎么分析",
     "position": "UTILITY",
-    "relevant": ["role/utility/control"]
+    "relevant": [
+      "role/utility/control"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "bottom-tower-prehit",
     "kind": "knowledge",
     "question": "塔下远程兵要先摸一下吗",
     "position": "BOTTOM",
-    "relevant": ["role/bottom/scene-tower-prehit"]
+    "relevant": [
+      "role/bottom/scene-tower-prehit"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "no-answer-skin",
     "kind": "no_answer",
     "question": "峡谷皮肤售价",
-    "expected": ["没有匹配"]
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "no-answer-pie",
     "kind": "no_answer",
     "question": "苹果派用多少度烤？",
-    "expected": ["没有匹配"]
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "no-answer-phone",
     "kind": "no_answer",
     "question": "英雄联盟可以在苹果手机上玩吗？",
-    "expected": ["没有匹配"]
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "no-answer-matchup",
     "kind": "no_answer",
     "question": "鳄鱼打剑姬一级怎么换血？",
-    "expected": ["没有匹配"]
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "match-cn-15",
@@ -85,9 +137,15 @@
     "question": "15 分钟我落后多少？",
     "match": "cn-review-001",
     "minute": 15,
-    "plan": ["lane_gold"],
-    "expected": ["-1287"],
-    "source": "CN-REVIEW-001@15m"
+    "plan": [
+      "lane_gold"
+    ],
+    "expected": [
+      "-1287"
+    ],
+    "source": "CN-REVIEW-001@15m",
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "match-cn-10",
@@ -95,9 +153,15 @@
     "question": "10 分钟双方经济是多少？",
     "match": "cn-review-001",
     "minute": 10,
-    "plan": ["lane_gold"],
-    "expected": ["-2106"],
-    "source": "CN-REVIEW-001@10m"
+    "plan": [
+      "lane_gold"
+    ],
+    "expected": [
+      "-2106"
+    ],
+    "source": "CN-REVIEW-001@10m",
+    "split": "dev",
+    "challenge": "seed"
   },
   {
     "id": "match-demo-15",
@@ -105,8 +169,759 @@
     "question": "15 分钟我落后多少？",
     "match": "demo",
     "minute": 15,
-    "plan": ["lane_gold"],
-    "expected": ["-410"],
-    "source": "DEMO-CN-001@15m"
+    "plan": [
+      "lane_gold"
+    ],
+    "expected": [
+      "-410"
+    ],
+    "source": "DEMO-CN-001@15m",
+    "split": "dev",
+    "challenge": "seed"
+  },
+  {
+    "id": "role-top-metrics",
+    "kind": "knowledge",
+    "question": "上单经济和承伤该怎么评价？",
+    "position": "TOP",
+    "relevant": [
+      "role/top/metrics"
+    ],
+    "expected": [
+      "承伤"
+    ],
+    "split": "test",
+    "challenge": "role"
+  },
+  {
+    "id": "role-top-wave-recall",
+    "kind": "knowledge",
+    "question": "上单回城前怎么判断该慢推还是快推？",
+    "position": "TOP",
+    "relevant": [
+      "role/top/wave-recall"
+    ],
+    "expected": [
+      "兵线"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-top-teleport-tempo",
+    "kind": "knowledge",
+    "question": "上单传送亏了还是赚了怎么看？",
+    "position": "TOP",
+    "relevant": [
+      "role/top/teleport-tempo"
+    ],
+    "expected": [
+      "传送"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-top-objectives",
+    "kind": "knowledge",
+    "question": "上半区资源团总慢一步怎么复盘？",
+    "position": "TOP",
+    "relevant": [
+      "role/top/objectives"
+    ],
+    "expected": [
+      "先动权"
+    ],
+    "split": "test",
+    "challenge": "role"
+  },
+  {
+    "id": "role-top-teamfight",
+    "kind": "knowledge",
+    "question": "上单团战该前排还是侧翼怎么判断？",
+    "position": "TOP",
+    "relevant": [
+      "role/top/teamfight"
+    ],
+    "expected": [
+      "前排"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-top-vision-deaths",
+    "kind": "knowledge",
+    "question": "上单总被打野抓死该看哪些证据？",
+    "position": "TOP",
+    "relevant": [
+      "role/top/vision-deaths"
+    ],
+    "expected": [
+      "视野"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-jungle-path",
+    "kind": "knowledge",
+    "question": "打野开局路线怎么复盘？",
+    "position": "JUNGLE",
+    "relevant": [
+      "role/jungle/path"
+    ],
+    "expected": [
+      "路线"
+    ],
+    "split": "test",
+    "challenge": "role"
+  },
+  {
+    "id": "role-jungle-efficiency",
+    "kind": "knowledge",
+    "question": "打野刷野效率只看速度吗？",
+    "position": "JUNGLE",
+    "relevant": [
+      "role/jungle/efficiency"
+    ],
+    "expected": [
+      "状态"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-jungle-gank-window",
+    "kind": "knowledge",
+    "question": "打野击抓总失败要看什么？",
+    "position": "JUNGLE",
+    "relevant": [
+      "role/jungle/gank-window"
+    ],
+    "expected": [
+      "兵线"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-jungle-objectives",
+    "kind": "knowledge",
+    "question": "打野丢中立资源只怪惩戒吗？",
+    "position": "JUNGLE",
+    "relevant": [
+      "role/jungle/objectives"
+    ],
+    "expected": [
+      "惩戒"
+    ],
+    "split": "test",
+    "challenge": "role"
+  },
+  {
+    "id": "role-jungle-invade",
+    "kind": "knowledge",
+    "question": "打野入侵老被抓怎么分析？",
+    "position": "JUNGLE",
+    "relevant": [
+      "role/jungle/invade"
+    ],
+    "expected": [
+      "入侵"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-jungle-teamfight-metrics",
+    "kind": "knowledge",
+    "question": "打野只用伤害评价团战合适吗？",
+    "position": "JUNGLE",
+    "relevant": [
+      "role/jungle/teamfight-metrics"
+    ],
+    "expected": [
+      "职责"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-mid-priority",
+    "kind": "knowledge",
+    "question": "中单推完线就算有线权吗？",
+    "position": "MIDDLE",
+    "relevant": [
+      "role/mid/priority"
+    ],
+    "expected": [
+      "状态"
+    ],
+    "split": "test",
+    "challenge": "role"
+  },
+  {
+    "id": "role-mid-trade",
+    "kind": "knowledge",
+    "question": "中单换血赚了怎么判断？",
+    "position": "MIDDLE",
+    "relevant": [
+      "role/mid/trade"
+    ],
+    "expected": [
+      "换血"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-mid-roam",
+    "kind": "knowledge",
+    "question": "中单游走前为什么先处理兵线？",
+    "position": "MIDDLE",
+    "relevant": [
+      "role/mid/roam"
+    ],
+    "expected": [
+      "游走"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-mid-jungle-vision",
+    "kind": "knowledge",
+    "question": "中单和打野河道联动怎么做？",
+    "position": "MIDDLE",
+    "relevant": [
+      "role/mid/jungle-vision"
+    ],
+    "expected": [
+      "河道"
+    ],
+    "split": "test",
+    "challenge": "role"
+  },
+  {
+    "id": "role-mid-teamfight",
+    "kind": "knowledge",
+    "question": "中单团战站位怎么复盘？",
+    "position": "MIDDLE",
+    "relevant": [
+      "role/mid/teamfight"
+    ],
+    "expected": [
+      "站位"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-mid-damage-economy",
+    "kind": "knowledge",
+    "question": "中单总伤害高就算打得好吗？",
+    "position": "MIDDLE",
+    "relevant": [
+      "role/mid/damage-economy"
+    ],
+    "expected": [
+      "分均伤害"
+    ],
+    "focus": "damage_per_minute",
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-bottom-farm",
+    "kind": "knowledge",
+    "question": "射手漏兵和经济落后怎么定位？",
+    "position": "BOTTOM",
+    "relevant": [
+      "role/bottom/farm"
+    ],
+    "expected": [
+      "漏兵"
+    ],
+    "focus": "farm",
+    "split": "test",
+    "challenge": "role"
+  },
+  {
+    "id": "role-bottom-damage",
+    "kind": "knowledge",
+    "question": "射手总伤害和分均伤害怎么看？",
+    "position": "BOTTOM",
+    "relevant": [
+      "role/bottom/damage"
+    ],
+    "expected": [
+      "分均伤害"
+    ],
+    "focus": "damage_per_minute",
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-bottom-trade-support",
+    "kind": "knowledge",
+    "question": "射手和辅助换血不同步怎么复盘？",
+    "position": "BOTTOM",
+    "relevant": [
+      "role/bottom/trade-support"
+    ],
+    "expected": [
+      "协同"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-bottom-recall-items",
+    "kind": "knowledge",
+    "question": "射手回城买装备为什么还会亏？",
+    "position": "BOTTOM",
+    "relevant": [
+      "role/bottom/recall-items"
+    ],
+    "expected": [
+      "回城"
+    ],
+    "split": "test",
+    "challenge": "role"
+  },
+  {
+    "id": "role-bottom-teamfight-position",
+    "kind": "knowledge",
+    "question": "射手团战输出低是站位问题吗？",
+    "position": "BOTTOM",
+    "relevant": [
+      "role/bottom/teamfight-position"
+    ],
+    "expected": [
+      "站位"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-bottom-rotation",
+    "kind": "knowledge",
+    "question": "射手推完一塔后要不要转线？",
+    "position": "BOTTOM",
+    "relevant": [
+      "role/bottom/rotation"
+    ],
+    "expected": [
+      "转线"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-utility-vision-score",
+    "kind": "knowledge",
+    "question": "辅助视野得分高就等于视野好吗？",
+    "position": "UTILITY",
+    "relevant": [
+      "role/utility/vision-score"
+    ],
+    "expected": [
+      "守卫覆盖"
+    ],
+    "focus": "vision_score",
+    "split": "test",
+    "challenge": "role"
+  },
+  {
+    "id": "role-utility-ward-placement",
+    "kind": "knowledge",
+    "question": "辅助插眼应该看哪些时机？",
+    "position": "UTILITY",
+    "relevant": [
+      "role/utility/ward-placement"
+    ],
+    "expected": [
+      "插眼"
+    ],
+    "focus": "wards_placed",
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-utility-deward",
+    "kind": "knowledge",
+    "question": "辅助排眼多就等于控制视野好吗？",
+    "position": "UTILITY",
+    "relevant": [
+      "role/utility/deward"
+    ],
+    "expected": [
+      "排眼"
+    ],
+    "focus": "wards_killed",
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-utility-control",
+    "kind": "knowledge",
+    "question": "辅助控制时长低该怎么练？",
+    "position": "UTILITY",
+    "relevant": [
+      "role/utility/control"
+    ],
+    "expected": [
+      "控制时长"
+    ],
+    "focus": "time_ccing_others",
+    "split": "test",
+    "challenge": "role"
+  },
+  {
+    "id": "role-utility-roam",
+    "kind": "knowledge",
+    "question": "辅助游走什么时候不该去？",
+    "position": "UTILITY",
+    "relevant": [
+      "role/utility/roam"
+    ],
+    "expected": [
+      "射手"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "role-utility-teamfight",
+    "kind": "knowledge",
+    "question": "辅助团战该开团还是保护怎么判断？",
+    "position": "UTILITY",
+    "relevant": [
+      "role/utility/teamfight"
+    ],
+    "expected": [
+      "保护"
+    ],
+    "split": "dev",
+    "challenge": "role"
+  },
+  {
+    "id": "para-top-metrics",
+    "position": "TOP",
+    "question": "玩上单只看击杀够吗，经济和对线承压要怎么看？",
+    "expected": [
+      "承伤"
+    ],
+    "relevant": [
+      "role/top/metrics"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-top-wave-recall",
+    "position": "TOP",
+    "question": "准备回城时，上路兵线该怎么处理才不容易亏？",
+    "expected": [
+      "兵线"
+    ],
+    "relevant": [
+      "role/top/wave-recall"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-top-teleport",
+    "position": "TOP",
+    "question": "传送落地以后，怎样判断这次支援值不值？",
+    "expected": [
+      "传送"
+    ],
+    "relevant": [
+      "role/top/teleport-tempo"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-jungle-path",
+    "position": "JUNGLE",
+    "question": "打野前几级的刷野顺序应该怎么检查？",
+    "expected": [
+      "路线"
+    ],
+    "relevant": [
+      "role/jungle/path"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-jungle-efficiency",
+    "position": "JUNGLE",
+    "question": "刷野快是不是就代表打野节奏好？",
+    "expected": [
+      "状态"
+    ],
+    "relevant": [
+      "role/jungle/efficiency"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-jungle-gank",
+    "position": "JUNGLE",
+    "question": "gank 一直抓不到人，要先核对哪些线上条件？",
+    "expected": [
+      "兵线"
+    ],
+    "relevant": [
+      "role/jungle/gank-window"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-mid-priority",
+    "position": "MIDDLE",
+    "question": "中路把兵线推过去以后，为什么不能直接认定自己能先动？",
+    "expected": [
+      "状态"
+    ],
+    "relevant": [
+      "role/mid/priority"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-mid-trade",
+    "position": "MIDDLE",
+    "question": "中路一波换血有没有占便宜，要比较什么？",
+    "expected": [
+      "换血"
+    ],
+    "relevant": [
+      "role/mid/trade"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-mid-roam",
+    "position": "MIDDLE",
+    "question": "想去边路游走，出发前中线要处理成什么样？",
+    "expected": [
+      "游走"
+    ],
+    "relevant": [
+      "role/mid/roam"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-bottom-farm",
+    "position": "BOTTOM",
+    "question": "AD 补刀少了以后，怎样区分漏刀和后续经济问题？",
+    "expected": [
+      "漏兵"
+    ],
+    "relevant": [
+      "role/bottom/farm"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-bottom-damage",
+    "position": "BOTTOM",
+    "question": "射手伤害很高但经济一般，评价时还应该看哪个效率指标？",
+    "expected": [
+      "分均伤害"
+    ],
+    "relevant": [
+      "role/bottom/damage"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-bottom-teamfight",
+    "position": "BOTTOM",
+    "question": "AD 团战打不出输出，除了装备还要看什么位置选择？",
+    "expected": [
+      "站位"
+    ],
+    "relevant": [
+      "role/bottom/teamfight-position"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-utility-vision",
+    "position": "UTILITY",
+    "question": "辅助视野分很高，为什么仍然可能没做好视野？",
+    "expected": [
+      "守卫覆盖"
+    ],
+    "relevant": [
+      "role/utility/vision-score"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-utility-control",
+    "position": "UTILITY",
+    "question": "辅助控制时间偏短，训练时应该先抓哪项数据？",
+    "expected": [
+      "控制时长"
+    ],
+    "relevant": [
+      "role/utility/control"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "para-utility-roam",
+    "position": "UTILITY",
+    "question": "辅助离开下路去游走前，为什么要先看射手处境？",
+    "expected": [
+      "射手"
+    ],
+    "relevant": [
+      "role/utility/roam"
+    ],
+    "kind": "knowledge",
+    "split": "test",
+    "challenge": "paraphrase"
+  },
+  {
+    "id": "hard-negative-top-skin",
+    "kind": "no_answer",
+    "position": "TOP",
+    "question": "上单哪个英雄皮肤手感最好？",
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "test",
+    "challenge": "hard_negative"
+  },
+  {
+    "id": "hard-negative-jungle-price",
+    "kind": "no_answer",
+    "position": "JUNGLE",
+    "question": "打野英雄哪个皮肤最贵？",
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "test",
+    "challenge": "hard_negative"
+  },
+  {
+    "id": "hard-negative-mid-runes",
+    "kind": "no_answer",
+    "position": "MIDDLE",
+    "question": "中单符文页怎么命名最好听？",
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "test",
+    "challenge": "hard_negative"
+  },
+  {
+    "id": "hard-negative-bottom-voice",
+    "kind": "no_answer",
+    "position": "BOTTOM",
+    "question": "射手英雄语音台词有哪些？",
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "test",
+    "challenge": "hard_negative"
+  },
+  {
+    "id": "hard-negative-utility-shop",
+    "kind": "no_answer",
+    "position": "UTILITY",
+    "question": "辅助英雄皮肤在商店怎么买？",
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "test",
+    "challenge": "hard_negative"
+  },
+  {
+    "id": "hard-negative-tft-bottom",
+    "kind": "no_answer",
+    "question": "云顶之弈射手阵容怎么搭配？",
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "test",
+    "challenge": "hard_negative"
+  },
+  {
+    "id": "hard-negative-mobile-jungle",
+    "kind": "no_answer",
+    "question": "LOL 手游打野英雄排行榜是什么？",
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "test",
+    "challenge": "hard_negative"
+  },
+  {
+    "id": "hard-negative-transfer",
+    "kind": "no_answer",
+    "position": "TOP",
+    "question": "上单选手转会费是多少？",
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "test",
+    "challenge": "hard_negative"
+  },
+  {
+    "id": "hard-negative-item-price",
+    "kind": "no_answer",
+    "position": "UTILITY",
+    "question": "辅助装备商店售价多少钱？",
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "test",
+    "challenge": "hard_negative"
+  },
+  {
+    "id": "hard-negative-champion-build",
+    "kind": "no_answer",
+    "position": "MIDDLE",
+    "question": "中单英雄出门装价格总共多少金币？",
+    "expected": [
+      "没有匹配"
+    ],
+    "split": "test",
+    "challenge": "hard_negative"
   }
 ]

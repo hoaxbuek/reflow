@@ -1,0 +1,17 @@
+[
+  {"id":"para-top-metrics","position":"TOP","question":"玩上单只看击杀够吗，经济和对线承压要怎么看？","expected":["承伤"],"relevant":["role/top/metrics"]},
+  {"id":"para-top-wave-recall","position":"TOP","question":"准备回城时，上路兵线该怎么处理才不容易亏？","expected":["兵线"],"relevant":["role/top/wave-recall"]},
+  {"id":"para-top-teleport","position":"TOP","question":"传送落地以后，怎样判断这次支援值不值？","expected":["传送"],"relevant":["role/top/teleport-tempo"]},
+  {"id":"para-jungle-path","position":"JUNGLE","question":"打野前几级的刷野顺序应该怎么检查？","expected":["路线"],"relevant":["role/jungle/path"]},
+  {"id":"para-jungle-efficiency","position":"JUNGLE","question":"刷野快是不是就代表打野节奏好？","expected":["状态"],"relevant":["role/jungle/efficiency"]},
+  {"id":"para-jungle-gank","position":"JUNGLE","question":"gank 一直抓不到人，要先核对哪些线上条件？","expected":["兵线"],"relevant":["role/jungle/gank-window"]},
+  {"id":"para-mid-priority","position":"MIDDLE","question":"中路把兵线推过去以后，为什么不能直接认定自己能先动？","expected":["状态"],"relevant":["role/mid/priority"]},
+  {"id":"para-mid-trade","position":"MIDDLE","question":"中路一波换血有没有占便宜，要比较什么？","expected":["换血"],"relevant":["role/mid/trade"]},
+  {"id":"para-mid-roam","position":"MIDDLE","question":"想去边路游走，出发前中线要处理成什么样？","expected":["游走"],"relevant":["role/mid/roam"]},
+  {"id":"para-bottom-farm","position":"BOTTOM","question":"AD 补刀少了以后，怎样区分漏刀和后续经济问题？","expected":["漏兵"],"relevant":["role/bottom/farm"]},
+  {"id":"para-bottom-damage","position":"BOTTOM","question":"射手伤害很高但经济一般，评价时还应该看哪个效率指标？","expected":["分均伤害"],"relevant":["role/bottom/damage"]},
+  {"id":"para-bottom-teamfight","position":"BOTTOM","question":"AD 团战打不出输出，除了装备还要看什么位置选择？","expected":["站位"],"relevant":["role/bottom/teamfight-position"]},
+  {"id":"para-utility-vision","position":"UTILITY","question":"辅助视野分很高，为什么仍然可能没做好视野？","expected":["守卫覆盖"],"relevant":["role/utility/vision-score"]},
+  {"id":"para-utility-control","position":"UTILITY","question":"辅助控制时间偏短，训练时应该先抓哪项数据？","expected":["控制时长"],"relevant":["role/utility/control"]},
+  {"id":"para-utility-roam","position":"UTILITY","question":"辅助离开下路去游走前，为什么要先看射手处境？","expected":["射手"],"relevant":["role/utility/roam"]}
+]

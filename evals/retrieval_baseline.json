@@ -1,14 +1,22 @@
 {
-  "recall_at_1": 1.0,
-  "recall_at_k": 1.0,
-  "mrr": 1.0,
-  "e2e_recall_at_k": 1.0,
-  "e2e_mrr": 1.0,
-  "citation_valid_rate": 1.0,
-  "citation_ref_rate": 1.0,
-  "citation_support_rate": 1.0,
-  "citation_grounded_rate": 1.0,
-  "citation_accuracy": 1.0,
-  "abstention_rate": 1.0,
-  "answer_accuracy": 1.0
+  "version": 2,
+  "description": "70 条扩展集的确定性回归底线；不是质量目标，允许并保留当前已知的 2 条同义改写失败。",
+  "minimums": {
+    "case_pass_rate": 0.971,
+    "recall_at_1": 0.849,
+    "recall_at_k": 0.962,
+    "mrr": 0.902,
+    "e2e_recall_at_k": 0.962,
+    "e2e_mrr": 0.902,
+    "citation_valid_rate": 1.0,
+    "citation_ref_rate": 0.982,
+    "citation_support_rate": 0.964,
+    "citation_grounded_rate": 1.0,
+    "citation_accuracy": 0.964,
+    "abstention_rate": 1.0,
+    "answer_accuracy": 0.971
+  },
+  "maximums": {
+    "false_abstention_rate": 0.02
+  }
 }

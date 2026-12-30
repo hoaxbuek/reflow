@@ -63,7 +63,9 @@ def test_search_merges_duplicate_urls_and_keeps_sources(search_http):
     brave = next(request for request in calls if request.url.host.startswith("api.search."))
     tavily = next(request for request in calls if request.url.host == "api.tavily.com")
     assert brave.url.params["freshness"] == "pw" and brave.headers["X-Subscription-Token"] == "brave-fake"
-    assert json.loads(tavily.content)["time_range"] == "week" and tavily.headers["Authorization"] == "Bearer tavily-fake"
+    assert (
+        json.loads(tavily.content)["time_range"] == "week" and tavily.headers["Authorization"] == "Bearer tavily-fake"
+    )
 
 
 def test_agent_search_falls_back_and_does_not_load_a_match(tmp_path, search_http):

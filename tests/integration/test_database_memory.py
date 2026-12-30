@@ -44,14 +44,17 @@ def test_mysql_redis_reuses_connections_and_rolls_back_failed_transactions(datab
             with pytest.raises(ValueError, match="test rollback"):
                 with memory.transaction() as cursor:
                     cursor.execute(
-                        "INSERT INTO reflow_memory_facts(user_key,name,value,updated_at) "
-                        "VALUES(%s,'goal',%s,UTC_TIMESTAMP(6))",
-                        (key, "测试"),
+                        "INSERT INTO reflow_memory_approvals(operation,user_key,action,approved,recorded_at) "
+                        "VALUES(%s,%s,'review_plan',1,UTC_TIMESTAMP(6))",
+                        (f"rollback-{key}", key),
                     )
                     raise ValueError("test rollback")
-            assert memory.goal(key) is None
+            with memory.transaction() as cursor:
+                cursor.execute("SELECT COUNT(*) FROM reflow_memory_approvals WHERE operation=%s", (f"rollback-{key}",))
+                assert cursor.fetchone()[0] == 0
         finally:
-            memory.forget_goal(key)
+            with memory.transaction() as cursor:
+                cursor.execute("DELETE FROM reflow_memory_approvals WHERE user_key=%s", (key,))
 
         with memory.saver() as before:
             pass
@@ -83,38 +86,34 @@ def test_mysql_redis_allows_concurrent_trace_writes(database_memory_settings):
                 memory.forget_session(key)
 
 
-def test_mysql_redis_migrates_pending_review_and_persists_goal(tmp_path, database_memory_settings):
+def test_mysql_redis_migrates_pending_review_and_approvals(tmp_path, database_memory_settings):
     settings = database_memory_settings
     legacy = Service(Settings(tmp_path / "legacy"))
     user = f"db-test-{uuid4().hex}"
     key = user_key(user)
     session = "review"
     match = load_match(Path(__file__).parents[2] / "examples" / "cn-match.json")
-    legacy.memory.decide(key, f"{user}:old", "save_goal", True, "复盘补刀")
+    legacy.memory.decide(key, f"{user}:old", "review_plan", True)
     pending = legacy.run(user, session, Review(question="15 分钟经济差多少？", minute=15, match=match,
-                                              plan=["lane_gold"], training_goal="复盘回城"))["pending"][0]
+                                              plan=["lane_gold"], review_plan=True))["pending"][0]
     live = Service(settings)
     try:
-        assert live.memory.goal(key) is None
         assert import_sqlite_memory(settings, legacy.settings.data_dir) == {
-            "facts": 1, "approvals": 1, "sessions": 1, "traces": 1,
+            "facts": 0, "approvals": 1, "sessions": 1, "traces": 1,
         }
         assert import_sqlite_memory(settings, legacy.settings.data_dir) == {
             "facts": 0, "approvals": 0, "sessions": 0, "traces": 0,
         }
-        assert live.memory.goal(key) == "复盘补刀"
-        assert live.memory.goal(user_key(user + "-other")) is None
 
         result = live.run(user, session, Decision(approve=True, approval_id=pending["approval_id"]))
         assert not result["pending"]
         restarted = Service(settings)
-        assert restarted.memory.goal(key) == "复盘回城"
         trace = restarted.session_trace(user, session, trace_id=result["trace_id"])["entries"]
         assert [(row["kind"], row["status"]) for row in trace] == [("resume", "completed"), ("review", "paused")]
         paused_note = trace[-1]["result"]["task_note"]
         assert paused_note["task_state"]["status"] == "waiting_approval"
         assert paused_note["blocker"][0]["code"] == "approval_required"
-        assert paused_note["action"] == [{"kind": "save_goal", "approval_id": pending["approval_id"]}]
+        assert paused_note["action"] == [{"kind": "review_plan", "approval_id": pending["approval_id"]}]
         note = trace[0]["result"]["task_note"]
         assert note["task_state"]["status"] == "completed" and note["action"] == []
         assert any(item.get("source") == "DEMO-CN-001@15m" for item in note["conclusion"])
@@ -131,10 +130,8 @@ def test_mysql_redis_migrates_pending_review_and_persists_goal(tmp_path, databas
         restarted.forget_session(user, session)
         with restarted.memory.saver() as saver:
             assert saver.get_tuple(config) is None
-        assert restarted.memory.goal(key) == "复盘回城"
         assert restarted.session_trace(user, session)["entries"] == []
     finally:
         live.forget_session(user, session)
-        live.memory.forget_goal(key)
         with live.memory.transaction() as cursor:
             cursor.execute("DELETE FROM reflow_memory_approvals WHERE user_key=%s", (key,))

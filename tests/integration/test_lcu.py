@@ -49,17 +49,27 @@ def test_stale_auth_and_redaction(tmp_path):
 
 
 def test_bottom_role_aliases_find_support_opponent():
-    player = {"participantId": 5, "teamId": 100, "championId": 147,
-              "timeline": {"lane": "BOTTOM", "role": "SUPPORT"}}
-    enemy_support = {"participantId": 10, "teamId": 200, "championId": 518,
-                     "timeline": {"lane": "BOTTOM", "role": "SUPPORT"}}
-    enemy_carry = {"participantId": 9, "teamId": 200, "championId": 222,
-                   "timeline": {"lane": "BOTTOM", "role": "CARRY"}}
+    player = {"participantId": 5, "teamId": 100, "championId": 147, "teamPosition": "UTILITY"}
+    enemy_support = {"participantId": 10, "teamId": 200, "championId": 518, "teamPosition": "UTILITY"}
+    enemy_carry = {"participantId": 9, "teamId": 200, "championId": 222, "teamPosition": "BOTTOM"}
     game = {"participants": [player, enemy_support, enemy_carry]}
     assert position(player) == "UTILITY"
     assert position(enemy_support) == "UTILITY"
     assert position(enemy_carry) == "BOTTOM"
     assert find_opponent(game, player, None) == enemy_support
+
+
+def test_timeline_lane_alone_is_not_used_to_guess_position_or_opponent():
+    # timeline.lane 会把带传送的上单标成 JUNGLE；没有官方 teamPosition 时宁可空缺也不猜对位。
+    player = {"participantId": 1, "teamId": 100, "championId": 31, "spell1Id": 12,
+              "timeline": {"lane": "JUNGLE", "role": "NONE"}}
+    enemy_a = {"participantId": 6, "teamId": 200, "championId": 2,
+               "timeline": {"lane": "JUNGLE", "role": "NONE"}}
+    enemy_b = {"participantId": 7, "teamId": 200, "championId": 9,
+               "timeline": {"lane": "JUNGLE", "role": "NONE"}}
+    game = {"participants": [player, enemy_a, enemy_b]}
+    assert position(player) is None
+    assert find_opponent(game, player, None, allow_solo=True) is None
 
 
 def test_snapshot_keeps_opponent_fields_and_roster_stats():
@@ -88,14 +98,12 @@ def test_snapshot_keeps_opponent_fields_and_roster_stats():
 
 
 def test_role_performance_from_client_stats():
-    player = {"participantId": 5, "teamId": 100, "championId": 147,
-              "timeline": {"lane": "BOTTOM", "role": "SUPPORT"},
+    player = {"participantId": 5, "teamId": 100, "championId": 147, "teamPosition": "UTILITY",
               "stats": {"visionScore": 84, "wardsPlaced": 33, "wardsKilled": 9,
                         "timeCCingOthers": 37, "totalDamageDealtToChampions": 12332,
                         "totalDamageTaken": 17500, "goldEarned": 8744,
                         "totalMinionsKilled": 20, "neutralMinionsKilled": 0}}
-    opponent = {"participantId": 10, "teamId": 200, "championId": 518,
-                "timeline": {"lane": "BOTTOM", "role": "SUPPORT"},
+    opponent = {"participantId": 10, "teamId": 200, "championId": 518, "teamPosition": "UTILITY",
                 "stats": {"visionScore": 56, "wardsPlaced": 30, "wardsKilled": 6,
                           "timeCCingOthers": 62, "totalDamageDealtToChampions": 14235}}
     game = {"gameId": 43, "platformId": "HN1", "gameVersion": "16.22",

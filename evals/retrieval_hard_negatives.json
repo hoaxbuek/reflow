@@ -1,0 +1,12 @@
+[
+  {"id":"hard-negative-top-skin","kind":"no_answer","position":"TOP","question":"上单哪个英雄皮肤手感最好？","expected":["没有匹配"]},
+  {"id":"hard-negative-jungle-price","kind":"no_answer","position":"JUNGLE","question":"打野英雄哪个皮肤最贵？","expected":["没有匹配"]},
+  {"id":"hard-negative-mid-runes","kind":"no_answer","position":"MIDDLE","question":"中单符文页怎么命名最好听？","expected":["没有匹配"]},
+  {"id":"hard-negative-bottom-voice","kind":"no_answer","position":"BOTTOM","question":"射手英雄语音台词有哪些？","expected":["没有匹配"]},
+  {"id":"hard-negative-utility-shop","kind":"no_answer","position":"UTILITY","question":"辅助英雄皮肤在商店怎么买？","expected":["没有匹配"]},
+  {"id":"hard-negative-tft-bottom","kind":"no_answer","question":"云顶之弈射手阵容怎么搭配？","expected":["没有匹配"]},
+  {"id":"hard-negative-mobile-jungle","kind":"no_answer","question":"LOL 手游打野英雄排行榜是什么？","expected":["没有匹配"]},
+  {"id":"hard-negative-transfer","kind":"no_answer","position":"TOP","question":"上单选手转会费是多少？","expected":["没有匹配"]},
+  {"id":"hard-negative-item-price","kind":"no_answer","position":"UTILITY","question":"辅助装备商店售价多少钱？","expected":["没有匹配"]},
+  {"id":"hard-negative-champion-build","kind":"no_answer","position":"MIDDLE","question":"中单英雄出门装价格总共多少金币？","expected":["没有匹配"]}
+]

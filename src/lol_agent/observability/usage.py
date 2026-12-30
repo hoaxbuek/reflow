@@ -48,8 +48,15 @@ class ModelUsage(BaseCallbackHandler):
             priced = usage and (self.settings.input_price or self.settings.output_price)
             cost = ((input_tokens * self.settings.input_price + output_tokens * self.settings.output_price)
                     / 1_000_000 if priced else None)
-            call = {"stage": stage, "model": model, "status": status, "elapsed_ms": round((perf_counter()-started)*1000, 2),
-                    "input_tokens": input_tokens, "output_tokens": output_tokens, "estimated_cost": cost}
+            call = {
+                "stage": stage,
+                "model": model,
+                "status": status,
+                "elapsed_ms": round((perf_counter() - started) * 1000, 2),
+                "input_tokens": input_tokens,
+                "output_tokens": output_tokens,
+                "estimated_cost": cost,
+            }
             self._calls.append(call)
         emit("usage", **(self.fields | call))
 

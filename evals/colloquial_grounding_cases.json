@@ -1,0 +1,216 @@
+{
+  "version": "v1-frozen-2026-12-30",
+  "description": "分层口语中文数值接地盲测集：5 类各 3 对（支持/不支持），用于测量 grounded_quantities 的真实漏检率与误拦率。",
+  "cases": [
+    {
+      "id": "fg-pos-1",
+      "category": "fuzzy_gold",
+      "answer": "10 分钟经济有 3000 块。[s]",
+      "source": "10 分钟累计经济 3000 金币。",
+      "expected_grounded": true
+    },
+    {
+      "id": "fg-neg-1",
+      "category": "fuzzy_gold",
+      "answer": "10 分钟经济快三千块。[s]",
+      "source": "10 分钟累计经济 1800 金币。",
+      "expected_grounded": false
+    },
+    {
+      "id": "fg-pos-2",
+      "category": "fuzzy_gold",
+      "answer": "这波对位落后 500 块。[s]",
+      "source": "10 分钟对位经济差 -500 金币。",
+      "expected_grounded": true
+    },
+    {
+      "id": "fg-neg-2",
+      "category": "fuzzy_gold",
+      "answer": "对位经济差快三千块。[s]",
+      "source": "10 分钟对位经济差 -400 金币。",
+      "expected_grounded": false
+    },
+    {
+      "id": "fg-pos-3",
+      "category": "fuzzy_gold",
+      "answer": "当前只领先 2000 金币。[s]",
+      "source": "我方领先 2000 金币。",
+      "expected_grounded": true
+    },
+    {
+      "id": "fg-neg-3",
+      "category": "fuzzy_gold",
+      "answer": "当前只领先两千多金币。[s]",
+      "source": "我方领先 400 金币。",
+      "expected_grounded": false
+    },
+    {
+      "id": "cd-pos-1",
+      "category": "skill_cooldown",
+      "answer": "大招冷却还差 5 秒。[s]",
+      "source": "大招冷却剩余 5 秒。",
+      "expected_grounded": true
+    },
+    {
+      "id": "cd-neg-1",
+      "category": "skill_cooldown",
+      "answer": "大招差五秒转好。[s]",
+      "source": "双方上次回城时间相差 5 秒。",
+      "expected_grounded": false
+    },
+    {
+      "id": "cd-pos-2",
+      "category": "skill_cooldown",
+      "answer": "闪现冷却还有 20 秒。[s]",
+      "source": "闪现冷却 20 秒。",
+      "expected_grounded": true
+    },
+    {
+      "id": "cd-neg-2",
+      "category": "skill_cooldown",
+      "answer": "闪现还有 20 秒。[s]",
+      "source": "对手阵亡后 20 秒复活。",
+      "expected_grounded": false
+    },
+    {
+      "id": "cd-pos-3",
+      "category": "skill_cooldown",
+      "answer": "大招 CD 剩余 12 秒。[s]",
+      "source": "大招冷却剩余 12 秒。",
+      "expected_grounded": true
+    },
+    {
+      "id": "cd-neg-3",
+      "category": "skill_cooldown",
+      "answer": "大招还差 12 秒。[s]",
+      "source": "距离小龙刷新还有 12 秒。",
+      "expected_grounded": false
+    },
+    {
+      "id": "hp-pos-1",
+      "category": "hp_colloquial",
+      "answer": "接团时还剩 50% 血量。[s]",
+      "source": "画面观察：接团时英雄血量 50%。",
+      "expected_grounded": true
+    },
+    {
+      "id": "hp-neg-1",
+      "category": "hp_colloquial",
+      "answer": "进场时还剩半血。[s]",
+      "source": "10 分钟累计经济 3200 金币，未做画面核验。",
+      "expected_grounded": false
+    },
+    {
+      "id": "hp-pos-2",
+      "category": "hp_colloquial",
+      "answer": "撤退时只剩 30% 血。[s]",
+      "source": "画面观察：撤退时血量 30%。",
+      "expected_grounded": true
+    },
+    {
+      "id": "hp-neg-2",
+      "category": "hp_colloquial",
+      "answer": "撤退时只剩三成血。[s]",
+      "source": "12 分钟线上补刀 82 刀，无画面血量读数。",
+      "expected_grounded": false
+    },
+    {
+      "id": "hp-pos-3",
+      "category": "hp_colloquial",
+      "answer": "对拼前血量还有 80%。[s]",
+      "source": "画面观察：对拼前血量 80%。",
+      "expected_grounded": true
+    },
+    {
+      "id": "hp-neg-3",
+      "category": "hp_colloquial",
+      "answer": "残血强行换血导致阵亡。[s]",
+      "source": "9 分钟阵亡 1 次，无血量画面记录。",
+      "expected_grounded": false
+    },
+    {
+      "id": "rt-pos-1",
+      "category": "approx_ratio",
+      "answer": "该对位胜率 53%。[s]",
+      "source": "版本对位胜率 53%。",
+      "expected_grounded": true
+    },
+    {
+      "id": "rt-neg-1",
+      "category": "approx_ratio",
+      "answer": "该对位只有三成胜率。[s]",
+      "source": "版本对位胜率 53%。",
+      "expected_grounded": false
+    },
+    {
+      "id": "rt-pos-2",
+      "category": "approx_ratio",
+      "answer": "该强化胜率五成。[s]",
+      "source": "海克斯强化版本胜率 50%。",
+      "expected_grounded": true
+    },
+    {
+      "id": "rt-neg-2",
+      "category": "approx_ratio",
+      "answer": "这套出装超过六成胜率。[s]",
+      "source": "该出装登场率 12%，胜率 49%。",
+      "expected_grounded": false
+    },
+    {
+      "id": "rt-pos-3",
+      "category": "approx_ratio",
+      "answer": "团队参团率 70%。[s]",
+      "source": "本局参团率 70%。",
+      "expected_grounded": true
+    },
+    {
+      "id": "rt-neg-3",
+      "category": "approx_ratio",
+      "answer": "这波胜率七成多。[s]",
+      "source": "本局对位经济差 -200 金币。",
+      "expected_grounded": false
+    },
+    {
+      "id": "wv-pos-1",
+      "category": "wave_colloquial",
+      "answer": "回城亏了 1 波兵。[s]",
+      "source": "回城时机失误，亏了 1 波兵。",
+      "expected_grounded": true
+    },
+    {
+      "id": "wv-neg-1",
+      "category": "wave_colloquial",
+      "answer": "回城亏了一大波兵。[s]",
+      "source": "10 分钟补刀 80 刀，对位经济差 -150 金币。",
+      "expected_grounded": false
+    },
+    {
+      "id": "wv-pos-2",
+      "category": "wave_colloquial",
+      "answer": "推进消耗了 2 波兵线。[s]",
+      "source": "推塔窗口消耗 2 波兵线。",
+      "expected_grounded": true
+    },
+    {
+      "id": "wv-neg-2",
+      "category": "wave_colloquial",
+      "answer": "游走漏了两波兵。[s]",
+      "source": "8 分钟游走中路未拿到击杀。",
+      "expected_grounded": false
+    },
+    {
+      "id": "wv-pos-3",
+      "category": "wave_colloquial",
+      "answer": "塔下损失 6 个补刀。[s]",
+      "source": "塔下漏刀 6 刀。",
+      "expected_grounded": true
+    },
+    {
+      "id": "wv-neg-3",
+      "category": "wave_colloquial",
+      "answer": "塔下亏了三波兵。[s]",
+      "source": "14 分钟总补刀 100 刀。",
+      "expected_grounded": false
+    }
+  ]
+}

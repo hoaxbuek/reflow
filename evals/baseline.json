@@ -1,1 +1,11 @@
-{"answer_accuracy":1.0,"task_completion":1.0,"expected_citation_present":1.0,"recall_at_3":1.0,"mrr":1.0}
+{
+  "version": 2,
+  "description": "8 条确定性回归用例的防退化底线，不是质量目标：样本量小，五项指标当前实测全为 1.0，没有区分度。检索与引用质量的主要门禁由 evals/retrieval_eval（70 条）与 evals/mode_kb_benchmark（100 条）承担，两者都按实测值设门槛并保留已知失败。",
+  "minimums": {
+    "answer_accuracy": 1.0,
+    "task_completion": 1.0,
+    "expected_citation_present": 1.0,
+    "recall_at_3": 1.0,
+    "mrr": 1.0
+  }
+}

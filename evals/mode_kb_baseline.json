@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "description": "分模式知识库防退化门槛：路由与跨库隔离为硬门槛，Recall 门槛不低于已实测基线。",
+  "minimums": {
+    "route_accuracy": 1.0,
+    "context_grounded_rate": 1.0,
+    "trap_pass_rate": 1.0,
+    "library_recall_at_k": 1.0,
+    "library_recall_at_1": 0.9,
+    "strict_case_pass_rate": 1.0
+  },
+  "maximums": {
+    "cross_library_violation_hits": 0,
+    "cases_with_leak": 0,
+    "cross_library_leak_case_rate": 0.0
+  }
+}

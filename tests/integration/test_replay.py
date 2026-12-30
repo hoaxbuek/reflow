@@ -223,7 +223,9 @@ def test_rofl_drop_analyzes_local_timeline(tmp_path, monkeypatch):
 
         followup = client.post(review, headers=headers, json={"question": "那6分钟经济呢？"}).json()
         assert "累计金币为 1,800" in followup["answer"]
-        rediscovered = client.post(review, headers=headers, json={"question": "这场有哪些反超？", "match": report["match"]}).json()
+        rediscovered = client.post(
+            review, headers=headers, json={"question": "这场有哪些反超？", "match": report["match"]}
+        ).json()
         assert "领先方变化 1 次" in rediscovered["answer"]
         foreign = client.post(review, headers={"Authorization": "Bearer other-replay-token"},
                               json={"question": "05:00 发生了什么？", "replay_refs": [report["replay_ref"]]})
@@ -280,7 +282,9 @@ def test_imported_replay_preserves_explicit_gold_scope(tmp_path):
 
 
 def test_chat_uses_visual_observations_only_in_their_time_window(tmp_path):
-    settings = Settings.from_env({"LOL_DATA_DIR": str(tmp_path), "LOL_API_TOKENS": '{"replay-vision":"test-replay-token"}'})
+    settings = Settings.from_env(
+        {"LOL_DATA_DIR": str(tmp_path), "LOL_API_TOKENS": '{"replay-vision":"test-replay-token"}'}
+    )
     headers = {"Authorization": "Bearer test-replay-token"}
     with TestClient(create_app(settings)) as client:
         client.app.state.vision = ScriptedVision(True)
