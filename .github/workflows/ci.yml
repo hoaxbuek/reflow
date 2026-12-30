@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: pip install -e ".[dev,mcp]"
+      - run: pip install -e ".[dev,mcp,models]"
       - run: ruff check src tests evals
       - name: Prepare RAG runtime data for tests and read-only container mount
         env:
