@@ -37,13 +37,10 @@ def traced(name, fn, on_node, cancellation=None):
 
 
 def build(memory, saver, notes, chat, embeddings, settings, on_token=None, on_node=None, on_context=None, *,
-          training_progress=None, player_profile=None, cancellation=None,
-          goal_reader=None, goal_note_key=None):
+          cancellation=None, on_progress=None, on_reset=None):
     graph = StateGraph(ReviewState)
     for name, fn in nodes(memory, notes, chat, embeddings, settings, on_token=on_token, on_context=on_context,
-                          training_progress=training_progress, player_profile=player_profile,
-                          cancellation=cancellation, goal_reader=goal_reader,
-                          goal_note_key=goal_note_key).items():
+                          cancellation=cancellation, on_progress=on_progress, on_reset=on_reset).items():
         graph.add_node(name, traced(name, fn, on_node, cancellation))
     graph.add_edge(START, "plan")
     graph.add_conditional_edges("plan", lambda s: "approve_plan" if s["request"]["review_plan"] else "choose")
@@ -57,14 +54,20 @@ def build(memory, saver, notes, chat, embeddings, settings, on_token=None, on_no
         evidence = state["evidence"][-1]
         if evidence["tool"] in UTILITY_ACTIONS:
             return next_step(state)
-        if evidence.get("code") == "knowledge_missing" and not request["plan"] and not request["review_plan"]:
-            return "report"
-        if chat and not request["plan"] and not request["review_plan"] and state["step"] < min(2, settings.max_rounds):
-            return "reconsider"
+        # 只有用户显式传入的 plan / review_plan 才锁定步骤，不允许补查改写。
+        if chat and not request.get("plan") and not request.get("review_plan"):
+            limit = min(2, settings.max_rounds)
+            if not state.get("direct") and state["step"] < limit:
+                return "reconsider"
+            # 快路径（direct）保留省调用优势：仅当首步证据不足且已有本局 context 依托时补查一次，
+            # 纯空拒答（无 context 无 hits）不消耗额外模型补查规划调用。
+            has_context = any((e.get("context") or {}).get("text") for e in state["evidence"])
+            insufficient = evidence.get("status") != "ok" or "error" in evidence
+            if state.get("direct") and insufficient and has_context and state["step"] < limit:
+                return "reconsider"
         return next_step(state)
 
     graph.add_conditional_edges("execute", after_tool)
     graph.add_conditional_edges("reconsider", next_step)
-    graph.add_conditional_edges("report", lambda s: "approve_goal" if s["request"]["training_goal"] and not s["cancelled"] else END)
-    graph.add_edge("approve_goal", END)
+    graph.add_edge("report", END)
     return graph.compile(checkpointer=saver)

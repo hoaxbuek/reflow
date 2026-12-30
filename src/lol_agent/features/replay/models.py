@@ -108,7 +108,9 @@ def replay_timeline_answer(match: Match, question: str, minute: int, clip: dict 
             start, end = min(times), max(times)
     elif minutes:
         start, end = min(minutes), max(minutes) + (59999 if len(minutes) == 1 else 0)
-    elif any(word in question for word in _TURNS) and not (clip and any(word in question for word in ("这波", "片段", "短片"))):
+    elif any(word in question for word in _TURNS) and not (
+        clip and any(word in question for word in ("这波", "片段", "短片"))
+    ):
         overview = analyze(match, gold_scope(question))
         largest = overview.get("largest")
         start, end = (largest["start_ms"], largest["end_ms"]) if largest else (0, 60000)
@@ -132,14 +134,23 @@ def replay_timeline_answer(match: Match, question: str, minute: int, clip: dict 
                                  f"经济差 {change['before']:+,} → {change['after']:+,} 金币。")
     else:
         snapshot_at = times[0] if len(times) == 1 else start
-        player_frames = [frame for frame in match.frames
-                         if abs((frame.timestamp_ms if frame.timestamp_ms is not None else frame.minute * 60000) - snapshot_at) <= 1000]
+        player_frames = [
+            frame
+            for frame in match.frames
+            if abs((frame.timestamp_ms if frame.timestamp_ms is not None else frame.minute * 60000) - snapshot_at)
+            <= 1000
+        ]
         gold = [point for point in match.gold_points if abs(point.timestamp_ms - snapshot_at) <= 1000]
         if player_frames:
             frame = player_frames[0]
-            line = f"{clock(frame.timestamp_ms if frame.timestamp_ms is not None else frame.minute * 60000)} 快照中，你的累计金币为 {frame.player_gold:,}。"
+            line = (
+                f"{clock(frame.timestamp_ms if frame.timestamp_ms is not None else frame.minute * 60000)} 快照中，"
+                f"你的累计金币为 {frame.player_gold:,}。"
+            )
             if frame.opponent_gold is not None:
-                line += f"对手累计金币为 {frame.opponent_gold:,}，对位经济差 {frame.player_gold-frame.opponent_gold:+,}。"
+                line += (
+                    f"对手累计金币为 {frame.opponent_gold:,}，对位经济差 {frame.player_gold - frame.opponent_gold:+,}。"
+                )
             if "等级" in question and frame.level is not None:
                 line += f"等级 {frame.level}。"
             if "补刀" in question and frame.lane_cs is not None:
@@ -160,12 +171,16 @@ def replay_timeline_answer(match: Match, question: str, minute: int, clip: dict 
 
     source = f"{match.match_id}@replay-{start}-{end}"
     result = {"source": source, "window": {"start_ms": start, "end_ms": end}, "key_events": events[:8]}
-    visual = [] if not clip else [item for item in clip["observations"] if all(start <= t <= end for t in item["times"])]
+    visual = (
+        [] if not clip else [item for item in clip["observations"] if all(start <= t <= end for t in item["times"])]
+    )
     if visual:
         result["visual_source"] = f"{match.match_id}@clip-{clip['start_ms']}-{clip['end_ms']}"
         lines.append(f"匹配到已分析的回放画面 [{result['visual_source']}]。")
         lines.extend(f"{'、'.join(map(clock, item['times']))} {item['text']}" for item in visual)
         lines.append(clip["limitations"])
-    elif any(word in question for word in ("为什么", "怎么输", "怎么打", "开团", "走位", "站位", "技能", "视野", "谁先")):
+    elif any(
+        word in question for word in ("为什么", "怎么输", "怎么打", "开团", "走位", "站位", "技能", "视野", "谁先")
+    ):
         lines.append("时间线可以核对事件先后。开团意图、走位和技能细节需要对应时段的画面。")
     return {**result, "text": "\n".join(lines)}

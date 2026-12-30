@@ -40,7 +40,7 @@ def summarize_task(state: dict, pending: list[dict], *, error_type: str | None =
                    active: bool = False) -> TaskNote | None:
     request = state.get("request") or {}
     plan = state.get("plan") or request.get("plan") or []
-    if not (len(plan) > 1 or request.get("review_plan") or request.get("training_goal") or pending):
+    if not (len(plan) > 1 or request.get("review_plan") or pending):
         return None
 
     attempted = []
@@ -57,9 +57,6 @@ def summarize_task(state: dict, pending: list[dict], *, error_type: str | None =
             blockers.append(TaskBlocker(code=code, tool=tool, detail=item.get("error", "本步未取得所需证据。")[:280]))
             actions.append(TaskAction(kind="retry_tool" if code == "tool_failed" else "provide_evidence", tool=tool))
     conclusion = [TaskFinding(source=source, text=text[:240]) for source, text in list(findings.items())[:5]]
-    if state.get("training_goal_saved") is not None:
-        text = "训练目标已保存。" if state["training_goal_saved"] else "玩家选择跳过保存训练目标。"
-        conclusion.append(TaskFinding(text=text))
 
     if error_type:
         status = "failed"

@@ -13,8 +13,7 @@ class ReviewState(TypedDict, total=False):
     answer: str
     history: list[dict]
     history_summary: list[dict]
-    previous_goal: str | None
     previous_task_note: dict | None
-    training_goal_saved: bool | None
     cancelled: bool
     direct: bool
+    route: dict | None

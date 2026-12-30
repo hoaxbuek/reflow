@@ -29,7 +29,6 @@
     ttsOn: '朗读已开启，回答会自动播放 / Read aloud on — answers will be spoken',
     ttsOff: '朗读已关闭 / Read aloud off',
     sending: '正在分析中，请稍候再试 / Analysis in progress — please wait',
-    readOnly: '只读分享不支持语音提问，仍可使用朗读 / Read-only share: voice ask is off, read aloud still works',
     askLabel: '语音提问 / Voice',
     askListeningLabel: '停止聆听 / Stop listening',
     askUnavailableLabel: '语音提问不可用 / Voice n/a',
@@ -70,13 +69,10 @@
 
   function syncAvailability() {
     if (!askButton) return;
-    const blocked = Boolean(chatInput?.disabled || R.state?.readOnly);
-    askButton.disabled = !speechSupported || blocked;
+    askButton.disabled = !speechSupported;
     if (!speechSupported) {
       askLabel.textContent = TEXT.askUnavailableLabel;
       askButton.title = TEXT.unsupportedAsk;
-    } else if (blocked) {
-      askButton.title = TEXT.readOnly;
     } else {
       askButton.title = TEXT.askLabel;
     }
@@ -113,10 +109,6 @@
   function startListening() {
     if (!speechSupported) {
       setStatus(TEXT.unsupportedAsk);
-      return;
-    }
-    if (R.state?.readOnly || chatInput?.disabled) {
-      setStatus(TEXT.readOnly);
       return;
     }
     if (R.state?.sending) {
@@ -241,11 +233,7 @@
 
   askButton?.addEventListener('click', startListening);
   ttsButton?.addEventListener('click', () => setTts(!ttsEnabled));
-  document.addEventListener('reflow-chat-state', () => {
-    syncAvailability();
-    if (chatInput?.disabled) setStatus(TEXT.readOnly);
-    else if (statusNode?.textContent === TEXT.readOnly) setStatus(TEXT.idle);
-  });
+  document.addEventListener('reflow-chat-state', syncAvailability);
   document.addEventListener('reflow-match-change', syncAvailability);
   document.addEventListener('reflow-agent-token-change', syncAvailability);
   window.addEventListener('pagehide', () => {
@@ -267,5 +255,4 @@
 
   syncAvailability();
   syncInitialStatus();
-  if (chatInput?.disabled) setStatus(TEXT.readOnly);
 })();

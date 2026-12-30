@@ -1,9 +1,10 @@
 import json
 import logging
 from asyncio import Queue, get_running_loop, wait_for
+from collections import OrderedDict
 from contextlib import asynccontextmanager, closing
 from pathlib import Path
-from threading import BoundedSemaphore, Event, Thread
+from threading import BoundedSemaphore, Event, Lock, Thread
 
 from anyio import create_task_group
 from fastapi import Depends, FastAPI, HTTPException, Query
@@ -13,27 +14,26 @@ from fastapi.responses import JSONResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from lol_agent.app.replay_client_api import router as replay_client_router
-from lol_agent.data_sources.cn.timeline import load_review_match
-from lol_agent.features.evaluation.jobs import HarnessBusy, HarnessManager, HarnessRequest
+from lol_agent.data_sources.cn.timeline import load_cached_review_match_for_user, load_review_match
 from lol_agent.features.replay.service import analyze_clip, analyze_replay_file
 from lol_agent.features.review.cancellation import ReviewCancelled
 from lol_agent.features.review.service import ReviewSourceError, Service, SessionConflict
-from lol_agent.features.training.service import forget_training_goal, set_training_goal, training_progress
-from lol_agent.features.trends.service import trend_series
 from lol_agent.core.config import Settings
 from lol_agent.data_sources.cn.lcu import ClientError, connect
 from lol_agent.features.replay.models import ReplayFileInput, ReplayInput
 from lol_agent.domain.review import Decision, Review
-from lol_agent.features.training.models import TrainingGoalRequest
 from lol_agent.llm.provider import replay_reasoner_provider, vision_provider
-from lol_agent.memory.player_profile import PlayerProfile, ProfileRecord
 from lol_agent.observability.events import emit
-from lol_agent.security.access import RateLimiter, identity, identity_poll
-from lol_agent.security.identity import user_key
+from lol_agent.rag.hex_panel import build_hex_augment_panel
+from lol_agent.rag.stats_store import Hex101Store
+from lol_agent.security.access import RateLimiter, identity
 
 
 # Streaming reviews hold one worker thread each; bound them explicitly.
 _stream_slots = BoundedSemaphore(8)
+_HEX_PANEL_STORE = Hex101Store()
+_AUGMENT_ICON_CACHE: OrderedDict[str, bytes] = OrderedDict()
+_AUGMENT_ICON_CACHE_LOCK = Lock()
 
 
 class ReviewStream(StreamingResponse):
@@ -61,6 +61,16 @@ class ReviewStream(StreamingResponse):
             self.cancellation.set()
 
 
+class _NoCacheStaticFiles(StaticFiles):
+    async def get_response(self, path: str, scope):
+        response = await super().get_response(path, scope)
+        if response.status_code == 200 and (
+            path in ("", "/", ".") or path.endswith((".html", ".js", ".css"))
+        ):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 def create_app(settings: Settings | None = None):
     @asynccontextmanager
     async def lifespan(app):
@@ -68,7 +78,6 @@ def create_app(settings: Settings | None = None):
         logging.getLogger("httpx").setLevel(logging.WARNING)
         with closing(Service(settings or Settings.load())) as service:
             app.state.service = service
-            app.state.harness = HarnessManager(service.settings)
             app.state.vision = None
             app.state.replay_reasoner = None
             try:
@@ -102,43 +111,36 @@ def create_app(settings: Settings | None = None):
                                       "times": [time for ref in item["frame_ids"]
                                                 if (time := frame_times.get(ref)) is not None]}
                                      for item in assessment["observations"]]}
+            if result.get("frame_observations"):
+                clip["frame_observations"] = result["frame_observations"]
             api.state.service.remember_replay(user, payload.match, result["trace_id"], clip)
             result["replay_ref"] = result["trace_id"]
         return result
 
     @api.post("/replay/file-analysis")
     def replay_file_analysis(payload: ReplayFileInput, user: str = Depends(identity)):
+        timeline_source = "lcu"
         try:
             match = load_review_match(api.state.service.settings, user, game_id=payload.game_id,
                                       lockfile=api.state.service.settings.lockfile)
-        except ClientError as exc:
-            raise HTTPException(503, str(exc)) from exc
+        except ClientError:
+            try:
+                match = load_cached_review_match_for_user(
+                    api.state.service.settings, user, payload.game_id
+                )
+            except ClientError as exc:
+                raise HTTPException(503, str(exc)) from exc
+            timeline_source = "cache"
         if match.server.casefold() != payload.platform.casefold():
             raise HTTPException(409, "回放文件的大区与客户端对局不一致。")
         result = analyze_replay_file(match)
         api.state.service.remember_replay(user, match, result["trace_id"])
-        return {**result, "replay_ref": result["trace_id"], "match": match.model_dump()}
-
-    @api.get("/harness/suites")
-    def harness_suites(user: str = Depends(identity)):
-        return {"suites": api.state.harness.suites()}
-
-    @api.post("/harness/runs", status_code=202)
-    def harness_run(payload: HarnessRequest, user: str = Depends(identity)):
-        try:
-            return api.state.harness.start(payload, user)
-        except HarnessBusy as exc:
-            raise HTTPException(409, str(exc)) from exc
-        except ValueError as exc:
-            raise HTTPException(422, str(exc)) from exc
-
-    @api.get("/harness/runs/{run_id}")
-    def harness_status(run_id: str = RoutePath(pattern=r"^[0-9a-f]{32}$"),
-                       user: str = Depends(identity_poll)):
-        try:
-            return api.state.harness.get(run_id, user)
-        except KeyError:
-            raise HTTPException(404, "Harness 任务不存在") from None
+        return {
+            **result,
+            "replay_ref": result["trace_id"],
+            "match": match.model_dump(),
+            "timeline_source": timeline_source,
+        }
 
     @api.get("/client/status")
     def client_status(user: str = Depends(identity)):
@@ -170,68 +172,52 @@ def create_app(settings: Settings | None = None):
         except ClientError as exc:
             raise HTTPException(503, str(exc)) from exc
 
-    @api.get("/trends")
-    def trends(limit: int = Query(default=20, ge=1, le=20), user: str = Depends(identity)):
+    @api.get("/client/matches/{game_id}/augments")
+    def client_match_augments(game_id: int = RoutePath(gt=0), user: str = Depends(identity)):
+        settings = api.state.service.settings
         try:
-            return trend_series(api.state.service.settings, user, limit)
+            match = load_review_match(settings, user, lockfile=settings.lockfile, game_id=str(game_id))
         except ClientError as exc:
             raise HTTPException(503, str(exc)) from exc
-
-    @api.get("/training/cs-goal")
-    def training_goal_progress(response: Response, user: str = Depends(identity)):
-        service = api.state.service
-        response.headers["Cache-Control"] = "no-store"
+        cherry_items = []
         try:
-            return training_progress(service.settings, service.memory, user)
+            with connect(settings.lockfile) as client:
+                raw = client.get_json("/lol-game-data/assets/v1/cherry-augments.json")
+                if isinstance(raw, list):
+                    cherry_items = raw
+        except ClientError:
+            cherry_items = []
+        return build_hex_augment_panel(match, _HEX_PANEL_STORE, cherry_items)
+
+    @api.get("/client/augments/icon")
+    def client_augment_icon(path: str = Query(min_length=1, max_length=220), user: str = Depends(identity)):
+        if (not path.startswith("/lol-game-data/assets/") or not path.lower().endswith(".png")
+                or ".." in path or "\\" in path or "://" in path or "?" in path or "#" in path):
+            raise HTTPException(400, "非法的强化图标资源路径")
+        with _AUGMENT_ICON_CACHE_LOCK:
+            cached = _AUGMENT_ICON_CACHE.get(path)
+            if cached is not None:
+                _AUGMENT_ICON_CACHE.move_to_end(path)
+        if cached is not None:
+            return Response(content=cached, media_type="image/png",
+                            headers={"Cache-Control": "private, max-age=86400"})
+        settings = api.state.service.settings
+        try:
+            with connect(settings.lockfile) as client:
+                resp = client.http.get(path)
         except ClientError as exc:
             raise HTTPException(503, str(exc)) from exc
-
-    @api.post("/training/cs-goal")
-    def save_training_goal(payload: TrainingGoalRequest, user: str = Depends(identity)):
-        service = api.state.service
-        try:
-            return set_training_goal(service.settings, service.memory, user, payload)
-        except ClientError as exc:
-            raise HTTPException(503, str(exc)) from exc
-        except ValueError as exc:
-            raise HTTPException(422, str(exc)) from exc
-
-    @api.delete("/training/cs-goal", status_code=204)
-    def delete_training_goal(user: str = Depends(identity)):
-        service = api.state.service
-        try:
-            forget_training_goal(service.settings, service.memory, user)
-        except ClientError as exc:
-            raise HTTPException(503, str(exc)) from exc
-        return Response(status_code=204)
-
-    # 新路径与旧路径等价，供网页和脚本按语义调用。
-    @api.get("/training/goal")
-    def training_goal_progress_alias(response: Response, user: str = Depends(identity)):
-        return training_goal_progress(response, user)
-
-    @api.post("/training/goal")
-    def save_training_goal_alias(payload: TrainingGoalRequest, user: str = Depends(identity)):
-        return save_training_goal(payload, user)
-
-    @api.delete("/training/goal", status_code=204)
-    def delete_training_goal_alias(user: str = Depends(identity)):
-        return delete_training_goal(user)
-
-    @api.get("/memory/profile", response_model=ProfileRecord)
-    def get_player_profile(response: Response, user: str = Depends(identity)):
-        response.headers["Cache-Control"] = "no-store"
-        return api.state.service.memory.profiles.get(user_key(user))
-
-    @api.put("/memory/profile", response_model=ProfileRecord)
-    def save_player_profile(payload: PlayerProfile, response: Response, user: str = Depends(identity)):
-        response.headers["Cache-Control"] = "no-store"
-        return api.state.service.memory.profiles.put(user_key(user), payload)
-
-    @api.delete("/memory/profile", status_code=204)
-    def delete_player_profile(user: str = Depends(identity)):
-        api.state.service.memory.profiles.forget(user_key(user))
-        return Response(status_code=204)
+        except Exception as exc:
+            raise HTTPException(503, "读取客户端强化图标失败") from exc
+        if resp.status_code != 200 or not resp.content:
+            raise HTTPException(404, "客户端未提供该强化图标")
+        data = resp.content
+        with _AUGMENT_ICON_CACHE_LOCK:
+            if len(_AUGMENT_ICON_CACHE) >= 512:
+                _AUGMENT_ICON_CACHE.popitem(last=False)
+            _AUGMENT_ICON_CACHE[path] = data
+        return Response(content=data, media_type="image/png",
+                        headers={"Cache-Control": "private, max-age=86400"})
 
     def run(user, session, payload):
         try:
@@ -266,6 +252,8 @@ def create_app(settings: Settings | None = None):
                 result = service.run(
                     user, session, payload,
                     on_token=lambda text: publish({"type": "token", "text": text}),
+                    on_progress=lambda stage: publish({"type": "progress", "stage": stage}),
+                    on_reset=lambda reason="retry": publish({"type": "reset_draft", "reason": reason}),
                     cancellation=cancellation,
                 )
                 publish({"type": "done", "result": result})
@@ -324,22 +312,11 @@ def create_app(settings: Settings | None = None):
         return trace
 
     web_dir = Path(__file__).with_name("web")
-    # 只读分享链接单独成路由模块，避免把令牌校验混进复盘主流程。
-    from lol_agent.app.share_api import build_router as build_share_router
     from lol_agent.app.matchup_api import build_router as build_matchup_router
-    from lol_agent.app.compare_api import build_router as build_compare_router
-    from lol_agent.app.reports_api import build_router as build_reports_router
-    from lol_agent.app.highlights_api import build_router as build_highlights_router
-    from lol_agent.app.live_api import build_router as build_live_router
-    api.include_router(build_share_router())
     api.include_router(build_matchup_router())
-    api.include_router(build_compare_router())
-    api.include_router(build_reports_router())
-    api.include_router(build_highlights_router())
-    api.include_router(build_live_router())
     api.include_router(replay_client_router)
     if web_dir.is_dir():
-        api.mount("/", StaticFiles(directory=web_dir, html=True), name="web")
+        api.mount("/", _NoCacheStaticFiles(directory=web_dir, html=True), name="web")
 
     return api
 

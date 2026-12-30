@@ -6,7 +6,10 @@ SUMMARY_CHAR_BUDGET = 2200
 
 
 def comparison_key(match: dict) -> list:
-    return [match.get(field) for field in ("match_id", "server", "comparison_id", "player_champion_id", "opponent_champion_id")]
+    return [
+        match.get(field)
+        for field in ("match_id", "server", "comparison_id", "player_champion_id", "opponent_champion_id")
+    ]
 
 
 def evidence_refs(item: dict) -> dict[str, str]:
@@ -14,7 +17,7 @@ def evidence_refs(item: dict) -> dict[str, str]:
     for source in (item, item.get("context") or {}):
         if source.get("source"):
             refs[source["source"]] = source.get("text", "")
-    for kind in ("hits", "focus_hits", "results"):
+    for kind in ("hits", "focus_hits", "baseline_hits", "matchup_hits", "build_hits", "results"):
         for source in item.get(kind, []):
             if source.get("id"):
                 refs[source["id"]] = source.get("text", "")
@@ -49,6 +52,7 @@ def advance_history(state: dict, answer: str) -> dict:
     for item in state["evidence"]:
         facts.update((source, text) for source, text in evidence_refs(item).items() if text)
     turn = {"question": request["question"], "answer": answer, "trace_id": state["trace"],
+            "tools": [item["tool"] for item in state.get("evidence", []) if isinstance(item, dict)],
             "facts": [{"source": source, "excerpt": _excerpt(text, 170)}
                       for source, text in list(facts.items())[:2]]}
     if request.get("match"):

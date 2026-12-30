@@ -22,9 +22,6 @@ from lol_agent.rag.vector_cache import cache_embeddings
 from lol_agent.security.identity import thread_key, user_key
 from lol_agent.features.review.context import comparison_key, evidence_refs
 from lol_agent.features.review.tasks import summarize_task
-from lol_agent.features.training.service import (
-    current_goal_summary, training_note_key, training_progress_evidence,
-)
 
 
 class SessionConflict(ValueError):
@@ -60,7 +57,7 @@ class Service(Agent[Review | Decision, dict]):
         self.memory.close()
 
     def run(self, user: str, session: str, request: Review | Decision, *,
-            default_match=None, on_token=None, cancellation=None):
+            default_match=None, on_token=None, cancellation=None, on_progress=None, on_reset=None):
         check_cancelled(cancellation)
         started = monotonic()
         key = thread_key(user, session)
@@ -85,11 +82,7 @@ class Service(Agent[Review | Decision, dict]):
 
             graph = build(self.memory, saver, self.notes, self.chat, self.embeddings, self.settings,
                           on_token=on_token, on_node=spans.append, on_context=capture_context,
-                          player_profile=self.memory.profiles.get(owner).profile,
-                          training_progress=lambda: training_progress_evidence(self.settings, self.memory, user),
-                          goal_reader=lambda: current_goal_summary(self.settings, self.memory, user),
-                          goal_note_key=lambda: training_note_key(user),
-                          cancellation=cancellation)
+                          cancellation=cancellation, on_progress=on_progress, on_reset=on_reset)
             snapshot = graph.get_state(config)
             trace = snapshot.values.get("trace") or uuid4().hex
             def record_rejection(rejected_trace, reason, details):
@@ -111,21 +104,37 @@ class Service(Agent[Review | Decision, dict]):
                         updates = {"match": prior["match"]}
                         if not request.replay_refs and not request.uses_no_match_tools:
                             updates["replay_refs"] = prior.get("replay_refs", [])
-                        if request.asks_cause and "minute" not in request.model_fields_set and "分钟" not in request.question:
+                        if (
+                            request.asks_cause
+                            and "minute" not in request.model_fields_set
+                            and "分钟" not in request.question
+                        ):
                             updates["minute"] = prior["minute"]
                         request = Review.model_validate({**request.model_dump(), **updates})
-                    elif default_match and not request.replay_refs and not request.reuse_match and not request.uses_no_match_tools:
+                    elif (
+                        default_match
+                        and not request.replay_refs
+                        and not request.reuse_match
+                        and not request.uses_no_match_tools
+                    ):
                         try:
                             request = request.model_copy(update={"match": default_match()})
                         except ClientError as exc:
-                            if request.plan != ["search_notes"] and (request.plan or not reference_question(request.question)):
+                            if request.plan != ["search_notes"] and (
+                                request.plan or not reference_question(request.question)
+                            ):
                                 record_rejection(trace, "match_unavailable", {"question": request.question})
                                 raise ReviewSourceError(str(exc), trace, status_code=503) from exc
                 replay_clip = None
                 if (not request.replay_refs and not request.uses_no_match_tools and request.match and
-                        session == f"web-{request.match.match_id}"):
-                    refs = self.memory.traces.latest_replay_refs(owner, key, self.settings.retention_days,
-                                                                match_id=request.match.match_id, server=request.match.server)
+                        request.requests_replay_context and session == f"web-{request.match.match_id}"):
+                    refs = self.memory.traces.latest_replay_refs(
+                        owner,
+                        key,
+                        self.settings.retention_days,
+                        match_id=request.match.match_id,
+                        server=request.match.server,
+                    )
                     request = request.model_copy(update={"replay_refs": refs})
                 if request.replay_refs and not request.uses_no_match_tools:
                     try:
@@ -138,16 +147,24 @@ class Service(Agent[Review | Decision, dict]):
                 previous_note = None
                 if request.follows_previous:
                     previous_note = self.memory.traces.latest_task_note(owner, key, self.settings.retention_days)
-                    if previous_note and request.match and previous_note["task_state"].get("match_id") != request.match.match_id:
+                    if (
+                        previous_note
+                        and request.match
+                        and previous_note["task_state"].get("match_id") != request.match.match_id
+                    ):
                         previous_note = None
                     prior_match = (snapshot.values.get("request") or {}).get("match")
-                    if request.match and prior_match and comparison_key(request.match.model_dump()) != comparison_key(prior_match):
+                    if (
+                        request.match
+                        and prior_match
+                        and comparison_key(request.match.model_dump()) != comparison_key(prior_match)
+                    ):
                         previous_note = None
                 data = {"request": request.model_dump(), "trace": trace, "user": owner,
                         "answer": "", "evidence": [], "previous_task_note": previous_note, "replay_clip": replay_clip}
                 details = {"question": request.question, "match_id": request.match.match_id if request.match else None,
                            "minute": request.minute, "plan": request.plan, "review_plan": request.review_plan,
-                           "training_goal": request.training_goal, "replay_refs": request.replay_refs}
+                           "replay_refs": request.replay_refs}
             else:
                 if not snapshot.interrupts:
                     raise conflict("nothing_pending", "此会话没有等待确认的操作。")
@@ -177,7 +194,9 @@ class Service(Agent[Review | Decision, dict]):
             except Exception as exc:
                 failure = {"nodes": spans, "error_type": type(exc).__name__,
                            "elapsed_ms": round((monotonic()-started)*1000, 2), "model_usage": usage.snapshot()}
-                self._attach_context_and_task(failure, progress_state, [], context_packet, error_type=type(exc).__name__)
+                self._attach_context_and_task(
+                    failure, progress_state, [], context_packet, error_type=type(exc).__name__
+                )
                 self._finish_trace(entry, trace, "failed", failure)
                 raise
             waiting = [{**i.value, "approval_id": i.id} for i in state.get("__interrupt__", [])]
@@ -185,9 +204,16 @@ class Service(Agent[Review | Decision, dict]):
             status = "paused" if waiting else "completed"
             if state["cancelled"]:
                 status = "cancelled"
-            tools = [{"name": item["tool"], "status": item["status"], "code": item.get("code"),
-                      "sources": list(evidence_refs(item)),
-                      **({"retrieval": item["retrieval"]} if "retrieval" in item else {})} for item in state["evidence"]]
+            tools = [
+                {
+                    "name": item["tool"],
+                    "status": item["status"],
+                    "code": item.get("code"),
+                    "sources": list(evidence_refs(item)),
+                    **({"retrieval": item["retrieval"]} if "retrieval" in item else {}),
+                }
+                for item in state["evidence"]
+            ]
             citations = answer_citations(state)
             result = {"answer": state["answer"], "citations": citations, "pending": waiting, "plan": state["plan"],
                       "tools": tools, "nodes": spans, "elapsed_ms": elapsed, "model_usage": usage.snapshot()}

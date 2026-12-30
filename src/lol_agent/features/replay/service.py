@@ -36,11 +36,17 @@ def analyze_clip(request: ReplayInput, model, reasoner=None) -> dict:
     trace_id = uuid4().hex
     evidence = replay_evidence(request)
     assessment = None
+    frame_observations = []
     status = "model_unconfigured"
     notice = "视觉模型尚未配置。请在服务端设置 LOL_VISION_MODEL。"
     if model is not None:
         try:
             assessment = assess_replay(model, request, evidence, reasoner).model_dump()
+            # 二次总结可能按短片原始问题过滤掉冷却/兵线读数，逐帧观察一并落库供第 M 分钟账本检索。
+            frame_observations = [
+                {"game_ms": frame["game_ms"], "observations": list(frame["visual_observations"])}
+                for frame in evidence["frames"] if frame.get("visual_observations")
+            ]
             status = "analyzed"
             notice = ""
         except Exception as exc:
@@ -53,4 +59,4 @@ def analyze_clip(request: ReplayInput, model, reasoner=None) -> dict:
     emit("replay", trace_id=trace_id, status=status, frames=len(request.frames),
          elapsed_ms=round((monotonic() - started) * 1000, 2))
     return {"trace_id": trace_id, "status": status, "notice": notice,
-            "evidence": evidence, "assessment": assessment}
+            "evidence": evidence, "assessment": assessment, "frame_observations": frame_observations}

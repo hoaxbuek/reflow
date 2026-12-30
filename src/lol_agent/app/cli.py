@@ -13,17 +13,11 @@ from lol_agent.data_sources.cn.timeline import load_review_match, load_timeline
 from lol_agent.core.config import Settings
 from lol_agent.data_sources.cn.local import load_match
 from lol_agent.data_sources.cn.lcu import ClientError, connect
-from lol_agent.domain.review import Decision, IntervalAction, Review, ReviewAction, UtilityAction
-from lol_agent.features.training.service import (
-    current_goal_summary, forget_training_goal, training_note_key, training_progress_evidence,
-)
+from lol_agent.domain.review import Action, Decision, Review
 from lol_agent.llm.provider import embedding_provider
-from lol_agent.memory.backend import build_memory
-from lol_agent.memory.player_profile import PlayerProfile
 from lol_agent.memory.import_sqlite import import_sqlite_memory
 from lol_agent.rag.retrieval import load_review_notes
 from lol_agent.rag.vector_cache import cache_embeddings
-from lol_agent.security.identity import user_key
 from lol_agent.tools.registry import review_tools
 
 
@@ -48,14 +42,11 @@ def main():
     review.add_argument("--lockfile", type=Path)
     review.add_argument("--minute", type=int)
     review.add_argument("--focus", choices=["auto", "lane", "notes", "both"], default="auto")
-    review.add_argument("--goal")
     review.add_argument("--review-plan", action="store_true")
     resume = sub.add_parser("resume")
     resume.add_argument("decision", choices=["approve", "reject"])
     resume.add_argument("--approval-id", required=True, help="填写暂停响应中的待审批编号")
-    resume.add_argument("--plan", nargs="+", choices=(
-        *get_args(ReviewAction), *get_args(IntervalAction), *get_args(UtilityAction), "get_training_progress",
-    ))
+    resume.add_argument("--plan", nargs="+", choices=get_args(Action))
     tools = sub.add_parser("tools", help="列出或直接运行已注册工具")
     tool_commands = tools.add_subparsers(dest="tool_command", required=True)
     tool_commands.add_parser("list", help="列出工具、说明和 JSON 参数 schema")
@@ -64,15 +55,6 @@ def main():
     run_tool.add_argument("arguments", help="工具的 JSON 参数对象")
     run_tool.add_argument("--match", type=Path, help="对局工具所需的本地样本")
     run_tool.add_argument("--opponent-id", type=int, help="本地原始时间线中的对位参赛者编号")
-    run_tool.add_argument("--lockfile", type=Path, help="训练进度工具使用的国服客户端 lockfile")
-    sub.add_parser("goal")
-    sub.add_parser("forget-goal")
-    profile = sub.add_parser("profile", help="查看或编辑跨会话玩家记忆")
-    profile_commands = profile.add_subparsers(dest="profile_command", required=True)
-    profile_commands.add_parser("show")
-    save_profile = profile_commands.add_parser("save")
-    save_profile.add_argument("data", help="完整的玩家记忆 JSON")
-    profile_commands.add_parser("clear")
     sub.add_parser("forget-session")
     sub.add_parser("prune")
     trace = sub.add_parser("trace", help="查看指定用户和会话的复盘轨迹")
@@ -88,20 +70,6 @@ def main():
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     logging.getLogger("httpx").setLevel(logging.WARNING)
     settings = Settings.load()
-    if args.command == "profile":
-        owner = user_key(args.user)
-        if args.profile_command == "save":
-            try:
-                profile_data = PlayerProfile.model_validate_json(args.data)
-            except ValueError as exc:
-                parser.exit(1, f"{exc}\n")
-        with closing(build_memory(settings)) as memory:
-            profiles = memory.profiles
-            if args.profile_command == "clear":
-                profiles.forget(owner)
-            record = profiles.put(owner, profile_data) if args.profile_command == "save" else profiles.get(owner)
-        print(record.model_dump_json(indent=2))
-        return
     if args.command == "migrate-memory":
         try:
             imported = import_sqlite_memory(settings, args.from_dir or settings.data_dir)
@@ -114,20 +82,11 @@ def main():
             running = args.tool_command == "run"
             match = load_match(args.match, args.opponent_id) if running and args.match else None
             search_settings = settings.search if running and args.name == "search_web" else None
-            progress = None
-            if running and args.name == "get_training_progress":
-                if args.lockfile:
-                    settings = replace(settings, lockfile=args.lockfile)
-
-                def progress():
-                    with closing(build_memory(settings)) as memory:
-                        return training_progress_evidence(settings, memory, args.user)
-
             embeddings = None
             if running and args.name == "search_notes":
                 embeddings = cache_embeddings(embedding_provider(settings), settings)
             registry = review_tools(match, load_review_notes(settings.data_dir), embeddings, search_settings,
-                                    training_progress=progress, vector_min_score=settings.rag_vector_min_score)
+                                    vector_min_score=settings.rag_vector_min_score)
             if args.tool_command == "list":
                 result = registry.describe()
             else:
@@ -177,29 +136,25 @@ def main():
     with closing(Service(settings)) as svc:
         if args.command == "trace":
             try:
-                result = svc.session_trace(args.user, args.session, limit=args.limit, before=args.before, trace_id=args.trace_id)
+                result = svc.session_trace(
+                    args.user, args.session, limit=args.limit, before=args.before, trace_id=args.trace_id
+                )
             except ValueError as exc:
                 parser.exit(1, f"{exc}\n")
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return
         if args.command == "review":
-            plans = {"auto": None, "lane": ["lane_gold"], "notes": ["search_notes"], "both": ["lane_gold", "search_notes"]}
+            plans = {
+                "auto": None,
+                "lane": ["lane_gold"],
+                "notes": ["search_notes"],
+                "both": ["lane_gold", "search_notes"],
+            }
             request = Review(question=args.question, match=match, reuse_match=args.same_match,
                              **({"minute": args.minute} if args.minute is not None else {}),
-                             plan=plans[args.focus], review_plan=args.review_plan,
-                             training_goal=args.goal)
+                             plan=plans[args.focus], review_plan=args.review_plan)
         elif args.command == "resume":
             request = Decision(approve=args.decision == "approve", plan=args.plan, approval_id=args.approval_id)
-        elif args.command == "goal":
-            print(current_goal_summary(svc.settings, svc.memory, args.user) or "尚无训练目标")
-            return
-        elif args.command == "forget-goal":
-            try:
-                forget_training_goal(svc.settings, svc.memory, args.user)
-            except ClientError:
-                svc.memory.forget_goal(training_note_key(args.user))
-                parser.exit(1, "无法读取当前游戏账号，已清除 AI 备注；结构化目标未改动。\n")
-            return
         elif args.command == "prune":
             svc.memory.prune(svc.settings.retention_days)
             return

@@ -16,7 +16,7 @@ EXTRACT_PROMPT = (PROMPT_DIR / "replay_frames.v1.md").read_text("utf-8")
 class FrameReading(Input):
     frame_id: str
     observations: list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]] = (
-        Field(max_length=5)
+        Field(max_length=8)
     )
     limitations: str = Field(max_length=240)
 

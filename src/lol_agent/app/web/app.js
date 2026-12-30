@@ -137,8 +137,7 @@
     replaySources: new Map(),
     connected: false,
     isDemo: true,
-    readOnly: false,
-    shareToken: '',
+    fromCache: false,
     historyRequest: null,
     clientTokenRejected: false,
     lastClientAttempt: 0,
@@ -224,8 +223,85 @@
   }
 
   function queueName(queueId) {
-    const names = { 420: '单双排', 440: '灵活组排', 450: '极地大乱斗', 700: '冠军杯赛', 900: '无限乱斗', 1700: '斗魂竞技场' };
+    const names = { 400: '普通征召', 420: '单双排', 430: '普通自选', 440: '灵活组排', 450: '极地大乱斗', 480: '快速匹配', 490: '快速匹配', 700: '冠军杯赛', 720: 'ARAM 冠军杯', 900: '无限乱斗', 1700: '斗魂竞技场', 2400: '海克斯大乱斗' };
     return names[queueId] || `队列 ${queueId ?? '未知'}`;
+  }
+
+  function modeInfo(value = {}) {
+    const queueId = value.queue_id ?? value.queueId ?? null;
+    const mapId = value.map_id ?? value.mapId ?? null;
+    const gameMode = value.game_mode ?? value.gameMode ?? null;
+    const gameType = value.game_type ?? value.gameType ?? null;
+    if (gameType === 'CUSTOM_GAME' || queueId === 0) {
+      return { key: 'custom', label: '自定义', name: '自定义对局', lane_based: false };
+    }
+    if ([65, 100, 450, 720, 2400].includes(queueId) || [12, 14].includes(mapId) || (mapId == null && gameMode === 'ARAM')) {
+      return { key: 'aram', label: '大乱斗模式', name: queueId ? queueName(queueId) : '极地大乱斗', lane_based: false };
+    }
+    if ([4, 6, 420, 440].includes(queueId)) {
+      return { key: 'ranked', label: '排位模式', name: queueName(queueId), lane_based: true };
+    }
+    if ([2, 14, 400, 430, 480, 490].includes(queueId) || (mapId === 11 && (!gameMode || ['CLASSIC', 'SWIFTPLAY'].includes(gameMode)))) {
+      return { key: 'normal', label: '匹配模式', name: queueId ? queueName(queueId) : '普通匹配', lane_based: true };
+    }
+    if ([700, 900, 1700].includes(queueId) || ['URF', 'BRAWL', 'NEXUSBLITZ'].includes(gameMode)) {
+      return { key: 'special', label: '特殊模式', name: queueId ? queueName(queueId) : gameMode, lane_based: false };
+    }
+    return { key: 'unknown', label: '未识别模式', name: queueId ? queueName(queueId) : '模式未知', lane_based: null };
+  }
+
+  function isMayhemMatch(value = {}, info = modeInfo(value)) {
+    const queueId = value.queue_id ?? value.queueId ?? null;
+    const gameMode = value.game_mode ?? value.gameMode ?? null;
+    return queueId === 2400 || gameMode === 'KIWI' || info?.name === '海克斯大乱斗';
+  }
+
+  function coachPromptPreset(value = {}, info = modeInfo(value)) {
+    if (info?.lane_based !== false) {
+      return {
+        buttons: ['15 分钟为什么落后？', '这局有哪些经济反超？', '10 分钟双方经济是多少？'],
+        placeholder: '例如：15 分钟为什么落后？这波应该怎么处理？接下来练什么？',
+      };
+    }
+    if (isMayhemMatch(value, info)) {
+      return {
+        buttons: [
+          '这局我该选什么海克斯强化？',
+          '这局我的强化和出装怎么配？',
+          '这局我的输出和走位该怎么复盘？',
+        ],
+        placeholder: '例如：我这英雄海克斯拿什么强化？怎么出装？这波进场时机对不对？',
+      };
+    }
+    return {
+      buttons: [
+        '这局我的输出和承伤怎么复盘？',
+        '10 分钟我的经济是多少？',
+        '这局团战进场时机怎么改进？',
+      ],
+      placeholder: '例如：10 分钟我的经济是多少？这波团战进场时机对吗？输出为什么偏低？',
+    };
+  }
+
+  function renderCoachPrompts() {
+    const preset = coachPromptPreset(demoMatch, modeInfo(demoMatch));
+    const buttons = document.querySelectorAll('#suggestions button');
+    buttons.forEach((button, index) => {
+      if (preset.buttons[index]) button.textContent = preset.buttons[index];
+    });
+    const input = $('chatInput');
+    if (input) input.placeholder = preset.placeholder;
+  }
+
+  function renderDataTabLabels() {
+    const roleTab = document.querySelector('[data-data-tab="role"]');
+    if (!roleTab) return;
+    const info = modeInfo(demoMatch);
+    if (info.lane_based === false) {
+      roleTab.textContent = isMayhemMatch(demoMatch, info) ? '强化与阵容' : '模式与阵容';
+    } else {
+      roleTab.textContent = '位置与对位';
+    }
   }
 
   function formatMatchDate(value) {
@@ -256,6 +332,11 @@
 
   function championById(id) {
     return championCatalog.get(Number(id)) || { key: '', name: '未知英雄', title: '等待英雄目录', image: '', position: '62% 30%' };
+  }
+
+  function championLabel(champion) {
+    if (!champion || !champion.name || champion.name === '未知英雄') return '未知英雄';
+    return champion.title ? `${champion.title} ${champion.name}` : champion.name;
   }
 
   function championImageSources(champion) {
@@ -334,7 +415,7 @@
    * ------------------------------------------------------------------ */
 
   function hasOpponent() {
-    return demoMatch.frames.some(frame => Number.isFinite(frame.opponent_gold));
+    return modeInfo(demoMatch).lane_based !== false && demoMatch.frames.some(frame => Number.isFinite(frame.opponent_gold));
   }
 
   function hasTeamSeries() {
@@ -456,8 +537,8 @@
     if (!frames.length) return;
 
     const compact = width < 560;
-    const height = compact ? 236 : 296;
-    const margin = { top: 36, right: 12, bottom: 26, left: compact ? 42 : 54 };
+    const height = compact ? 196 : 214;
+    const margin = { top: 36, right: 12, bottom: 22, left: compact ? 40 : 50 };
     chartGeometry.width = width;
     chartGeometry.margin = margin;
     chart.setAttribute('viewBox', `0 0 ${width} ${height}`);
@@ -620,8 +701,8 @@
       : mode === 'cs' ? '逐分钟补刀差曲线'
         : mode === 'unspent' ? '逐分钟可用金币曲线'
           : chartScope() === 'team' ? '逐分钟全队经济差曲线'
-            : hasOpponent() ? `${championById(demoMatch.player_champion_id).name}与${championById(demoMatch.opponent_champion_id).name}的逐分钟经济曲线`
-              : `${championById(demoMatch.player_champion_id).name}的个人金币与全队经济差`);
+            : hasOpponent() ? `${championLabel(championById(demoMatch.player_champion_id))}与${championLabel(championById(demoMatch.opponent_champion_id))}的逐分钟经济曲线`
+              : `${championLabel(championById(demoMatch.player_champion_id))}的个人金币与全队经济差`);
   }
 
   function chartMinuteFromPointer(event) {
@@ -806,16 +887,18 @@
    * ------------------------------------------------------------------ */
 
   function updateSourceLabels() {
-    setText('dataSourceText', state.readOnly ? '只读分享' : state.isDemo ? '演示数据' : '国服客户端');
-    setClass('dataSourceBadge', 'is-live', !state.isDemo);
-    setText('sourceNote', state.readOnly
-      ? '这是只读分享对局，不会读取你的客户端。'
-      : state.isDemo
-        ? '当前展示合成演示数据，不会读取你的客户端。'
+    setText('dataSourceText', state.isDemo ? '演示数据' : state.fromCache ? '本地缓存' : '国服客户端');
+    setClass('dataSourceBadge', 'is-live', !state.isDemo && !state.fromCache);
+    setText('sourceNote', state.isDemo
+      ? '当前展示合成演示数据，点击「读取战绩」可读取本机客户端战绩。'
+      : state.fromCache
+        ? '当前展示本机缓存的对局时间线（客户端离线回退），非实时客户端数据。'
         : '战绩来自本机 League Client 当前登录账号。');
     setText('pageFooter', state.isDemo
       ? '英雄原画 © Riot Games · 非官方粉丝项目 · 当前展示合成演示数据'
-      : '英雄原画 © Riot Games · 非官方粉丝项目 · 当前展示本机客户端真实战绩');
+      : state.fromCache
+        ? '英雄原画 © Riot Games · 非官方粉丝项目 · 当前展示本地缓存时间线'
+        : '英雄原画 © Riot Games · 非官方粉丝项目 · 当前展示本机客户端真实战绩');
   }
 
   function renderMatchOverview() {
@@ -834,9 +917,10 @@
     result.classList.toggle('is-defeat', summary?.win === false);
     result.classList.toggle('is-unknown', typeof summary?.win !== 'boolean');
     const server = ({ HN1: '艾欧尼亚' })[demoMatch.server] || demoMatch.server;
-    setText('matchQueue', queueName(summary?.queue_id));
+    const info = modeInfo({ ...demoMatch, queue_id: demoMatch.queue_id ?? summary?.queue_id });
+    setText('matchQueue', info.name);
     setText('matchServer', server);
-    setText('playerContext', state.isDemo ? '中路 · Midnight' : '当前账号 · 客户端对局');
+    setText('playerContext', state.isDemo ? '中路 · Midnight' : info.lane_based === false ? `${info.label} · 当前账号` : '当前账号 · 客户端对局');
     setText('matchId', demoMatch.match_id);
     setText('matchPatch', `版本 ${String(demoMatch.patch).split('.').slice(0, 2).join('.')}`);
     setText('matchTime', state.isDemo ? '合成对局' : formatMatchDate(summary?.started_at));
@@ -857,17 +941,19 @@
     const player = championById(demoMatch.player_champion_id);
     const opponentPresent = hasOpponent();
     const opponent = opponentPresent ? championById(demoMatch.opponent_champion_id) : { name: '未确认对位', title: '' };
+    const playerLabel = championLabel(player);
+    const opponentLabel = opponentPresent ? championLabel(opponent) : '未确认对位';
     setText('playerChampionName', player.name);
     setText('playerChampionTitle', player.title);
-    setText('opponentChampionName', opponent.name);
+    setText('opponentChampionName', opponentLabel);
     setText('chartTitle', opponentPresent ? '对位经济走势' : '个人经济走势');
     setText('matchupSubtitle', opponentPresent
-      ? `${player.name} vs ${opponent.name} · 每分钟累计金币快照`
-      : `${player.name} · 个人金币与全队经济差`);
-    setText('legendPlayerName', player.name);
-    setText('legendOpponentName', opponent.name);
-    setText('tooltipPlayerName', player.name);
-    setText('tooltipOpponentName', opponent.name);
+      ? `${playerLabel} vs ${opponentLabel} · 每分钟累计金币快照`
+      : `${playerLabel} · 个人金币与全队经济差`);
+    setText('legendPlayerName', playerLabel);
+    setText('legendOpponentName', opponentLabel);
+    setText('tooltipPlayerName', playerLabel);
+    setText('tooltipOpponentName', opponentLabel);
     $('legendOpponent').hidden = !opponentPresent;
     $('tooltipOpponentRow').hidden = !opponentPresent;
     $('opponentRow').hidden = !opponentPresent;
@@ -886,10 +972,12 @@
 
   function renderRolePerformance() {
     const panel = $('rolePanel');
+    const info = modeInfo(demoMatch);
+    const nonLane = info.lane_based === false;
     const position = demoMatch.player_position;
     const performance = demoMatch.player_performance;
-    const opponent = demoMatch.opponent_performance;
-    if (!position || !performance) {
+    const opponent = nonLane ? null : demoMatch.opponent_performance;
+    if (!performance || (!position && !nonLane)) {
       panel.hidden = true;
       return;
     }
@@ -924,7 +1012,12 @@
       TOP: { label: '上单', title: '上单 · 输出与承伤', question: '这局上单输出和承伤该怎么复盘？', metrics: [damage, damageTaken, economy, farm] },
       JUNGLE: { label: '打野', title: '打野 · 输出与地图贡献', question: '这局打野输出和地图贡献该怎么复盘？', metrics: [damage, damageTaken, vision, farm] }
     };
-    const role = roles[position];
+    const role = nonLane ? {
+      label: info.label,
+      title: `${info.label} · 个人数据`,
+      question: '这局我的经济和伤害该怎么复盘？',
+      metrics: [economy, damage, damagePerMinute, farm],
+    } : roles[position];
     if (!role) {
       panel.hidden = true;
       return;
@@ -934,11 +1027,11 @@
     setText('roleBadge', role.label);
     const firstSuggestion = document.querySelector('#suggestions button');
     if (firstSuggestion) firstSuggestion.textContent = role.question;
-    const opponentName = championById(demoMatch.opponent_champion_id).name;
-    setText('roleSubtitle', opponent
-      ? `与${opponentName}对比 · 赛后统计`
-      : '客户端赛后统计 · 对位数据未提供');
-    setText('playerContext', state.isDemo ? `${role.label} · Midnight` : `${role.label} · 当前账号`);
+    const opponentName = championLabel(championById(demoMatch.opponent_champion_id));
+    setText('roleSubtitle', nonLane
+      ? `${info.label} · 不做固定分路对位`
+      : opponent ? `与${opponentName}对比 · 赛后统计` : '客户端赛后统计 · 对位数据未提供');
+    setText('playerContext', nonLane ? `${info.label} · 当前账号` : state.isDemo ? `${role.label} · Midnight` : `${role.label} · 当前账号`);
 
     const container = $('roleMetrics');
     container.replaceChildren();
@@ -946,10 +1039,10 @@
       const card = el('article', { class: 'role-stat' });
       card.append(el('span', { class: 'role-stat-label', text: item.label }));
       card.append(el('strong', { text: Number.isFinite(item.value) ? `${number(item.value)}${item.suffix}` : '—' }));
-      const compare = el('small', { text: Number.isFinite(item.opponentValue)
-        ? `对位 ${number(item.opponentValue)}${item.suffix}`
-        : '对位数据未提供' });
-      if (Number.isFinite(item.value) && Number.isFinite(item.opponentValue)) {
+      const compare = el('small', { text: nonLane
+        ? '本局个人数据'
+        : Number.isFinite(item.opponentValue) ? `对位 ${number(item.opponentValue)}${item.suffix}` : '对位数据未提供' });
+      if (!nonLane && Number.isFinite(item.value) && Number.isFinite(item.opponentValue)) {
         const difference = item.value - item.opponentValue;
         compare.append(el('em', {
           class: item.higherBetter ? (difference >= 0 ? 'positive' : 'negative') : (difference <= 0 ? 'positive' : 'negative'),
@@ -1039,7 +1132,7 @@
       : scope === 'team'
         ? '两队全队经济差 · 每分钟快照'
         : hasOpponent()
-          ? `${championById(demoMatch.player_champion_id).name} vs ${championById(demoMatch.opponent_champion_id).name} · 每分钟累计金币快照`
+          ? `${championLabel(championById(demoMatch.player_champion_id))} vs ${championLabel(championById(demoMatch.opponent_champion_id))} · 每分钟累计金币快照`
           : '个人金币与全队经济差');
     setText('chartSource', `${demoMatch.match_id}@${scope}-gold-timeline`);
   }
@@ -1050,6 +1143,8 @@
     syncChartControls();
     renderMatchOverview();
     renderChampions();
+    renderCoachPrompts();
+    renderDataTabLabels();
     renderRolePerformance();
     updateCoachReplaySource();
     renderKeyMoments();
@@ -1078,7 +1173,11 @@
     head.append(result);
     row.append(head);
 
-    row.append(el('span', { class: 'history-queue', text: `${queueName(summary.queue_id)}${summary.position ? ` · ${positionLabels[summary.position] || ''}` : ' · 客户端战绩'}` }));
+    const info = modeInfo(summary);
+    const positionText = info.lane_based
+      ? (summary.position ? ` · ${positionLabels[summary.position] || ''}` : ' · 客户端战绩')
+      : '';
+    row.append(el('span', { class: 'history-queue', text: `${info.label} · ${info.name}${positionText}` }));
 
     const kda = matchKda(summary);
     const stats = el('div', { class: 'history-stats' });
@@ -1255,11 +1354,12 @@
           for (const tool of item.result.tools || []) {
             add(`${tool.name} · ${labels[tool.status] || tool.status}`);
             if (tool.retrieval?.query) add(`检索问题 · ${tool.retrieval.query}`);
+            if (tool.retrieval?.knowledge_base_label) add(`知识库 · ${tool.retrieval.knowledge_base_label}`);
             if (tool.sources?.length) add(`工具返回 · ${tool.sources.join('、')}`);
           }
           const nodes = {
             plan: '制定计划', choose: '选择工具', execute: '执行工具', report: '生成回答',
-            reconsider: '补充计划', approve_plan: '确认计划', approve_goal: '确认训练目标'
+            reconsider: '补充计划', approve_plan: '确认计划'
           };
           const sequence = (item.result.nodes || []).map(span => nodes[span.node] || span.node);
           if (sequence.length) add(sequence.join(' → '));
@@ -1296,6 +1396,12 @@
       renderCitedLine(paragraph, line, panel);
       bubble.append(paragraph);
     });
+    const kbLabels = [...new Set((evidence || []).map(item => item.retrieval?.knowledge_base_label).filter(Boolean))];
+    if (kbLabels.length) {
+      const kbRow = el('div', { class: 'kb-source-row' });
+      kbLabels.forEach(label => kbRow.append(el('span', { class: 'kb-badge', text: `知识库：${label}` })));
+      bubble.append(kbRow);
+    }
     const sources = evidence.flatMap(item => [item.source, item.visual_source, ...Object.keys(item.sources || {})]).filter(Boolean);
     if (sources.length || steps) {
       const row = el('div', { class: 'evidence-row' });
@@ -1305,7 +1411,11 @@
     }
     if (citations.length) bubble.append(panel.details);
     appendTracePanel(bubble, sessionId, traceId);
-    scrollChat();
+    const lastMessage = chatMessages.lastElementChild;
+    if (lastMessage) {
+      const top = lastMessage.getBoundingClientRect().top - chatMessages.getBoundingClientRect().top + chatMessages.scrollTop - 4;
+      chatMessages.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+    }
     if (typeof R.speakAnswer === 'function') R.speakAnswer(String(answer || ''));
   }
 
@@ -1321,6 +1431,7 @@
     sendButton.setAttribute('aria-label', label);
     sendButton.title = label;
     sendButton.querySelector('use').setAttribute('href', sending ? '#i-stop' : '#i-send');
+    sendButton.querySelector('.send-label').textContent = sending ? '取消' : '提问';
     chatInput.readOnly = sending;
     $('chatMode').textContent = sending
       ? '正在分析时间线…'
@@ -1332,6 +1443,12 @@
       content.append(el('div', { class: 'typing-dots', 'aria-hidden': 'true' }, el('span'), el('span'), el('span')));
       scrollChat();
     }
+  }
+
+  function reduceDraftText(currentText, event) {
+    if (event.type === 'token') return currentText + event.text;
+    if (event.type === 'reset_draft') return '';
+    return currentText;
   }
 
   function createStreamingMessage() {
@@ -1392,9 +1509,10 @@
     const isCurrent = () => state.chatRequest === controller && state.sessionId === sessionId;
     const timeout = setTimeout(() => controller.abort(), 300000);
     let streamingMessage = null;
+    let draftText = '';
 
     try {
-      const response = await fetch(`/sessions/${sessionId}/review/stream`, {
+      const response = await fetch(`/sessions/${encodeURIComponent(sessionId)}/review/stream`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1431,12 +1549,27 @@
         if (!isCurrent()) return;
         if (event.type === 'start') {
           $('chatMode').textContent = '正在查找对局证据并校验回答…';
+        } else if (event.type === 'progress') {
+          const labels = {
+            retrieving: '正在查找对局证据…',
+            drafting: '模型正在起草回答…',
+            verifying: '正在逐句核验引用与数值…',
+            retrying: '草稿未通过核验，正在重写…'
+          };
+          $('chatMode').textContent = labels[event.stage] || '正在分析…';
         } else if (event.type === 'token') {
           $('typingMessage')?.remove();
+          draftText = reduceDraftText(draftText, event);
           if (!streamingMessage) streamingMessage = createStreamingMessage();
-          streamingMessage.bubble.textContent += event.text;
+          streamingMessage.bubble.textContent = draftText;
           $('chatMode').textContent = '引用已校验，正在整理结果…';
           scrollChat();
+        } else if (event.type === 'reset_draft') {
+          draftText = reduceDraftText(draftText, event);
+          if (streamingMessage) {
+            streamingMessage.element.remove();
+            streamingMessage = null;
+          }
         } else if (event.type === 'done') {
           finalResult = event.result;
         } else if (event.type === 'error') {
@@ -1498,20 +1631,22 @@
     const source = state.replaySources.get(replayMatchKey(demoMatch));
     setText('coachEvidenceSource', source?.clip
       ? '回放画面与时间线可用'
-      : source?.file ? '已绑定这场的回放时间线'
-        : state.isDemo ? '演示时间线' : '客户端时间线');
+      : source?.file ? (state.fromCache ? '已绑定回放时间线（本地缓存）' : '已绑定这场的回放时间线')
+        : state.isDemo ? '演示时间线' : state.fromCache ? '本地缓存时间线' : '客户端时间线');
     updateSourceLabels();
   }
 
-  function bindReplayToChat(match, kind, reference) {
+  function bindReplayToChat(match, kind, reference, { timelineSource = 'lcu' } = {}) {
     const key = replayMatchKey(match);
+    const fromCache = kind === 'file' ? timelineSource === 'cache' : state.fromCache;
     state.replaySources.set(key, { ...state.replaySources.get(key), [kind]: reference });
     if (state.isDemo || replayMatchKey(demoMatch) !== key) {
       ++state.clientSelection;
       setText('clientSyncLabel', '刷新战绩');
       const summary = state.clientMatches.find(item => String(item.game_id) === String(match.match_id));
-      applyClientMatch(match, summary);
+      applyClientMatch(match, summary, { fromCache });
     } else {
+      state.fromCache = fromCache;
       updateCoachReplaySource();
     }
   }
@@ -1526,21 +1661,32 @@
     setText('clientSyncLabel', label);
   }
 
-  function applyClientMatch(match, summary) {
+  function applyClientMatch(match, summary, { fromCache = false } = {}) {
     stopReview();
     replaceMatch(match);
     state.isDemo = false;
+    state.fromCache = fromCache;
     state.selectedSummary = summary;
     state.sessionId = `web-${match.match_id}`;
     renderCurrentMatch();
     renderClientHistory();
     chatMessages.replaceChildren();
+    const info = modeInfo(match);
+    const hint = info.lane_based === false
+      ? `本局是${info.label}（${info.name}），不做固定分路对位；可以问个人表现、团队经济和关键事件。`
+      : hasOpponent() ? '可以询问对位经济、关键转折和分钟数据。' : '本局未确认对位，将使用个人金币和全队经济差进行分析。';
     appendAssistantMessage(
-      `已载入客户端对局 ${match.match_id}，共 ${match.frames.length} 个分钟快照。${hasOpponent() ? '可以询问对位经济、关键转折和分钟数据。' : '本局未确认对位，将使用个人金币和全队经济差进行分析。'}`,
+      `${fromCache ? '已从本机缓存载入对局（客户端离线回退）' : '已载入客户端对局'} ${match.match_id}，共 ${match.frames.length} 个分钟快照。${hint}`,
       [{ source: `${match.match_id}@gold-timeline` }]);
-    state.connected = true;
-    setText('connectionLabel', '客户端已连接');
-    setClass('connectionButton', 'is-connected', true);
+    if (fromCache) {
+      state.connected = false;
+      updateConnectionUI();
+      setClass('connectionButton', 'is-connected', false);
+    } else {
+      state.connected = true;
+      setText('connectionLabel', '客户端已连接');
+      setClass('connectionButton', 'is-connected', true);
+    }
   }
 
   async function selectClientMatch(gameId) {
@@ -1625,7 +1771,6 @@
   }
 
   function retryClientMatches() {
-    if (state.readOnly) return;
     if (document.hidden || !state.isDemo || state.clientTokenRejected || state.sending ||
         !getToken() || chatMessages.querySelector('.user-message') || Date.now() - state.lastClientAttempt < 15000) return;
     loadClientMatches({ background: true });
@@ -1642,6 +1787,7 @@
     state.sessionId = newSessionId();
     stopReview();
     state.isDemo = true;
+    state.fromCache = false;
     state.selectedSummary = null;
     replaceMatch(demoMatchSeed);
     renderDemoChat();
@@ -1735,254 +1881,34 @@
     showToast('已清除当前标签页的连接配置');
   });
 
-  /* 跨会话记忆 */
-  const profileDialog = $('playerProfileDialog');
-  const profileForm = $('playerProfileForm');
-  const profilePosition = $('preferredPosition');
-  const profileStyle = $('answerStyle');
-  const profileIssues = $('profileIssues');
-  const profileStatus = $('playerProfileStatus');
-  const addProfileIssue = $('addProfileIssue');
-  const savePlayerProfile = $('savePlayerProfile');
-  const clearPlayerProfile = $('clearPlayerProfile');
-  let profileRequest = 0;
-
-  function addIssueRow(issue = {}) {
-    const row = $('profileIssueTemplate').content.firstElementChild.cloneNode(true);
-    row.querySelector('.profile-issue-summary').value = issue.summary || '';
-    row.querySelector('.profile-issue-matches').value = (issue.match_ids || []).join(', ');
-    row.querySelector('.profile-issue-remove').addEventListener('click', () => {
-      row.remove();
-      addProfileIssue.disabled = false;
-    });
-    profileIssues.append(row);
-    addProfileIssue.disabled = profileIssues.children.length >= 3;
-  }
-
-  function showProfile(profile = {}) {
-    profilePosition.value = profile.preferred_position || '';
-    profileStyle.value = profile.answer_style || '';
-    profileIssues.replaceChildren();
-    addProfileIssue.disabled = false;
-    (profile.recurring_issues || []).forEach(addIssueRow);
-  }
-
-  async function requestProfile(token, method, profile) {
-    const response = await fetch('/memory/profile', {
-      method,
-      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-      cache: 'no-store',
-      ...(profile ? { body: JSON.stringify(profile) } : {}),
-    });
-    if (response.status === 401) throw new Error('访问令牌无效，请重新连接 Agent。');
-    if (response.status === 422) throw new Error('请填写问题和 2–5 个互不重复的对局编号。');
-    if (!response.ok) throw new Error('跨会话记忆暂时无法访问。');
-    return response.status === 204 ? {} : response.json();
-  }
-
-  $('playerProfileButton').addEventListener('click', async () => {
-    const token = getToken();
-    if (!token) return openConnectionDialog();
-    const current = ++profileRequest;
-    showProfile();
-    profileStatus.textContent = '正在读取跨会话记忆…';
-    savePlayerProfile.disabled = clearPlayerProfile.disabled = addProfileIssue.disabled = true;
-    profileDialog.showModal();
-    try {
-      const record = await requestProfile(token, 'GET');
-      if (current !== profileRequest || token !== getToken()) return;
-      showProfile(record.profile);
-      profileStatus.textContent = record.updated_at ? `上次保存 ${new Date(record.updated_at).toLocaleString()}` : '';
-      savePlayerProfile.disabled = clearPlayerProfile.disabled = false;
-    } catch (error) {
-      if (current === profileRequest) profileStatus.textContent = error.message;
-    }
-  });
-
-  $('closePlayerProfile').addEventListener('click', () => profileDialog.close());
-  profileDialog.addEventListener('close', () => { profileRequest += 1; });
-  addProfileIssue.addEventListener('click', () => addIssueRow());
-
-  async function updateProfile(method, payload) {
-    const token = getToken();
-    if (!token) return;
-    const current = ++profileRequest;
-    savePlayerProfile.disabled = clearPlayerProfile.disabled = true;
-    try {
-      const record = await requestProfile(token, method, payload);
-      if (current !== profileRequest || token !== getToken()) return;
-      showProfile(record.profile);
-      profileStatus.textContent = method === 'DELETE' ? '已清空跨会话记忆。' : '已保存，新会话会使用这些记忆。';
-    } catch (error) {
-      if (current === profileRequest) profileStatus.textContent = error.message;
-    } finally {
-      if (current === profileRequest && token === getToken()) savePlayerProfile.disabled = clearPlayerProfile.disabled = false;
-    }
-  }
-
-  profileForm.addEventListener('submit', event => {
-    event.preventDefault();
-    if (savePlayerProfile.disabled) return;
-    const recurringIssues = [...profileIssues.children].map(row => ({
-      summary: row.querySelector('.profile-issue-summary').value.trim(),
-      match_ids: row.querySelector('.profile-issue-matches').value.trim().split(/[\s,，、]+/).filter(Boolean),
-    }));
-    void updateProfile('PUT', {
-      preferred_position: profilePosition.value || null,
-      answer_style: profileStyle.value || null,
-      recurring_issues: recurringIssues,
-    });
-  });
-
-  clearPlayerProfile.addEventListener('click', () => {
-    if (window.confirm('清空当前用户保存的常玩位置、回答偏好和重复问题？')) void updateProfile('DELETE');
-  });
-
   /* ------------------------------------------------------------------ *
-   * 只读分享链接
-   * ------------------------------------------------------------------ */
-
-  // 分享链接形如 /?share=<token>：只读取那一局，不能提问或写任何目标。
-  async function loadSharedMatch() {
-    const token = new URLSearchParams(window.location.search).get('share');
-    if (!token) return false;
-    try {
-      const response = await fetch(`/shares/${encodeURIComponent(token)}`, { cache: 'no-store' });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.detail || `分享链接不可用（HTTP ${response.status}）`);
-      stopReview();
-      replaceMatch(result);
-      state.isDemo = false;
-      state.readOnly = true;
-      state.shareToken = token;
-      state.sessionId = `share-${result.match_id}`;
-      renderCurrentMatch();
-      renderClientHistory();
-      setText('historyCount', '只读分享，不读取你的客户端');
-      setText('sourceNote', `这局由 ${result.shared_by || '其他玩家'} 分享，只读查看。`);
-      setText('dataSourceText', '只读分享');
-      setClass('dataSourceBadge', 'is-live', true);
-      chatMessages.replaceChildren();
-      appendAssistantMessage(
-        `这是 ${result.shared_by || '其他玩家'} 分享的对局 ${result.match_id}。可以查看经济走势、关键时刻和各面板，但只读分享不支持提问。`,
-        [{ source: `${result.match_id}@gold-timeline` }]);
-      chatInput.disabled = true;
-      sendButton.disabled = true;
-      chatInput.placeholder = '只读分享对局，提问需要自己的访问令牌';
-      setText('chatMode', '只读分享');
-      document.dispatchEvent(new Event('reflow-chat-state'));
-      $('shareButton').disabled = true;
-      $('clientSyncButton').disabled = true;
-      showToast('已载入只读分享对局');
-      return true;
-    } catch (error) {
-      showToast(error.message);
-      return false;
-    }
-  }
-
-  // 生成分享链接并复制到剪贴板，复制失败时把链接显示出来。
-  async function createShareLink() {
-    const token = getToken();
-    if (!token) {
-      openConnectionDialog();
-      return;
-    }
-    if (state.isDemo) {
-      showToast('请先读取并载入一局真实对局再分享');
-      return;
-    }
-    const button = $('shareButton');
-    button.disabled = true;
-    try {
-      const response = await fetch('/shares', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ game_id: String(demoMatch.match_id) })
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.detail || `无法生成分享链接（HTTP ${response.status}）`);
-      const url = `${window.location.origin}/?share=${encodeURIComponent(result.token)}`;
-      let copied = false;
-      try {
-        await navigator.clipboard?.writeText(url);
-        copied = true;
-      } catch {
-        copied = false;
-      }
-      showToast(copied ? '只读分享链接已复制，7 天内有效' : `只读分享链接：${url}`);
-    } catch (error) {
-      showToast(error.message);
-    } finally {
-      button.disabled = false;
-    }
-  }
-
-  $('shareButton').addEventListener('click', () => createShareLink());
-
-  /* ------------------------------------------------------------------ *
-   * 视图切换
-   * ------------------------------------------------------------------ */
-
-  const viewTabs = [...document.querySelectorAll('.view-tab[data-view-target]')];
-  const viewHashes = new Set(viewTabs.map(tab => tab.hash));
-
-  function setView(hash = window.location.hash, { focus = false } = {}) {
-    const target = viewTabs.find(tab => tab.hash === hash) || viewTabs[0];
-    const view = target.dataset.viewTarget;
-    const changed = document.body.dataset.view !== view;
-    document.body.dataset.view = view;
-    viewTabs.forEach(tab => {
-      const active = tab === target;
-      tab.classList.toggle('is-active', active);
-      if (active) tab.setAttribute('aria-current', 'page');
-      else tab.removeAttribute('aria-current');
-    });
-    if (changed) {
-      window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
-      document.dispatchEvent(new CustomEvent('reflow-view', { detail: { view } }));
-    }
-    if (view === 'overview') requestAnimationFrame(() => drawChart());
-    if (focus) {
-      const headingId = { harness: 'harnessTitle', trends: 'trendsTitle', compare: 'compareTitle', weekly: 'weeklyTitle', overview: 'matchHeadline' }[view];
-      const heading = headingId ? document.getElementById(headingId) : null;
-      if (heading) {
-        heading.setAttribute('tabindex', '-1');
-        heading.focus({ preventScroll: true });
-      }
-    }
-  }
-
-  viewTabs.forEach(tab => {
-    tab.addEventListener('click', event => {
-      event.preventDefault();
-      if (window.location.hash !== tab.hash) history.pushState(null, '', tab.hash);
-      setView(tab.hash, { focus: true });
-    });
-  });
-  window.addEventListener('hashchange', () => {
-    if (viewHashes.has(window.location.hash)) setView();
-  });
-  document.addEventListener('reflow-view', event => {
-    if (event.detail?.view === 'harness') document.dispatchEvent(new Event('reflow-harness-open'));
-  });
-
-  // 趋势页选择某局：回到复盘视图并载入该局。
-  document.addEventListener('reflow-open-game', async event => {
-    const gameId = event.detail?.gameId;
-    if (!gameId) return;
-    if (!getToken()) {
-      openConnectionDialog();
-      return;
-    }
-    if (window.location.hash !== '#overview') history.pushState(null, '', '#overview');
-    setView('#overview');
-    await selectClientMatch(gameId);
-  });
-
-  /* ------------------------------------------------------------------ *
+   * 事件绑定  /* ------------------------------------------------------------------ *
    * 事件绑定
    * ------------------------------------------------------------------ */
+
+  function activateDataTab(name) {
+    const tabs = [...document.querySelectorAll('#dataTabs [data-data-tab]')];
+    const panels = [...document.querySelectorAll('.data-tab-panel[data-data-panel]')];
+    if (!tabs.some(tab => tab.dataset.dataTab === name)) name = 'overview';
+    tabs.forEach(tab => {
+      const active = tab.dataset.dataTab === name;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    panels.forEach(panel => { panel.hidden = panel.dataset.dataPanel !== name; });
+    if (name === 'overview') requestAnimationFrame(() => drawChart());
+  }
+
+  document.querySelectorAll('#dataTabs [data-data-tab]').forEach(tab => {
+    tab.addEventListener('click', () => activateDataTab(tab.dataset.dataTab));
+  });
+
+  document.addEventListener('reflow-goto-minute', () => activateDataTab('overview'));
+
+  $('quickRoflButton').addEventListener('click', () => {
+    activateDataTab('replay');
+    $('replayFile').click();
+  });
 
   $('chatForm').addEventListener('submit', event => {
     event.preventDefault();
@@ -2013,8 +1939,8 @@
   document.addEventListener('reflow-ask', event => {
     const question = event.detail?.question;
     if (!question) return;
-    window.location.hash = '#overview';
     chatInput.value = question;
+    chatInput.focus({ preventScroll: true });
     sendMessage(question);
   });
 
@@ -2060,7 +1986,7 @@
 
   $('analyzeReplayLink').addEventListener('click', event => {
     event.preventDefault();
-    $('replay-analysis').scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    activateDataTab('replay');
     const start = $('replayClientStart');
     if (!start.matches(':disabled')) start.value = clock(currentFrame()?.timestamp_ms ?? state.minute * 60000);
     start.focus({ preventScroll: true });
@@ -2104,7 +2030,8 @@
 
   Object.assign(R, {
     state, demoMatch, demoSummary, championById, setChampionImage, clock, signed, number,
-    queueName, matchResultText, getToken, openConnectionDialog, showToast, selectMinute,
+    queueName, modeInfo, isMayhemMatch, coachPromptPreset, renderCoachPrompts, renderDataTabLabels,
+    matchResultText, getToken, openConnectionDialog, showToast, selectMinute,
     sendMessage, stopReview, bindReplayToChat, replayMatchKey, renderChampions, updateSourceLabels, el, icon
   });
 
@@ -2112,17 +2039,12 @@
    * 启动
    * ------------------------------------------------------------------ */
 
-  setView();
   renderDemoChat();
   renderDemoHistory();
   renderCurrentMatch();
   updateConnectionUI();
   loadChampionCatalog();
-  // 分享链接优先：只读查看，不触发客户端战绩轮询。
-  loadSharedMatch().then(shared => {
-    if (shared) return;
-    retryClientMatches();
-  });
+  retryClientMatches();
   window.addEventListener('focus', retryClientMatches);
   setInterval(retryClientMatches, 20000);
 })();

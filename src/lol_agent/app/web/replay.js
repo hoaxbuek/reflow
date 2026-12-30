@@ -293,10 +293,10 @@
         throw new Error('访问令牌无效，请重新连接 Agent。');
       }
       if (!response.ok) throw new Error(result.detail || `回放分析失败（HTTP ${response.status}）。`);
-      R.bindReplayToChat(result.match, 'file', result.replay_ref);
+      R.bindReplayToChat(result.match, 'file', result.replay_ref, { timelineSource: result.timeline_source });
       renderRoflResult(result);
-      $('replayMatch').textContent = `回放对局 ${result.match_id} · ${result.server}`;
-      replayStatus.textContent = '回放时间线分析完成。';
+      $('replayMatch').textContent = `回放对局 ${result.match_id} · ${result.server}（${result.timeline_source === 'cache' ? '本地缓存' : '客户端'}时间线）`;
+      replayStatus.textContent = result.timeline_source === 'cache' ? '回放时间线分析完成（来源：本地缓存回退）。' : '回放时间线分析完成。';
     } catch (error) {
       if (roflJob !== job) return;
       if (job.signal.reason === 'timeout') replayStatus.textContent = '回放分析超时，请重试。';

@@ -56,7 +56,10 @@ def assistant(settings: Settings, user: str, session: str, lockfile: Path | None
                 continue
             try:
                 request = Review(question=question)
-                if not request.asks_swings and (question == "/时间线" or any(word in question for word in ("每分钟", "每一分钟", "逐分钟", "整局时间线"))):
+                if not request.asks_swings and (
+                    question == "/时间线"
+                    or any(word in question for word in ("每分钟", "每一分钟", "逐分钟", "整局时间线"))
+                ):
                     print("\n".join(timeline_lines(*load_timeline(settings, user, lockfile))))
                     continue
                 result = service.run(user, session, Review(question=question),

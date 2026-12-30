@@ -45,12 +45,6 @@ def _first_sentence(text: str) -> str | None:
 
 def _history_items(state: dict) -> list[_Item]:
     items = []
-    if state.get("previous_goal"):
-        items.append(_Item("previous_goal", state["previous_goal"], "previous_goal"))
-    for field, value in (state.get("player_profile") or {}).items():
-        if value:
-            ref = f"player_profile:{field}"
-            items.append(_Item(ref, value, ref))
     if note := state.get("previous_task_note"):
         excerpt = {**note, **{field: note[field][:2] for field in ("conclusion", "blocker", "action")}}
         items.append(_Item("previous_task_note", note, "previous_task_note", excerpt if excerpt != note else None))
@@ -75,14 +69,7 @@ def _history_payload(values: dict) -> dict:
     conversation = {"recent_turns": turns("recent:"), "earlier_turns": turns("summary:")}
     if "previous_task_note" in values:
         conversation["task_note"] = values["previous_task_note"]
-    payload = {"conversation": conversation}
-    if "previous_goal" in values:
-        payload["previous_goal"] = values["previous_goal"]
-    profile = {key.removeprefix("player_profile:"): value for key, value in values.items()
-               if key.startswith("player_profile:")}
-    if profile:
-        payload["player_profile"] = profile
-    return payload
+    return {"conversation": conversation}
 
 
 def _pack(items: list[_Item], budget: int, count: Callable[[str], int], render=dict):
@@ -108,9 +95,15 @@ def _pack(items: list[_Item], budget: int, count: Callable[[str], int], render=d
             if size(candidate) <= budget:
                 kept = candidate
                 selected.append(item.ref)
-                compressed.append({"ref": item.ref, "strategy": "excerpt",
-                                   "original_tokens": count(_json(item.value)), "used_tokens": count(_json(item.excerpt)),
-                                   "result": item.excerpt})
+                compressed.append(
+                    {
+                        "ref": item.ref,
+                        "strategy": "excerpt",
+                        "original_tokens": count(_json(item.value)),
+                        "used_tokens": count(_json(item.excerpt)),
+                        "result": item.excerpt,
+                    }
+                )
                 continue
         reason = "item_exceeds_budget" if size({item.key: item.value}) > budget else "budget_exhausted"
         dropped.append({"ref": item.ref, "reason": reason})
@@ -136,16 +129,30 @@ class ContextPacket:
 
     @classmethod
     def build(cls, config: ContextConfig, system: str, state: dict, match: dict[str, str], rag: dict[str, str],
-              *, output_schema: dict | None = None):
+              *, output_schema: dict | None = None, game_modes: list[str] | None = None, profile: str = "full"):
         method, count, tokenizer_fallback = _counter(config.encoding)
         question = {"question": state["request"]["question"]}
+        if game_modes:
+            question["game_mode"] = game_modes
         sections = {"system": _required("system", system, config.system_tokens, count),
                     "question": _required("question", _json(question), config.question_tokens, count)}
-        match_sources, sections["match"] = _pack([_Item(key, value, key) for key, value in match.items()],
+        match_items = list(match.items())
+        if profile == "quick":
+            # quick 档优先装入 Python 预计算的赛后/模式事实，并把 RAG 候选收窄到最相关的 2 条。
+            match_items.sort(key=lambda kv: 0 if kv[0].endswith(("@role-performance", "@mode-review")) else 1)
+        rag_items = [_Item(key, value, key, _first_sentence(value)) for key, value in rag.items() if key not in match]
+        rag_overflow = []
+        if profile == "quick":
+            rag_items, rag_overflow = rag_items[:2], rag_items[2:]
+        match_sources, sections["match"] = _pack([_Item(key, value, key) for key, value in match_items],
                                                   config.match_tokens, count)
-        rag_sources, sections["rag"] = _pack([_Item(key, value, key, _first_sentence(value))
-                                              for key, value in rag.items() if key not in match], config.rag_tokens, count)
-        sections["rag"]["dropped"].extend({"ref": key, "reason": "duplicate_match_source"} for key in rag if key in match)
+        rag_sources, sections["rag"] = _pack(rag_items, config.rag_tokens, count)
+        sections["rag"]["dropped"].extend(
+            {"ref": item.ref, "reason": "quick_topk_limit"} for item in rag_overflow
+        )
+        sections["rag"]["dropped"].extend(
+            {"ref": key, "reason": "duplicate_match_source"} for key in rag if key in match
+        )
         history, sections["history"] = _pack(_history_items(state), config.history_tokens, count, _history_payload)
         sources = {**match_sources, **rag_sources}
         content = _json({**question, "sources": sources, **history})

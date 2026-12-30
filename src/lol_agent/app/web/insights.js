@@ -6,7 +6,7 @@
   'use strict';
 
   const R = window.Reflow;
-  const { demoMatch, championById, clock, number, signed, el } = R;
+  const { state, demoMatch, championById, clock, number, signed, el } = R;
   const $ = id => document.getElementById(id);
   const SVG_NS = 'http://www.w3.org/2000/svg';
   const MIN_SPEND = 300;
@@ -299,16 +299,281 @@
         dataset: { question: `按 ${entry.title.split('：')[0]} 这份资料，结合我这局的数据看这个对线该怎么打？` }
       });
       item.append(ask);
-      if (entry.source) {
+      // 知识库 source 多为中文来源说明而非 URL：只有 http(s) 才渲染链接，其余按纯文本展示，与引用面板一致。
+      if (/^https?:\/\//i.test(entry.source || '')) {
         item.append(el('a', { class: 'insight-link', href: entry.source, target: '_blank', rel: 'noopener noreferrer', text: '原文' }));
+      } else if (entry.source) {
+        item.append(el('small', { class: 'insight-source', text: `来源：${entry.source}` }));
       }
       list.append(item);
     });
   }
 
+  function nonLaneMatchInfo(match = {}) {
+    const info = typeof R.modeInfo === 'function' ? R.modeInfo(match) : null;
+    let laneBased;
+    if (info) {
+      laneBased = info.lane_based;
+    } else {
+      const queueId = match.queue_id ?? match.queueId ?? null;
+      const mapId = match.map_id ?? match.mapId ?? null;
+      const gameMode = match.game_mode ?? match.gameMode ?? null;
+      const gameType = match.game_type ?? match.gameType ?? null;
+      const nonLane = gameType === 'CUSTOM_GAME' || queueId === 0
+        || [65, 100, 450, 720, 2400].includes(queueId) || [12, 14].includes(mapId)
+        || (mapId == null && gameMode === 'ARAM') || gameMode === 'KIWI'
+        || [700, 900, 1700].includes(queueId) || ['URF', 'BRAWL', 'NEXUSBLITZ'].includes(gameMode);
+      laneBased = nonLane ? false : true;
+    }
+    if (laneBased !== false) return null;
+    const queueId = match.queue_id ?? match.queueId ?? null;
+    const gameMode = match.game_mode ?? match.gameMode ?? null;
+    const mayhem = queueId === 2400 || gameMode === 'KIWI' || info?.name === '海克斯大乱斗';
+    const name = info?.name || (mayhem ? '海克斯大乱斗' : queueId === 450 ? '极地大乱斗' : '大乱斗模式');
+    return { mayhem, name };
+  }
+
+  function renderNonLaneMatchup(nl) {
+    const panel = $('matchup-panel');
+    panel.hidden = false;
+    if ($('matchupKicker')) $('matchupKicker').textContent = nl.mayhem ? 'HEX AUGMENTS' : 'MODE NOTES';
+    const titleEl = $('matchupTitle');
+    if (titleEl) titleEl.textContent = '模式与阵容参考';
+    $('matchupNoteSubtitle').textContent = `${nl.name} · 无固定单线对位`;
+    $('matchupBadge').textContent = '非分路';
+    $('matchupStatus').textContent = nl.mayhem
+      ? '海克斯大乱斗不按单线对位复盘，可以直接问强化选择与出装。'
+      : '非分路模式没有固定单线对位，建议围绕个人数据与团战节奏复盘。';
+    const list = $('matchupList');
+    list.replaceChildren();
+    const item = el('li', { class: 'insight-item is-note' });
+    item.append(el('strong', { class: 'insight-main', text: nl.mayhem ? '强化选择与出装优先' : '个人输出承伤与团战节奏优先' }));
+    item.append(el('p', {
+      class: 'insight-note-text',
+      text: nl.mayhem
+        ? '该模式没有固定分路对手，不按单线对位复盘。点击下方问题会查 101 海克斯专区的本英雄强化胜率、出装与搭档统计（版本聚合推荐，非本局已选强化）。'
+        : '该模式没有固定分路对手，建议结合本局个人伤害、承伤和经济曲线复盘团战表现。点击下方按钮可直接问 AI。',
+    }));
+    item.append(el('button', {
+      class: 'link-button', type: 'button', text: '结合本局问 AI',
+      dataset: { question: nl.mayhem ? '这局我该选什么海克斯强化？' : '这局我的输出和承伤怎么复盘？' },
+    }));
+    list.append(item);
+  }
+
+  function hexStatsText(stats, champShort) {
+    if (!stats || !Number.isFinite(stats.winrate)) return '暂无 101 统计';
+    const label = stats.scope === 'hero' ? `${champShort || '本英雄'}持有胜率` : '全英雄胜率';
+    const parts = [`${label} ${stats.winrate}%`];
+    if (Number.isFinite(stats.sample)) parts.push(`${stats.sample} 场`);
+    if (Number.isFinite(stats.lift)) parts.push(`lift ${stats.lift > 0 ? '+' : ''}${stats.lift}`);
+    if (stats.tier) parts.push(`${stats.tier} 级`);
+    return parts.join(' · ');
+  }
+
+  function hexShortChamp(championId, fallbackLabel) {
+    const found = championById(championId);
+    if (found && found.name) return found.name;
+    return (fallbackLabel || '').split(' ').pop() || '本英雄';
+  }
+
+  const ICON_OBJECT_URL_LIMIT = 128;
+  const iconObjectUrls = new Map();
+  const iconInflight = new Map();
+
+  function rememberIconObjectUrl(key, objectUrl) {
+    iconObjectUrls.delete(key);
+    iconObjectUrls.set(key, objectUrl);
+    while (iconObjectUrls.size > ICON_OBJECT_URL_LIMIT) {
+      const oldest = iconObjectUrls.keys().next().value;
+      const stale = iconObjectUrls.get(oldest);
+      iconObjectUrls.delete(oldest);
+      if (stale !== objectUrl && typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(stale);
+    }
+  }
+
+  function fetchIconObjectUrl(iconUrl) {
+    if (typeof iconUrl !== 'string' || !iconUrl.startsWith('/client/augments/icon?')) return Promise.resolve('');
+    if (iconObjectUrls.has(iconUrl)) {
+      const cached = iconObjectUrls.get(iconUrl);
+      iconObjectUrls.delete(iconUrl);
+      iconObjectUrls.set(iconUrl, cached);
+      return Promise.resolve(cached);
+    }
+    if (iconInflight.has(iconUrl)) return iconInflight.get(iconUrl);
+    const token = R.getToken();
+    if (!token) return Promise.resolve('');
+    // 图标接口需要 Bearer：不能直接用 <img src>，改为 fetch Blob 后转本地 objectURL。
+    const request = fetch(iconUrl, { headers: { Authorization: 'Bearer ' + token } })
+      .then(response => {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        return response.blob();
+      })
+      .then(blob => {
+        const objectUrl = URL.createObjectURL(blob);
+        rememberIconObjectUrl(iconUrl, objectUrl);
+        return objectUrl;
+      })
+      .catch(() => '')
+      .finally(() => { iconInflight.delete(iconUrl); });
+    iconInflight.set(iconUrl, request);
+    return request;
+  }
+
+  function loadHexIconInto(img, iconUrl, signal) {
+    fetchIconObjectUrl(iconUrl).then(objectUrl => {
+      if (!objectUrl || (signal && signal.aborted)) return;
+      img.src = objectUrl;
+    });
+  }
+
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('pagehide', () => {
+      iconObjectUrls.forEach(objectUrl => {
+        if (typeof URL.revokeObjectURL === 'function') URL.revokeObjectURL(objectUrl);
+      });
+      iconObjectUrls.clear();
+    });
+  }
+
+  function renderHexAugmentPanel(data, signal = null) {
+    const panel = $('matchup-panel');
+    panel.hidden = false;
+    if ($('matchupTitle')) $('matchupTitle').textContent = '本局强化符文';
+    if ($('matchupKicker')) $('matchupKicker').textContent = 'HEX AUGMENTS';
+    const mine = Array.isArray(data.my_augments) ? data.my_augments : [];
+    const playerShort = hexShortChamp(data.player_champion_id, data.player_champion_label);
+    $('matchupNoteSubtitle').textContent = mine.length
+      ? `${data.player_champion_label || playerShort} · 本局已选 ${mine.length} 个强化`
+      : `${data.player_champion_label || '海克斯大乱斗'} · 本局选取记录`;
+    $('matchupBadge').textContent = mine.length ? `${mine.length} 个已选` : '官方选取';
+    $('matchupStatus').textContent = data.source_note || '';
+    const list = $('matchupList');
+    list.replaceChildren();
+
+    const wrap = el('li', { class: 'hex-panel' });
+    if (mine.length) {
+      const grid = el('div', { class: 'hex-aug-grid' });
+      mine.forEach(a => {
+        const card = el('article', { class: 'hex-aug-card' });
+        const top = el('div', { class: 'hex-aug-top' });
+        const iconSrc = a.icon_large || a.icon;
+        if (iconSrc) {
+          const iconImg = el('img', { class: 'hex-aug-icon', alt: a.name });
+          top.append(iconImg);
+          loadHexIconInto(iconImg, iconSrc, signal);
+        }
+        const titles = el('div', { class: 'hex-aug-titles' });
+        titles.append(el('strong', { class: 'hex-aug-name', text: a.name }));
+        titles.append(el('small', {
+          class: 'hex-aug-order',
+          text: `第 ${a.order} 个选取${a.name_official === false ? ' · 官方名称未下发' : ''}`,
+        }));
+        top.append(titles);
+        top.append(el('span', { class: `hex-aug-rarity is-${a.rarity_class || 'gold'}`, text: a.rarity_label }));
+        card.append(top);
+        card.append(el('p', { class: 'hex-aug-desc', text: a.tooltip || '暂无描述。' }));
+        card.append(el('p', { class: 'hex-aug-stats', text: hexStatsText(a.stats, playerShort) }));
+        const askQuestion = a.name_official !== false
+          ? `我这局选了${a.name}（第${a.order}个强化），这个强化适合${playerShort}吗？配合我的其他强化和出装怎么打？`
+          : '这局我该选什么海克斯强化？';
+        card.append(el('button', {
+          class: 'link-button hex-ask-btn', type: 'button', text: '问这个强化',
+          dataset: { question: askQuestion },
+        }));
+        grid.append(card);
+      });
+      wrap.append(grid);
+    } else {
+      wrap.append(el('p', { class: 'insight-note-text', text: '本局战绩详情未返回当前玩家的已选强化记录。' }));
+    }
+
+    const teams = Array.isArray(data.teams) ? data.teams : [];
+    const hasTeamAugs = teams.some(t => (t.players || []).some(p => (p.augments || []).length));
+    if (hasTeamAugs) {
+      const details = el('details', { class: 'hex-team-augments' });
+      details.setAttribute('open', '');
+      details.open = true;
+      details.append(el('summary', { text: '双方阵容已选强化（悬停标签查看描述与胜率）' }));
+      teams.forEach(team => {
+        const block = el('div', { class: 'hex-team-block' });
+        block.append(el('p', { class: 'hex-team-title', text: team.is_player_team ? '我方阵容' : '敌方阵容' }));
+        (team.players || []).forEach(p => {
+          const row = el('div', { class: 'hex-player-row' });
+          const pShort = hexShortChamp(p.champion_id, p.champion_label);
+          row.append(el('span', {
+            class: `hex-player-name${p.is_player ? ' is-me' : ''}`,
+            text: p.is_player ? `我 · ${pShort}` : pShort,
+          }));
+          const chips = el('div', { class: 'hex-chip-wrap' });
+          (p.augments || []).forEach(a => {
+            const chip = el('span', {
+              class: `hex-chip is-${a.rarity_class || 'gold'}`,
+              title: `${a.name}（${a.rarity_label}）\n${a.tooltip || '暂无描述'}\n${hexStatsText(a.stats, pShort)}`,
+            });
+            // 接口沿用 identity 的 30 次/分钟用户限流：标签只复用已缓存 Blob，避免 40+ 图标并发自触发 429。
+            if (a.icon && iconObjectUrls.has(a.icon)) {
+              chip.append(el('img', { class: 'hex-chip-icon', src: iconObjectUrls.get(a.icon), alt: '' }));
+            }
+            chip.append(el('span', { text: a.name }));
+            chips.append(chip);
+          });
+          row.append(chips);
+          block.append(row);
+        });
+        details.append(block);
+      });
+      wrap.append(details);
+    }
+    list.append(wrap);
+  }
+
+  async function loadHexAugmentPanel() {
+    const panel = $('matchup-panel');
+    panel.hidden = false;
+    const token = R.getToken();
+    if (!token) {
+      renderNonLaneMatchup({ mayhem: true, name: '海克斯大乱斗' });
+      $('matchupStatus').textContent = '连接 Agent 后可读取本局已选强化与 101 胜率统计。';
+      return;
+    }
+    const controller = new AbortController();
+    matchupRequest = controller;
+    renderMatchupEmpty('正在读取本局已选强化…');
+    if ($('matchupTitle')) $('matchupTitle').textContent = '本局强化符文';
+    try {
+      const response = await fetch('/client/matches/' + encodeURIComponent(String(demoMatch.match_id)) + '/augments', {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: controller.signal
+      });
+      const data = await response.json().catch(() => ({}));
+      if (controller.signal.aborted) return;
+      if (!response.ok) throw new Error(data.detail || '已选强化读取失败');
+      renderHexAugmentPanel(data, controller.signal);
+    } catch (error) {
+      if (controller.signal.aborted) return;
+      renderNonLaneMatchup({ mayhem: true, name: '海克斯大乱斗' });
+      $('matchupStatus').textContent = `已选强化暂不可用：${error.message}`;
+    } finally {
+      if (matchupRequest === controller) matchupRequest = null;
+    }
+  }
+
   async function loadMatchup() {
     matchupRequest?.abort();
     matchupRequest = null;
+    const nl = nonLaneMatchInfo(demoMatch);
+    if (nl && nl.mayhem) {
+      await loadHexAugmentPanel();
+      return;
+    }
+    if (nl) {
+      renderNonLaneMatchup(nl);
+      return;
+    }
+    const titleEl = $('matchupTitle');
+    if (titleEl) titleEl.textContent = '对位知识';
+    if ($('matchupKicker')) $('matchupKicker').textContent = 'MATCHUP NOTES';
     const panel = $('matchup-panel');
     const playerChampion = demoMatch.player_champion_id;
     const opponentChampion = demoMatch.opponent_champion_id;
